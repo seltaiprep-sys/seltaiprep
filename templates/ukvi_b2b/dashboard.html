@@ -46,6 +46,19 @@ function quickVerifyDoc(sid, docId, status) {
 }
 </script>
 {% endif %}
+{% if unread_chats %}
+<div class="card" style="border-left:4px solid #4f46e5;background:#eef2ff;margin-bottom:18px;">
+    <h3 style="margin:0 0 10px;color:#1e1b4b;font-size:15px;">💬 Unread Student Messages ({{ unread_chats|length }})</h3>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+        {% for msg, stu in unread_chats %}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;padding:10px 12px;border-radius:8px;border:1px solid #c7d2fe;flex-wrap:wrap;">
+            <div><strong style="font-size:13px;color:#1e40af;">{{ stu.full_name }}:</strong> <span style="font-size:13px;color:#374151;">{{ msg.body[:90] }}</span></div>
+            <a href="{{ url_for('ukvi_b2b_student_detail', student_id=stu.id) }}?tab=chat" class="btn btn-sm btn-primary">💬 Open &amp; Reply</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
 <div class="stats-grid">
     <div class="stat-card">
         <div class="stat-value">{{ partner.credits_balance }}</div>
@@ -334,5 +347,7 @@ document.addEventListener('keydown', function(e) {
 </div>
 {% endif %}
 
+
+<script src="/static/js/smart-refresh.js" defer></script>
 {% endblock %}
 <script src="/static/js/ui-haptics.js" defer></script>

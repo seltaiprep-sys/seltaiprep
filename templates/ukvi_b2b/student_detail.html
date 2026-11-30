@@ -1,5 +1,6 @@
 {% extends 'ukvi_b2b/base.html' %}
 {% block title %}{{ student.full_name }}{% block content %}
+<style>@media(min-width:900px){.sd-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;}}</style>
 
 {% if not student.email %}
 <div style="margin-bottom:14px;padding:12px 16px;background:#fef3c7;border:2px solid #f59e0b;border-radius:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -18,12 +19,34 @@
 {% endif %}
 
 <div class="card">
-    <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 10px;">
+    {% set _raw_ph = (student.phone or '')|replace('+','')|replace(' ','')|replace('-','') %}
+    {% set _wa_ph = ('977' ~ _raw_ph[1:]) if (_raw_ph.startswith('0') and _raw_ph|length == 10) else (('977' ~ _raw_ph) if (_raw_ph|length == 10 and _raw_ph.startswith('9')) else _raw_ph) %}
+    {% set _test_full = request.host_url.rstrip('/') ~ student.test_url %}
+    {% set _track_full = request.host_url.rstrip('/') ~ url_for('ukvi_student_track', token=student.public_track_token or student.test_token) %}
+    {% set _wa_test_msg = 'Hello ' ~ student.full_name ~ ', your UKVI Interview Test is scheduled on ' ~ (sched_local.strftime('%Y-%m-%d %I:%M %p NPT') if sched_local else (student.scheduled_date ~ ' ' ~ student.scheduled_time.strftime('%H:%M') ~ ' UTC')) ~ '. Username: ' ~ (ukvi_user.username if ukvi_user else '') ~ ' | Test Link: ' ~ _test_full %}
+    {% set _wa_track_msg = 'Hello ' ~ student.full_name ~ ', track your UKVI visa progress & upload documents here: ' ~ _track_full %}
+
+    <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 12px;">
         <div>
-            <h2>{{ student.full_name }}</h2>
-            <span class="badge badge-{{ student.window_status }}" style="margin-top: 8px;">
-                {{ student.window_status|upper }}
-            </span>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <h2 style="margin:0;">{{ student.full_name }}</h2>
+                {% if student.test_completed_at %}
+                <span class="badge badge-completed" style="background:#d1fae5;color:#065f46;font-weight:800;">✅ COMPLETED</span>
+                {% else %}
+                <span class="badge badge-{{ student.window_status }}">{{ student.window_status|upper }}</span>
+                {% endif %}
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                <a href="https://wa.me/{{ _wa_ph }}?text={{ _wa_test_msg|urlencode }}" target="_blank" rel="noopener" class="crm-btn crm-btn-success" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;">
+                    📲 WhatsApp Test Link
+                </a>
+                <a href="https://wa.me/{{ _wa_ph }}?text={{ _wa_track_msg|urlencode }}" target="_blank" rel="noopener" class="crm-btn crm-btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;">
+                    📲 WhatsApp Track Portal
+                </a>
+                <button type="button" class="crm-btn crm-btn-outline" onclick="navigator.clipboard.writeText('{{ _track_full }}'); this.textContent='✅ Link Copied!';">
+                    📋 Copy Track Link
+                </button>
+            </div>
         </div>
         <div style="text-align: right; font-size: 12px; color: #6b7280;">
             Added: {{ student.created_at.strftime('%Y-%m-%d') if student.created_at else '-' }}
@@ -414,13 +437,95 @@
 
 </style>
 
+<div class="card" id="inst-live-chat-card" style="border: 2px solid #4f46e5; background: #fafafe;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0; color:#1e1b4b;">💬 Live Chat with {{ student.full_name }}</h3>
+        <span style="font-size:11px; color:#059669; font-weight:700;">● Real-Time Two-Way Support</span>
+    </div>
+    <div id="inst-chat-box" style="max-height:280px; overflow-y:auto; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px;">
+        <div style="text-align:center; color:#9ca3af; font-size:12px;">Loading messages...</div>
+    </div>
+    <form onsubmit="sendInstChat(event)" style="display:flex; gap:8px;">
+        <input type="text" id="inst-chat-input" placeholder="Type a message or reply to {{ student.full_name }}..." maxlength="1500" required class="crm-input" style="flex:1;">
+        <button type="submit" class="crm-btn crm-btn-primary">Send Reply ➤</button>
+    </form>
+</div>
+<script>
+(function(){
+    var sid = {{ student.id }};
+    var box = document.getElementById('inst-chat-box');
+    var lastLen = -1;
+    function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    window.loadInstChat = function(){
+        if (document.hidden) return;
+        fetch('/ukvi/b2b/students/' + sid + '/chat?mark_read=1').then(r=>r.json()).then(d=>{
+            if(!d.success) return;
+            if(!d.messages.length){
+                box.innerHTML='<div style="text-align:center;color:#9ca3af;font-size:12px;padding:18px;">No messages yet. Start a conversation with {{ student.full_name }}!</div>';
+                return;
+            }
+            box.innerHTML = d.messages.map(function(m){
+                var isMe = m.sender === 'institute';
+                return '<div style="align-self:' + (isMe?'flex-end':'flex-start') + ';max-width:78%;background:' + (isMe?'#1e40af':'#f1f5f9') + ';color:' + (isMe?'#ffffff':'#1f2937') + ';border:' + (isMe?'none':'1px solid #cbd5e1') + ';padding:9px 13px;border-radius:12px;font-size:13px;">' +
+                    '<div style="font-size:10px;opacity:.75;margin-bottom:3px;font-weight:700;">' + esc(isMe?'You ('+m.sender_name+')':m.sender_name) + ' &bull; ' + esc(m.time) + '</div>' +
+                    '<div style="white-space:pre-wrap;word-break:break-word;">' + esc(m.body) + '</div></div>';
+            }).join('');
+            if(d.messages.length !== lastLen){ box.scrollTop = box.scrollHeight; lastLen = d.messages.length; }
+        }).catch(()=>{});
+    };
+    window.sendInstChat = function(e){
+        e.preventDefault();
+        var inp = document.getElementById('inst-chat-input');
+        var txt = inp.value.trim();
+        if(!txt) return;
+        inp.value = '';
+        fetch('/ukvi/b2b/students/' + sid + '/chat', {
+            method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':'{{ csrf_token }}'},
+            body: JSON.stringify({message: txt})
+        }).then(r=>r.json()).then(d=>{ if(d.success) loadInstChat(); });
+    };
+    loadInstChat();
+    setInterval(loadInstChat, 10000);
+})();
+</script>
+
 <div class="card">
-    <h3 style="margin-bottom:14px;">📋 UKVI Application Manager</h3>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h3 style="margin:0;">📋 Study Abroad Application Manager</h3>
+            <select id="dest-country-sel" onchange="changeStudentCountry({{ student.id }}, this.value)" style="padding:6px 12px; border:2px solid #4f46e5; border-radius:8px; font-size:13px; font-weight:700; color:#1e1b4b; background:#eef2ff; cursor:pointer;">
+                {% for _cc, _cp in (all_countries or {}).items() %}
+                <option value="{{ _cc }}" {% if country_code == _cc %}selected{% endif %}>{{ _cp.flag }} {{ _cp.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% set _cdocs = country_profile.docs if country_profile else [('passport','Passport'),('ielts','IELTS / PTE'),('academic','Academic Transcripts'),('offer_letter','Offer Letter'),('bank_statement','28-Day Bank Statement'),('tb_test','TB Test'),('photo','Passport Photo'),('cas_letter','CAS Letter')] %}
+        {% set _req_codes = _cdocs | map(attribute=0) | list %}
+        {% set _vset = [] %}
+        {% if student.documents %}{% for _d in student.documents %}{% if _d.status == 'verified' and _d.doc_type in _req_codes and _d.doc_type not in _vset %}{% set _ = _vset.append(_d.doc_type) %}{% endif %}{% endfor %}{% endif %}
+        {% set _rpct = ((_vset|length * 100) // (_req_codes|length or 1)) %}
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; color:#166534;">
+            🛂 {{ country_profile.flag if country_profile else '' }} Visa Readiness: {{ _vset|length }}/{{ _req_codes|length }} Verified ({{ _rpct }}%)
+        </div>
+    </div>
+    <div style="background:#e5e7eb; height:8px; border-radius:999px; overflow:hidden; margin-bottom:14px;">
+        <div style="height:100%; width:{{ _rpct }}%; background:linear-gradient(90deg,#16a34a,#22c55e); border-radius:999px;"></div>
+    </div>
+    <script>
+    function changeStudentCountry(sid, code) {
+        fetch('/ukvi/b2b/students/' + sid + '/country', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': '{{ csrf_token }}' },
+            body: JSON.stringify({ country: code })
+        }).then(r => r.json()).then(d => { if (d.success) window.location.reload(); });
+    }
+    </script>
     <div class="crm-tabs">
         <button class="crm-tab active" onclick="crmTab('docs')">📎 Documents (<span id="crm-doc-count">{{ student.documents.count() if student.documents else 0 }}</span>)</button>
-        <button class="crm-tab" onclick="crmTab('cas')">🎫 CAS</button>
+        <button class="crm-tab" onclick="crmTab('cas')">🎫 {{ country_profile.visa_doc if country_profile else 'CAS' }}</button>
         <button class="crm-tab" onclick="crmTab('timeline')">🗓️ Timeline</button>
         <button class="crm-tab" onclick="crmTab('payments')">💳 Payments</button>
+        
     </div>
 
     <!-- ═══ DOCUMENTS ═══ -->
@@ -435,7 +540,7 @@
             {% endif %}
             <div style="font-size:13px;font-weight:700;color:#1e40af;margin-bottom:8px;">📨 Request Documents from Student</div>
             <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-bottom:10px;">
-                {% for _code, _lbl in [('passport','Passport'),('ielts','IELTS/PTE'),('academic','Academic Transcripts'),('offer_letter','Offer Letter'),('bank_statement','28-Day Bank Statement'),('tb_test','TB Test'),('photo','Photo'),('cas_letter','CAS Document')] %}
+                {% for _code, _lbl in _cdocs %}
                     {% if _code in _ver_types %}
                     <label style="background:#d1fae5;color:#065f46;padding:3px 8px;border-radius:6px;font-weight:700;">✅ {{ _lbl }} (Verified)</label>
                     {% else %}
@@ -464,16 +569,11 @@
         }
         </script>
 <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
-            <select id="doc-type" class="crm-input" style="flex:1;min-width:150px;">
-                <option value="passport">Passport</option>
-                <option value="ielts">IELTS Certificate</option>
-                <option value="offer_letter">Offer Letter</option>
-                <option value="cas_letter">CAS Letter</option>
-                <option value="bank_statement">Bank Statement</option>
-                <option value="tb_test">TB Test</option>
-                <option value="photo">Photo (35x45mm)</option>
-                <option value="academic">Academic Transcripts</option>
-                <option value="other">Other</option>
+            <select id="doc-type" class="crm-input" style="flex:1;min-width:160px;">
+                {% for _code, _lbl in _cdocs %}
+                <option value="{{ _code }}">{{ _lbl }}</option>
+                {% endfor %}
+                <option value="other">Other Document</option>
             </select>
             <input type="file" id="doc-file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="crm-input" style="flex:2;min-width:200px;">
             <button onclick="uploadDoc()" class="crm-btn crm-btn-primary">📤 Upload</button>
@@ -654,6 +754,10 @@
             {% endif %}
         </div>
     </div>
+
+    
+
+
 </div>
 
 <script>
@@ -662,9 +766,16 @@ var _CSRF = '{{ csrf_token }}';
 
 function crmTab(name) {
     document.querySelectorAll('.crm-tab').forEach(function(t){ t.classList.remove('active'); });
-    document.querySelectorAll('.crm-panel').forEach(function(p){ p.classList.remove('active'); });
-    event.target.classList.add('active');
-    document.getElementById('crm-panel-' + name).classList.add('active');
+    document.querySelectorAll('.crm-panel').forEach(function(p){ p.classList.remove('active'); p.style.display = ''; });
+    if (typeof event !== 'undefined' && event && event.target && event.target.classList) {
+        event.target.classList.add('active');
+    } else {
+        document.querySelectorAll('.crm-tab').forEach(function(t){
+            if ((t.getAttribute('onclick') || '').indexOf("'" + name + "'") !== -1) t.classList.add('active');
+        });
+    }
+    var pnl = document.getElementById('crm-panel-' + name);
+    if (pnl) { pnl.classList.add('active'); pnl.style.display = 'block'; }
 }
 
 function _post(url, body) {
@@ -756,6 +867,8 @@ function deletePayment(id) {
 
 
 <!-- STUDENT TRACKING LINK -->
+
+
 <div class="card" style="background:#f0f9ff;border:2px solid #0ea5e9;">
     <h3 style="margin-bottom:12px;color:#0369a1;">📱 Student Tracking Link</h3>
     <p style="font-size:13px;color:#6b7280;margin-bottom:12px;">Share this link so student can track progress.</p>

@@ -17,6 +17,10 @@
 
     <table style="margin-bottom: 20px;">
         <tr><td><strong>Credits</strong></td><td>+{{ purchase.credits }}</td></tr>
+        {% if not purchase.package_id %}
+        {% set _c_slots = [0, ((purchase.amount_npr - purchase.credits * 100) // 50)|int]|max if purchase.credits == 0 else 0 %}
+        <tr><td><strong>Student Slots</strong></td><td>+{{ _c_slots }}</td></tr>
+        {% endif %}
         <tr><td><strong>Amount</strong></td><td>Rs {{ '{:,.0f}'.format(purchase.amount_npr) }}</td></tr>
         <tr><td><strong>Method</strong></td><td>{{ purchase.payment_method|capitalize }}</td></tr>
         <tr><td><strong>Date</strong></td><td>{{ purchase.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
@@ -107,5 +111,7 @@
         ← Back to Credits
     </a>
 </div>
+
+<script src="/static/js/smart-refresh.js" defer></script>
 {% endblock %}
 <script src="/static/js/ui-haptics.js" defer></script>

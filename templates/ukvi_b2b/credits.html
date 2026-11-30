@@ -39,17 +39,17 @@
             <div style="font-size: 26px; font-weight: 800; color: #1e40af; margin: 10px 0;">
                 {{ p.credits }} <span style="font-size: 13px;">Credits</span> + {{ _slots }} <span style="font-size: 13px;">Slots</span>
             </div>
-            <div style="font-size: 12px; font-weight: 600; color: #059669; margin-bottom: 6px;">?? Full Package &bull; ? {{ _days }} Days</div>
+            <div style="font-size: 12px; font-weight: 600; color: #059669; margin-bottom: 6px;">📦 Full Package &bull; ⏳ {{ _days }} Days</div>
         {% elif p.credits > 0 %}
             <div style="font-size: 30px; font-weight: 800; color: #1e40af; margin: 10px 0;">
                 +{{ p.credits }} <span style="font-size: 14px;">Test Credits</span>
             </div>
-            <div style="font-size: 12px; font-weight: 600; color: #d97706; margin-bottom: 6px;">? Credit Top-Up Only{% if _days > 0 %} &bull; +{{ _days }} Days{% endif %}</div>
+            <div style="font-size: 12px; font-weight: 600; color: #d97706; margin-bottom: 6px;">⚡ Credit Top-Up Only{% if _days > 0 %} &bull; +{{ _days }} Days{% endif %}</div>
         {% else %}
             <div style="font-size: 30px; font-weight: 800; color: #2563eb; margin: 10px 0;">
                 +{{ _slots }} <span style="font-size: 14px;">Student Slots</span>
             </div>
-            <div style="font-size: 12px; font-weight: 600; color: #7c3aed; margin-bottom: 6px;">?? Student Slot Add-On{% if _days > 0 %} &bull; +{{ _days }} Days{% endif %}</div>
+            <div style="font-size: 12px; font-weight: 600; color: #7c3aed; margin-bottom: 6px;">👥 Student Slot Add-On{% if _days > 0 %} &bull; +{{ _days }} Days{% endif %}</div>
         {% endif %}
         <div style="font-size: 22px; font-weight: 700; color: #059669;">
             Rs {{ '{:,.0f}'.format(p.price_npr) }}
@@ -70,7 +70,91 @@
         </form>
     </div>
 {% endfor %}
+
+    <!-- Card 6: Custom Test Credits (- / +) -->
+    <div class="card" style="text-align: center; border: 2px solid #4f46e5;">
+        <h4 style="margin-bottom: 10px;">Custom Credits</h4>
+        <div style="font-size: 28px; font-weight: 800; color: #1e40af; margin: 8px 0 4px;">
+            <span id="lbl-c-tot">+1</span> <span style="font-size: 14px;">Credits</span>
+        </div>
+        <div id="lbl-c-bonus" style="font-size: 11px; font-weight: 700; color: #059669; min-height: 16px; margin-bottom: 4px;">
+            10+ (+2), 50+ (+10), 100+ (+20) Bonus!
+        </div>
+        <div style="font-size: 12px; font-weight: 600; color: #d97706; margin-bottom: 8px;">⚡ Rs 100 / selected credit</div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:10px;">
+            <button type="button" onclick="chgSingle('c', -1)" style="width:32px; height:32px; border-radius:6px; border:1.5px solid #c7d2fe; background:#eef2ff; color:#1e40af; font-size:18px; font-weight:800; cursor:pointer;">&minus;</button>
+            <input type="number" id="qty-single-credit" form="form-single-credit" name="custom_credits" value="1" min="1" max="5000" oninput="updSingle('c')" style="width:64px; text-align:center; font-size:16px; font-weight:800; border:1.5px solid #cbd5e1; border-radius:6px; padding:4px;">
+            <button type="button" onclick="chgSingle('c', 1)" style="width:32px; height:32px; border-radius:6px; border:none; background:#4f46e5; color:#fff; font-size:18px; font-weight:800; cursor:pointer;">+</button>
+        </div>
+        <div id="price-single-credit" style="font-size: 22px; font-weight: 700; color: #059669;">Rs 100</div>
+        <div style="font-size: 12px; color: #6b7280; margin-top: 5px;">Rs 100.0/credit</div>
+        <form id="form-single-credit" method="POST" action="{{ url_for('ukvi_b2b_buy_custom') }}" style="margin-top: 15px;">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="custom_slots" value="0">
+            <select name="payment_method" class="form-control" style="margin-bottom: 8px; font-size: 13px; padding: 8px;">
+                <option value="manual">Manual (Bank Transfer)</option>
+                <option value="esewa">eSewa</option>
+                <option value="khalti">Khalti</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-block btn-sm">Buy Now</button>
+        </form>
+    </div>
+
+    <!-- Card 7: Custom Student Slots (- / +) -->
+    <div class="card" style="text-align: center; border: 2px solid #0284c7;">
+        <h4 style="margin-bottom: 10px;">Custom Student Slots</h4>
+        <div style="font-size: 30px; font-weight: 800; color: #2563eb; margin: 10px 0;">
+            +<span id="lbl-s-qty">1</span> <span style="font-size: 14px;">Student Slot</span>
+        </div>
+        <div style="font-size: 12px; font-weight: 600; color: #7c3aed; margin-bottom: 8px;">👥 Rs 50 / slot</div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:10px;">
+            <button type="button" onclick="chgSingle('s', -1)" style="width:32px; height:32px; border-radius:6px; border:1.5px solid #bae6fd; background:#e0f2fe; color:#0369a1; font-size:18px; font-weight:800; cursor:pointer;">&minus;</button>
+            <input type="number" id="qty-single-slot" form="form-single-slot" name="custom_slots" value="1" min="1" max="5000" oninput="updSingle('s')" style="width:64px; text-align:center; font-size:16px; font-weight:800; border:1.5px solid #cbd5e1; border-radius:6px; padding:4px;">
+            <button type="button" onclick="chgSingle('s', 1)" style="width:32px; height:32px; border-radius:6px; border:none; background:#0284c7; color:#fff; font-size:18px; font-weight:800; cursor:pointer;">+</button>
+        </div>
+        <div id="price-single-slot" style="font-size: 22px; font-weight: 700; color: #059669;">Rs 50</div>
+        <div style="font-size: 12px; color: #6b7280; margin-top: 5px;">Rs 50.0/slot</div>
+        <form id="form-single-slot" method="POST" action="{{ url_for('ukvi_b2b_buy_custom') }}" style="margin-top: 15px;">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="custom_credits" value="0">
+            <select name="payment_method" class="form-control" style="margin-bottom: 8px; font-size: 13px; padding: 8px;">
+                <option value="manual">Manual (Bank Transfer)</option>
+                <option value="esewa">eSewa</option>
+                <option value="khalti">Khalti</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-block btn-sm">Buy Now</button>
+        </form>
+    </div>
 </div>
+<script>
+function chgSingle(k, d) {
+    var el = document.getElementById(k === 'c' ? 'qty-single-credit' : 'qty-single-slot');
+    el.value = Math.max(1, Math.min(5000, (parseInt(el.value, 10) || 1) + d));
+    updSingle(k);
+}
+function updSingle(k) {
+    var el = document.getElementById(k === 'c' ? 'qty-single-credit' : 'qty-single-slot');
+    var v = Math.max(1, parseInt(el.value, 10) || 1);
+    if (k === 'c') {
+        var bonus = v >= 100 ? 20 : (v >= 50 ? 10 : (v >= 10 ? 2 : 0));
+        var tot = v + bonus;
+        var bEl = document.getElementById('lbl-c-bonus');
+        if (bonus > 0) {
+            document.getElementById('lbl-c-tot').innerHTML = v + ' <span style="color:#059669;">+ ' + bonus + '</span>';
+            bEl.textContent = '🎁 Total: ' + tot + ' Credits (Free +' + bonus + ' Bonus)';
+            bEl.style.color = '#059669';
+        } else {
+            document.getElementById('lbl-c-tot').textContent = '+' + v;
+            bEl.textContent = '10+ (+2), 50+ (+10), 100+ (+20) Bonus!';
+            bEl.style.color = '#6b7280';
+        }
+        document.getElementById('price-single-credit').textContent = 'Rs ' + (v * 100).toLocaleString();
+    } else {
+        document.getElementById('lbl-s-qty').textContent = v;
+        document.getElementById('price-single-slot').textContent = 'Rs ' + (v * 50).toLocaleString();
+    }
+}
+</script>
 
 <div class="card">
     <h3 style="margin-bottom: 15px;">Purchase History</h3>
@@ -116,5 +200,7 @@
     </div>
     {% endif %}
 </div>
+
+<script src="/static/js/smart-refresh.js" defer></script>
 {% endblock %}
 <script src="/static/js/ui-haptics.js" defer></script>

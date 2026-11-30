@@ -8617,6 +8617,13 @@ if _B2B_AVAILABLE:
             partner=partner, total_students=total_students,
             completed=completed, pending=pending, recent=recent,
             pending_docs=pending_docs,
+            unread_chats=db.session.query(UKVIB2BNotification, UKVIB2BStudent).join(
+                UKVIB2BStudent, UKVIB2BNotification.student_id == UKVIB2BStudent.id
+            ).filter(
+                UKVIB2BStudent.partner_id == partner.id,
+                UKVIB2BNotification.event_type == 'chat_student',
+                UKVIB2BNotification.status == 'unread'
+            ).order_by(UKVIB2BNotification.id.desc()).limit(15).all(),
             email_log=email_log,
             email_sent_count=email_sent_count,
             email_failed_count=email_failed_count)
@@ -8631,6 +8638,76 @@ if _B2B_AVAILABLE:
             UKVIB2BCreditPurchase.created_at.desc()).limit(10).all()
         return render_template('ukvi_b2b/credits.html',
             partner=partner, packages=packages, purchases=purchases)
+
+    @app.route('/ukvi/b2b/credits/buy-custom', methods=['POST'])
+    @_b2b_partner_required
+    def ukvi_b2b_buy_custom():
+        try:
+            from payment_b2b import (
+                esewa_build_payment_data, ESEWA_INITIATE_URL,
+                khalti_initiate_payment,
+            )
+        except ImportError:
+            flash('Payment system not configured', 'error')
+            return redirect(url_for('ukvi_b2b_credits'))
+
+        partner = _get_b2b_partner()
+        try:
+            custom_credits = max(0, min(5000, int(request.form.get('custom_credits', 0))))
+            custom_slots = max(0, min(5000, int(request.form.get('custom_slots', 0))))
+        except (ValueError, TypeError):
+            custom_credits, custom_slots = 0, 0
+
+        if custom_credits + custom_slots < 1:
+            flash('Please select at least 1 Credit or 1 Student Slot.', 'warning')
+            return redirect(url_for('ukvi_b2b_credits'))
+
+        bonus_credits = 20 if custom_credits >= 100 else (10 if custom_credits >= 50 else (2 if custom_credits >= 10 else 0))
+        total_credits = custom_credits + bonus_credits
+        total_npr = (custom_credits * 100) + (custom_slots * 50)
+        method = (request.form.get('payment_method') or 'manual').strip()
+        if method not in ('manual', 'esewa', 'khalti'):
+            method = 'manual'
+
+        purchase = UKVIB2BCreditPurchase(
+            partner_id=partner.id,
+            package_id=None,
+            credits=total_credits,
+            amount_npr=total_npr,
+            payment_method=method,
+            payment_status='pending',
+            payment_ref=f'CUSTOM:credits={custom_credits},bonus={bonus_credits},slots={custom_slots}',
+        )
+        db.session.add(purchase)
+        db.session.commit()
+
+        if method == 'esewa':
+            success_url = url_for('ukvi_b2b_esewa_success', _external=True)
+            failure_url = url_for('ukvi_b2b_esewa_failure', _external=True)
+            payment_data = esewa_build_payment_data(purchase, partner.id, success_url, failure_url)
+            session['b2b_esewa_txn_' + str(purchase.id)] = payment_data['transaction_uuid']
+            session.modified = True
+            form_html = '<!DOCTYPE html><html><head><title>Redirecting to eSewa...</title></head><body>'
+            form_html += '<h2 style="font-family:sans-serif;text-align:center;padding:40px;">Redirecting to eSewa Payment...</h2>'
+            form_html += '<form id="esewa-form" method="POST" action="' + ESEWA_INITIATE_URL + '">'
+            for key, val in payment_data.items():
+                form_html += '<input type="hidden" name="' + key + '" value="' + str(val) + '">'
+            form_html += '</form><script>document.getElementById("esewa-form").submit();</script></body></html>'
+            return form_html
+
+        elif method == 'khalti':
+            return_url = url_for('ukvi_b2b_khalti_callback', _external=True)
+            website_url = request.host_url.rstrip('/')
+            result = khalti_initiate_payment(purchase, partner, return_url, website_url)
+            if result.get('success'):
+                purchase.payment_ref = result.get('pidx', '')
+                db.session.commit()
+                return redirect(result['payment_url'])
+            flash('Khalti error: ' + str(result.get('error', 'Unknown')), 'error')
+            return redirect(url_for('ukvi_b2b_purchase_detail', purchase_id=purchase.id))
+
+        flash(f'Custom Order #{purchase.id}: {total_credits} Total Credits ({custom_credits} + {bonus_credits} bonus) + {custom_slots} Student Slots (Rs {total_npr:,}). Complete payment below.', 'info')
+        return redirect(url_for('ukvi_b2b_purchase_detail', purchase_id=purchase.id))
 
     @app.route('/ukvi/b2b/credits/buy/<int:package_id>', methods=['POST'])
     @_b2b_partner_required
@@ -9063,7 +9140,9 @@ if _B2B_AVAILABLE:
         from modules.ukvi.models import UKVIB2BNotification
         notif_list = UKVIB2BNotification.query.filter_by(student_id=student.id).order_by(UKVIB2BNotification.created_at.desc()).limit(30).all()
 
-        return render_template('ukvi_b2b/student_detail.html', notif_list=notif_list, whatsapp_link=whatsapp_link,
+        _c_code = _get_student_country(student.id)
+        return render_template('ukvi_b2b/student_detail.html',
+            country_code=_c_code, country_profile=COUNTRY_DOC_PROFILES[_c_code], all_countries=COUNTRY_DOC_PROFILES, notif_list=notif_list, whatsapp_link=whatsapp_link,
             partner=partner, student=student,
             ukvi_user=ukvi_user,
             sessions=sessions_list, full_link=full_link,
@@ -9969,7 +10048,7 @@ if _B2B_AVAILABLE:
             return redirect(url_for('admin_ukvi_b2b'))
         partner.credits_balance += purchase.credits
         partner.total_credits_purchased = (partner.total_credits_purchased or 0) + purchase.credits
-        _pkg_students = (purchase.package.student_limit if purchase.package.student_limit is not None else 0) if purchase.package else purchase.credits
+        _pkg_students = (purchase.package.student_limit if purchase.package.student_limit is not None else 0) if purchase.package else max(0, int(round((float(purchase.amount_npr or 0) - float(purchase.credits or 0) * 100.0) / 50.0)))
         _pkg_days = (purchase.package.validity_days if purchase.package.validity_days is not None else 0) if purchase.package else 30
         partner.max_students = (partner.max_students or 0) + _pkg_students
         _base_dt = partner.package_expires_at if (partner.package_expires_at and partner.package_expires_at.replace(tzinfo=timezone.utc) > datetime.now(timezone.utc)) else datetime.now(timezone.utc)
@@ -10397,7 +10476,9 @@ def ukvi_student_track(token):
     wa_partner_phone = re.sub(r'\D', '', (getattr(partner, 'phone', '') or ''))
     if wa_partner_phone.startswith('0') and len(wa_partner_phone) == 10: wa_partner_phone = '977' + wa_partner_phone[1:]
     elif len(wa_partner_phone) == 10 and wa_partner_phone.startswith('9'): wa_partner_phone = '977' + wa_partner_phone
+    _tr_cc = _get_student_country(student.id)
     return render_template('ukvi_b2b/student_track.html',
+        country_code=_tr_cc, country_profile=COUNTRY_DOC_PROFILES[_tr_cc],
         student=student, partner=partner, docs=docs, events=events, pays=pays,
         requested_docs=requested_docs, wa_partner_phone=wa_partner_phone,
         progress_pct=pct, completed_stages=completed,
@@ -10482,6 +10563,57 @@ def ukvi_student_track_upload(token):
     session['_last_uploaded_doc'] = doc_type.replace('_', ' ').title()
     flash(f'? {doc_type.replace("_"," ").title()} uploaded! Click the green WhatsApp button below to notify your consultancy.', 'success')
     return redirect(url_for('ukvi_student_track', token=token))
+
+
+@app.route('/ukvi/track/<token>/chat', methods=['GET', 'POST'])
+@csrf_exempt
+def ukvi_student_track_chat(token):
+    from modules.ukvi.models import UKVIB2BStudent, UKVIB2BNotification, UKVIB2BPartner
+    student = UKVIB2BStudent.query.filter_by(public_track_token=token).first() or UKVIB2BStudent.query.filter_by(test_token=token).first()
+    if not student or session.get(f'_track_verified_{student.id}') is not True:
+        return jsonify({'success': False, 'error': 'Unauthorized'}), 401
+
+    if request.method == 'POST':
+        data = request.get_json(silent=True) or {}
+        text = (data.get('message') or request.form.get('message') or '').strip()
+        if not text:
+            return jsonify({'success': False, 'error': 'Empty message'}), 400
+        text = text[:2000]
+        msg = UKVIB2BNotification(
+            student_id=student.id,
+            event_type='chat_student',
+            channel='chat',
+            title=student.full_name[:200],
+            body=text,
+            status='unread',
+            sent_at=datetime.now(timezone.utc),
+        )
+        db.session.add(msg)
+        db.session.commit()
+        return jsonify({'success': True, 'id': msg.id})
+
+    # GET: fetch messages and mark institute messages as read
+    msgs = UKVIB2BNotification.query.filter(
+        UKVIB2BNotification.student_id == student.id,
+        UKVIB2BNotification.event_type.in_(['chat_student', 'chat_institute'])
+    ).order_by(UKVIB2BNotification.id.asc()).limit(100).all()
+
+    changed = False
+    out = []
+    for m in msgs:
+        if m.event_type == 'chat_institute' and m.status == 'unread':
+            m.status = 'read'
+            changed = True
+        out.append({
+            'id': m.id,
+            'sender': 'student' if m.event_type == 'chat_student' else 'institute',
+            'sender_name': m.title or ('Student' if m.event_type == 'chat_student' else 'Consultancy'),
+            'body': m.body or '',
+            'time': m.created_at.strftime('%b %d, %H:%M') if m.created_at else '',
+        })
+    if changed:
+        db.session.commit()
+    return jsonify({'success': True, 'messages': out})
 
 
 def ensure_track_token(student):
@@ -11164,6 +11296,126 @@ try:
         return q.first()
 
     # ─── DOCUMENTS ───
+    COUNTRY_DOC_PROFILES = {
+        'UK': {
+            'name': 'United Kingdom (UK)', 'flag': '', 'visa_doc': 'CAS Letter',
+            'docs': [
+                ('passport', 'Passport'), ('ielts', 'IELTS / PTE'), ('academic', 'Academic Transcripts'),
+                ('offer_letter', 'Offer Letter'), ('bank_statement', '28-Day Bank Statement'),
+                ('tb_test', 'TB Test'), ('photo', 'Passport Photo'), ('cas_letter', 'CAS Letter'),
+            ]
+        },
+        'AU': {
+            'name': 'Australia', 'flag': '', 'visa_doc': 'CoE (Confirmation of Enrolment)',
+            'docs': [
+                ('passport', 'Passport'), ('ielts', 'IELTS / PTE'), ('academic', 'Academic Transcripts'),
+                ('offer_letter', 'Offer Letter'), ('gs_statement', 'GS / GTE Statement'),
+                ('oshc', 'OSHC Health Cover'), ('bank_statement', 'Financial / Sponsor Docs'), ('coe_letter', 'CoE Letter'),
+            ]
+        },
+        'CA': {
+            'name': 'Canada', 'flag': '', 'visa_doc': 'LOA + PAL',
+            'docs': [
+                ('passport', 'Passport'), ('ielts', 'IELTS / PTE'), ('academic', 'Academic Transcripts'),
+                ('loa_letter', 'LOA (Letter of Acceptance)'), ('pal_letter', 'PAL (Attestation Letter)'),
+                ('gic_cert', 'GIC Certificate'), ('medical_exam', 'Upfront Medical'), ('tuition_receipt', 'Tuition Fee Receipt'),
+            ]
+        },
+        'US': {
+            'name': 'United States (USA)', 'flag': '', 'visa_doc': 'I-20 Form',
+            'docs': [
+                ('passport', 'Passport'), ('ielts', 'English Score / Waiver'), ('academic', 'Academic Transcripts'),
+                ('i20_form', 'I-20 Form'), ('sevis_receipt', 'SEVIS Fee Receipt'),
+                ('ds160_conf', 'DS-160 Confirmation'), ('bank_statement', 'Bank Solvency / Affidavit'), ('photo', 'US Visa Photo'),
+            ]
+        },
+        'EU': {
+            'name': 'Europe / Other Country', 'flag': '', 'visa_doc': 'Admission Letter',
+            'docs': [
+                ('passport', 'Passport'), ('ielts', 'Language Certificate'), ('academic', 'Academic Transcripts'),
+                ('offer_letter', 'University Admission Letter'), ('bank_statement', 'Blocked Account / Bank Statement'),
+                ('travel_insurance', 'Travel Health Insurance'), ('police_clearance', 'Police Clearance'), ('photo', 'Visa Photo'),
+            ]
+        },
+    }
+
+    def _get_student_country(sid):
+        from modules.ukvi.models import UKVIB2BNotification
+        n = UKVIB2BNotification.query.filter_by(student_id=sid, event_type='dest_country').order_by(UKVIB2BNotification.id.desc()).first()
+        code = (n.body or 'UK').strip().upper() if n else 'UK'
+        return code if code in COUNTRY_DOC_PROFILES else 'UK'
+
+    @app.route('/ukvi/b2b/students/<int:sid>/country', methods=['POST'])
+    @csrf_exempt
+    def ukvi_b2b_set_country(sid):
+        student = _verify_student(sid)
+        if not student:
+            return jsonify({'success': False, 'error': 'Not found'}), 404
+        from modules.ukvi.models import UKVIB2BNotification
+        data = request.get_json(silent=True) or {}
+        code = str(data.get('country') or 'UK').strip().upper()
+        if code not in COUNTRY_DOC_PROFILES:
+            code = 'UK'
+        db.session.add(UKVIB2BNotification(
+            student_id=sid, event_type='dest_country', channel='in_app',
+            title=f'Destination: {COUNTRY_DOC_PROFILES[code]["name"]}', body=code,
+            status='sent', sent_at=datetime.now(timezone.utc)
+        ))
+        db.session.commit()
+        return jsonify({'success': True, 'country': code, 'profile': COUNTRY_DOC_PROFILES[code]})
+
+    @app.route('/ukvi/b2b/students/<int:sid>/chat', methods=['GET', 'POST'])
+    @csrf_exempt
+    def ukvi_b2b_student_chat(sid):
+        student = _verify_student(sid)
+        if not student:
+            return jsonify({'success': False, 'error': 'Not found'}), 404
+        from modules.ukvi.models import UKVIB2BNotification, UKVIB2BPartner
+        partner = db.session.get(UKVIB2BPartner, student.partner_id)
+
+        if request.method == 'POST':
+            data = request.get_json(silent=True) or {}
+            text = (data.get('message') or request.form.get('message') or '').strip()
+            if not text:
+                return jsonify({'success': False, 'error': 'Empty message'}), 400
+            text = text[:2000]
+            msg = UKVIB2BNotification(
+                student_id=student.id,
+                event_type='chat_institute',
+                channel='chat',
+                title=(partner.name if partner else 'Consultancy')[:200],
+                body=text,
+                status='unread',
+                sent_at=datetime.now(timezone.utc),
+            )
+            db.session.add(msg)
+            db.session.commit()
+            return jsonify({'success': True, 'id': msg.id})
+
+        mark_read = request.args.get('mark_read') == '1'
+        msgs = UKVIB2BNotification.query.filter(
+            UKVIB2BNotification.student_id == student.id,
+            UKVIB2BNotification.event_type.in_(['chat_student', 'chat_institute'])
+        ).order_by(UKVIB2BNotification.id.asc()).limit(100).all()
+
+        changed = False
+        out = []
+        for m in msgs:
+            if mark_read and m.event_type == 'chat_student' and m.status == 'unread':
+                m.status = 'read'
+                changed = True
+            out.append({
+                'id': m.id,
+                'sender': 'institute' if m.event_type == 'chat_institute' else 'student',
+                'sender_name': m.title or ('Consultancy' if m.event_type == 'chat_institute' else student.full_name),
+                'body': m.body or '',
+                'time': m.created_at.strftime('%b %d, %H:%M') if m.created_at else '',
+                'unread': (m.event_type == 'chat_student' and m.status == 'unread'),
+            })
+        if changed:
+            db.session.commit()
+        return jsonify({'success': True, 'messages': out})
+
     @app.route('/ukvi/b2b/students/<int:sid>/documents/request', methods=['POST'])
     @csrf_exempt
     def ukvi_b2b_doc_request(sid):
@@ -11563,7 +11815,7 @@ def ukvi_b2b_esewa_success():
         if partner and purchase.payment_status != 'completed':
             partner.credits_balance += purchase.credits
             partner.total_credits_purchased = (partner.total_credits_purchased or 0) + purchase.credits
-            _pkg_students = (purchase.package.student_limit if purchase.package.student_limit is not None else 0) if purchase.package else purchase.credits
+            _pkg_students = (purchase.package.student_limit if purchase.package.student_limit is not None else 0) if purchase.package else max(0, int(round((float(purchase.amount_npr or 0) - float(purchase.credits or 0) * 100.0) / 50.0)))
             _pkg_days = (purchase.package.validity_days if purchase.package.validity_days is not None else 0) if purchase.package else 30
             partner.max_students = (partner.max_students or 0) + _pkg_students
             _base_dt = partner.package_expires_at if (partner.package_expires_at and partner.package_expires_at.replace(tzinfo=timezone.utc) > datetime.now(timezone.utc)) else datetime.now(timezone.utc)
@@ -11631,7 +11883,7 @@ def ukvi_b2b_khalti_callback():
         if partner and purchase.payment_status != 'completed':
             partner.credits_balance += purchase.credits
             partner.total_credits_purchased = (partner.total_credits_purchased or 0) + purchase.credits
-            _pkg_students = (purchase.package.student_limit if purchase.package.student_limit is not None else 0) if purchase.package else purchase.credits
+            _pkg_students = (purchase.package.student_limit if purchase.package.student_limit is not None else 0) if purchase.package else max(0, int(round((float(purchase.amount_npr or 0) - float(purchase.credits or 0) * 100.0) / 50.0)))
             _pkg_days = (purchase.package.validity_days if purchase.package.validity_days is not None else 0) if purchase.package else 30
             partner.max_students = (partner.max_students or 0) + _pkg_students
             _base_dt = partner.package_expires_at if (partner.package_expires_at and partner.package_expires_at.replace(tzinfo=timezone.utc) > datetime.now(timezone.utc)) else datetime.now(timezone.utc)

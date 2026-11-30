@@ -651,387 +651,224 @@
 {
     "imports": {
         "three": "/static/js/three/three.module.js",
-        "three/addons/controls/OrbitControls.js": "/static/js/three/OrbitControls.js"
+        "three/addons/controls/OrbitControls.js": "/static/js/three/OrbitControls.js",
+        "three/addons/loaders/GLTFLoader.js": "/static/js/three/GLTFLoader.js"
     }
 }
 </script>
 
 <script type="module">
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const AVATAR_GENDER = 'female';
+const AVATAR_URLS = [
+    '/static/models/female_english.glb',
+    '/static/models/male_british.glb',
+    '/static/models/male_english.glb',
+    '/static/models/RobotExpressive.glb',
+];
 
 const container = document.getElementById('three-container');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0a0e17);
-scene.fog = new THREE.Fog(0x0a0e17, 3.5, 9);
 
-const camera = new THREE.PerspectiveCamera(28, container.clientWidth / container.clientHeight, 0.1, 100);
-camera.position.set(0, 1.35, 1.55);
-camera.lookAt(0, 1.15, 0);
+const camera = new THREE.PerspectiveCamera(38, (container.clientWidth || window.innerWidth) / (container.clientHeight || window.innerHeight), 0.1, 50);
+camera.position.set(0, 1.5, 2.4);
+camera.lookAt(0, 0.55, 0);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-renderer.setSize(container.clientWidth, container.clientHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setSize(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = false;
 container.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 1.15, 0);
+controls.target.set(0, 0.55, 0);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.enablePan = false;
-controls.enableZoom = true;
-controls.minDistance = 1.2;
-controls.maxDistance = 2.5;
-controls.minPolarAngle = Math.PI / 3;
-controls.maxPolarAngle = Math.PI / 1.75;
-controls.minAzimuthAngle = -Math.PI / 10;
-controls.maxAzimuthAngle = Math.PI / 10;
+controls.enableZoom = false;
+controls.minPolarAngle = Math.PI * 0.35;
+controls.maxPolarAngle = Math.PI * 0.55;
+controls.minAzimuthAngle = -Math.PI * 0.15;
+controls.maxAzimuthAngle = Math.PI * 0.15;
+controls.rotateSpeed = 0.3;
 controls.update();
 
-scene.add(new THREE.AmbientLight(0x8899bb, 0.35));
-
-const keyLight = new THREE.DirectionalLight(0xfff0dd, 2.0);
-keyLight.position.set(1.8, 2.8, 1.8);
-keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(1024, 1024);
-keyLight.shadow.camera.near = 0.5;
-keyLight.shadow.camera.far = 6;
-keyLight.shadow.camera.left = -1.5;
-keyLight.shadow.camera.right = 1.5;
-keyLight.shadow.camera.top = 2;
-keyLight.shadow.camera.bottom = -1;
-keyLight.shadow.bias = -0.0005;
+scene.add(new THREE.HemisphereLight(0xb8d4ff, 0x1a1f2a, 0.6));
+const keyLight = new THREE.DirectionalLight(0xffeedd, 1.9);
+keyLight.position.set(1.2, 2.2, 1.6);
 scene.add(keyLight);
 
-const fillLight = new THREE.DirectionalLight(0x8ba7ff, 0.7);
-fillLight.position.set(-1.8, 1.6, 1.2);
+const fillLight = new THREE.DirectionalLight(0x88aaff, 0.65);
+fillLight.position.set(-1.4, 1.6, 1.2);
 scene.add(fillLight);
 
-const rimLight = new THREE.DirectionalLight(0xff9977, 0.9);
-rimLight.position.set(-0.8, 2.2, -2.2);
+const rimLight = new THREE.DirectionalLight(0xffffff, 0.95);
+rimLight.position.set(0, 2.0, -1.6);
 scene.add(rimLight);
 
-scene.add(new THREE.HemisphereLight(0x6c63ff, 0x0a0e17, 0.25));
-
-const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(1.2, 32),
-    new THREE.MeshStandardMaterial({ color: 0x1a2334, roughness: 0.9, metalness: 0.1, transparent: true, opacity: 0.6 })
-);
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.02;
-ground.receiveShadow = true;
-scene.add(ground);
-
-const grid = new THREE.GridHelper(2.4, 12, 0x6c63ff, 0x2a3550);
-grid.position.y = 0;
-grid.material.opacity = 0.25;
-grid.material.transparent = true;
-scene.add(grid);
-
-let character = null;
-let jawMesh = null;
-let headGroup = null;
-let eyesGroup = null;
-let isTalking = false;
-let talkInterval = null;
-let idleInterval = null;
-let thinkInterval = null;
-let blinkInterval = null;
-let browRig = [];
-
-function buildAvatar(gender = 'female') {
-    const group = new THREE.Group();
-    const isFemale = gender === 'female';
-
-    const skinColor   = isFemale ? 0xf2cda9 : 0xd9b28a;
-    const hairColor   = isFemale ? 0x1f1410 : 0x1a1008;
-    const shirtColor  = isFemale ? 0x6c63ff : 0x3b5b8c;
-    const lipColor    = isFemale ? 0xc97070 : 0xa85860;
-
-    const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.75, metalness: 0.0 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.55, metalness: 0.05 });
-    const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.85, metalness: 0.0 });
-    const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-    const irisMat     = new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.3 });
-    const pupilMat    = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 0.2 });
-    const browMat     = new THREE.MeshStandardMaterial({ color: 0x1a0f08, roughness: 0.7 });
-    const lipMat      = new THREE.MeshStandardMaterial({ color: lipColor, roughness: 0.6 });
-
-    const shoulderW = isFemale ? 0.38 : 0.44;
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(shoulderW, shoulderW * 0.95, 0.55, 24, 1), shirtMat);
-    torso.position.y = 0.82;
-    torso.castShadow = true;
-    torso.receiveShadow = true;
-    group.add(torso);
-
-    if (isFemale) {
-        const chestGeo = new THREE.SphereGeometry(0.18, 20, 16);
-        for (const side of [-1, 1]) {
-            const chest = new THREE.Mesh(chestGeo, shirtMat);
-            chest.position.set(side * 0.11, 0.98, 0.14);
-            chest.scale.set(0.9, 0.7, 0.7);
-            chest.castShadow = true;
-            group.add(chest);
-        }
-    }
-
-    for (const side of [-1, 1]) {
-        const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 12), shirtMat);
-        shoulder.position.set(side * shoulderW * 0.95, 1.05, 0);
-        shoulder.castShadow = true;
-        group.add(shoulder);
-    }
-
-    for (const side of [-1, 1]) {
-        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.42, 12), shirtMat);
-        arm.position.set(side * (shoulderW + 0.06), 0.88, 0);
-        arm.rotation.z = side * 0.1;
-        arm.castShadow = true;
-        group.add(arm);
-    }
-
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.075, 0.14, 16), skinMat);
-    neck.position.y = 1.15;
-    neck.castShadow = true;
-    group.add(neck);
-
-    headGroup = new THREE.Group();
-    headGroup.position.y = 1.34;
-    group.add(headGroup);
-
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 32, 24), skinMat);
-    head.scale.set(0.92, 1.05, 0.95);
-    head.castShadow = true;
-    headGroup.add(head);
-
-    if (!isFemale) {
-        const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 12), skinMat);
-        jaw.position.y = -0.055;
-        jaw.scale.set(1.0, 0.7, 1.0);
-        jaw.castShadow = true;
-        headGroup.add(jaw);
-    }
-
-    if (isFemale) {
-        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 20), hairMat);
-        cap.scale.set(1.05, 1.1, 1.05);
-        cap.position.y = 0.02;
-        cap.castShadow = true;
-        headGroup.add(cap);
-
-        const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.30, 20), hairMat);
-        backHair.position.set(0, -0.12, -0.02);
-        backHair.scale.set(1, 1, 0.85);
-        backHair.castShadow = true;
-        headGroup.add(backHair);
-
-        for (const side of [-1, 1]) {
-            const sideHair = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), hairMat);
-            sideHair.position.set(side * 0.13, -0.02, 0);
-            sideHair.scale.set(0.8, 1.6, 0.9);
-            sideHair.castShadow = true;
-            headGroup.add(sideHair);
-        }
-
-        const fringe = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 16), hairMat);
-        fringe.position.set(0, 0.06, 0.06);
-        fringe.scale.set(1.0, 0.55, 0.6);
-        fringe.castShadow = true;
-        headGroup.add(fringe);
-    } else {
-        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.155, 24, 20), hairMat);
-        cap.scale.set(1.0, 0.85, 1.0);
-        cap.position.y = 0.04;
-        cap.castShadow = true;
-        headGroup.add(cap);
-
-        for (const side of [-1, 1]) {
-            const burn = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), hairMat);
-            burn.position.set(side * 0.13, -0.03, 0.01);
-            burn.scale.set(1, 1.8, 0.8);
-            headGroup.add(burn);
-        }
-    }
-
-    for (const side of [-1, 1]) {
-        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), skinMat);
-        ear.position.set(side * 0.14, 0, 0);
-        ear.scale.set(0.5, 1.1, 0.8);
-        headGroup.add(ear);
-    }
-
-    eyesGroup = new THREE.Group();
-    headGroup.add(eyesGroup);
-
-    const eyeSpacing = 0.058;
-    const eyeY = 0.015;
-    const eyeZ = 0.125;
-
-    for (const side of [-1, 1]) {
-        const white = new THREE.Mesh(new THREE.SphereGeometry(0.025, 16, 12), eyeWhiteMat);
-        white.position.set(side * eyeSpacing, eyeY, eyeZ);
-        white.scale.set(1, 0.85, 0.4);
-        eyesGroup.add(white);
-
-        const iris = new THREE.Mesh(new THREE.SphereGeometry(0.013, 12, 10), irisMat);
-        iris.position.set(side * eyeSpacing, eyeY, eyeZ + 0.008);
-        iris.scale.set(1, 1, 0.5);
-        eyesGroup.add(iris);
-
-        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.007, 10, 8), pupilMat);
-        pupil.position.set(side * eyeSpacing, eyeY, eyeZ + 0.012);
-        pupil.scale.set(1, 1, 0.5);
-        pupil.userData.isPupil = true;
-        pupil.userData.baseX = side * eyeSpacing;
-        pupil.userData.baseZ = eyeZ + 0.012;
-        eyesGroup.add(pupil);
-    }
-
-    browRig = [];
-    for (const side of [-1, 1]) {
-        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.012, 0.008), browMat);
-        brow.position.set(side * eyeSpacing, eyeY + 0.045, eyeZ + 0.005);
-        brow.rotation.z = side * -0.12;
-        brow.userData.baseY = eyeY + 0.045;
-        browRig.push(brow);
-        headGroup.add(brow);
-    }
-
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.045, 10), skinMat);
-    nose.position.set(0, -0.02, 0.145);
-    nose.rotation.x = Math.PI;
-    nose.scale.set(1, 1, 0.8);
-    headGroup.add(nose);
-
-    jawMesh = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 10), lipMat);
-    jawMesh.position.set(0, -0.06, 0.14);
-    jawMesh.scale.set(1.4, 0.5, 0.6);
-    headGroup.add(jawMesh);
-
-    headGroup.userData.microInterval = setInterval(() => {
-        if (!headGroup || !browRig.length) return;
-        browRig.forEach(brow => {
-            if (Math.random() < 0.15) {
-                brow.position.y = brow.userData.baseY + 0.006;
-                setTimeout(() => { if (brow) brow.position.y = brow.userData.baseY; }, 400);
-            }
-        });
-    }, 3000);
-
-    headGroup.userData.nodInterval = setInterval(() => {
-        if (!headGroup || isTalking) return;
-        if (Math.random() < 0.1) {
-            const origY = headGroup.rotation.x;
-            headGroup.rotation.x = origY + 0.04;
-            setTimeout(() => { if (headGroup) headGroup.rotation.x = origY; }, 200);
-        }
-    }, 2000);
-
-    scene.add(group);
-    return group;
-}
-
-character = buildAvatar(AVATAR_GENDER);
-console.log(`✅ 3D avatar built (${AVATAR_GENDER}) — with eye tracking + micro-expressions`);
-
-function startIdleAnimation() {
-    if (idleInterval) clearInterval(idleInterval);
-    const baseY = character.position.y;
-    const baseHeadY = headGroup.position.y;
-    let phase = 0;
-    idleInterval = setInterval(() => {
-        if (!character) return;
-        phase += 0.02;
-        character.position.y = baseY + Math.sin(phase) * 0.008;
-        if (headGroup) headGroup.position.y = baseHeadY + Math.sin(phase * 1.3) * 0.003;
-    }, 50);
-}
-
-function startBlinking() {
-    if (blinkInterval) clearInterval(blinkInterval);
-    const doBlink = () => {
-        if (!eyesGroup) return;
-        eyesGroup.scale.y = 0.1;
-        setTimeout(() => { if (eyesGroup) eyesGroup.scale.y = 1; }, 120);
-    };
-    const schedule = () => {
-        const delay = 2000 + Math.random() * 4000;
-        setTimeout(() => { doBlink(); schedule(); }, delay);
-    };
-    schedule();
-}
-
-function startTalking() {
-    if (isTalking) return;
-    isTalking = true;
-    if (talkInterval) clearInterval(talkInterval);
-    if (jawMesh) {
-        talkInterval = setInterval(() => {
-            if (!isTalking) return;
-            const openness = 0.5 + Math.abs(Math.sin(Date.now() / 90)) * 0.9;
-            jawMesh.scale.y = openness;
-            jawMesh.scale.x = 1.3 + Math.sin(Date.now() / 150) * 0.15;
-        }, 40);
-    }
-}
-
-function stopTalking() {
-    isTalking = false;
-    if (talkInterval) { clearInterval(talkInterval); talkInterval = null; }
-    if (jawMesh) { jawMesh.scale.y = 0.5; jawMesh.scale.x = 1.4; }
-}
-
-function startThinking() {
-    if (thinkInterval) return;
-    if (!headGroup) return;
-    const baseRotZ = headGroup.rotation.z;
-    let phase = 0;
-    thinkInterval = setInterval(() => {
-        if (!headGroup) return;
-        phase += 0.04;
-        headGroup.rotation.z = baseRotZ + Math.sin(phase) * 0.05;
-        headGroup.rotation.y = Math.sin(phase * 0.7) * 0.04;
-    }, 50);
-}
-
-function stopThinking() {
-    if (thinkInterval) {
-        clearInterval(thinkInterval);
-        thinkInterval = null;
-        if (headGroup) { headGroup.rotation.z = 0; headGroup.rotation.y = 0; }
-    }
-}
-
-window.startTalking = startTalking;
-window.stopTalking = stopTalking;
-window.startThinking = startThinking;
-window.stopThinking = stopThinking;
-
-startIdleAnimation();
-startBlinking();
-
+let avatar = null;
+let morphMeshes = [];
+let headBone = null;
+let neckBone = null;
 const clock = new THREE.Clock();
+
+let isSpeakingNow = false;
+let isThinkingNow = false;
+let targetHeadRot = { x: 0, y: 0 };
+let currentHeadRot = { x: 0, y: 0 };
+let blinkTimer = 0;
+let nextBlinkAt = 2.5 + Math.random() * 3.0;
+let blinkVal = 0;
+
+const _morphAliases = {
+    'jawOpen': ['jawOpen', 'JawOpen', 'mouthOpen', 'MouthOpen', 'viseme_aa', 'viseme_AA', 'A', 'aa'],
+    'mouthSmile': ['mouthSmile', 'MouthSmile', 'mouthSmileLeft', 'viseme_I', 'I'],
+    'eyeBlinkLeft': ['eyeBlinkLeft', 'EyeBlinkLeft', 'eyesClosed', 'blink'],
+    'eyeBlinkRight': ['eyeBlinkRight', 'EyeBlinkRight', 'eyesClosed', 'blink'],
+};
+
+function setMorph(logicalName, val) {
+    const names = _morphAliases[logicalName] || [logicalName];
+    for (const item of morphMeshes) {
+        for (const n of names) {
+            if (n in item.dict) {
+                item.mesh.morphTargetInfluences[item.dict[n]] = val;
+                break;
+            }
+        }
+    }
+}
+
+const loader = new GLTFLoader();
+let currentAvatarIdx = Math.floor(Math.random() * Math.max(1, AVATAR_URLS.length - 1));
+
+function loadAvatarWithFallback() {
+    if (currentAvatarIdx >= AVATAR_URLS.length) {
+        console.warn('All GLB avatars failed in UKVI');
+        return;
+    }
+    const url = AVATAR_URLS[currentAvatarIdx];
+    loader.load(
+        url,
+        (gltf) => {
+            avatar = gltf.scene;
+            morphMeshes = [];
+            headBone = null;
+            neckBone = null;
+
+            avatar.traverse((child) => {
+                if (child.isMesh) {
+                    child.castShadow = false;
+                    child.receiveShadow = false;
+                    if (child.material) child.material.envMapIntensity = 0.85;
+                    if (child.morphTargetDictionary && Object.keys(child.morphTargetDictionary).length > 0) {
+                        morphMeshes.push({ mesh: child, dict: child.morphTargetDictionary });
+                    }
+                }
+                if (child.isBone) {
+                    const bn = (child.name || '').toLowerCase();
+                    if (bn === 'head' || bn.endsWith('head')) headBone = child;
+                    if (bn === 'neck' || bn.endsWith('neck')) neckBone = child;
+                }
+            });
+
+            avatar.position.set(0, 0, 0);
+            avatar.scale.setScalar(1);
+            avatar.updateMatrixWorld(true);
+
+            const bbox0 = new THREE.Box3().setFromObject(avatar);
+            const size0 = new THREE.Vector3();
+            bbox0.getSize(size0);
+            if (size0.y > 0.01) {
+                const scale = 1.75 / size0.y;
+                avatar.scale.setScalar(scale);
+                avatar.updateMatrixWorld(true);
+            }
+
+            const bbox1 = new THREE.Box3().setFromObject(avatar);
+            const center1 = new THREE.Vector3();
+            bbox1.getCenter(center1);
+            avatar.position.x -= center1.x;
+            avatar.position.y -= bbox1.min.y;
+            avatar.position.z -= center1.z;
+
+            scene.add(avatar);
+
+            camera.position.set(0, 1.5, 2.4);
+            camera.lookAt(0, 0.55, 0);
+            controls.target.set(0, 0.55, 0);
+            controls.update();
+
+            const _fname = (url || '').toLowerCase();
+            window._avatarGender = _fname.includes('female') ? 'female' : 'male';
+            setMorph('mouthSmile', 0.16);
+            console.log('? UKVI 3D GLB Examiner loaded:', url, '| gender:', window._avatarGender);
+            window.__THREE = { scene, camera, avatar, controls, renderer };
+        },
+        undefined,
+        (err) => {
+            console.warn('UKVI Avatar fallback:', url, err);
+            currentAvatarIdx++;
+            setTimeout(loadAvatarWithFallback, 300);
+        }
+    );
+}
+loadAvatarWithFallback();
+
+window.startTalking = function() { isSpeakingNow = true; isThinkingNow = false; };
+window.stopTalking = function() { isSpeakingNow = false; setMorph('jawOpen', 0); setMorph('mouthSmile', 0.16); };
+window.startThinking = function() { isThinkingNow = true; };
+window.stopThinking = function() { isThinkingNow = false; };
+window._avatarControl = {
+    setExpression: (expr) => { setMorph('mouthSmile', expr === 'smile' ? 0.35 : 0.16); },
+    setSpeaking: (on) => { isSpeakingNow = !!on; if (!on) setMorph('jawOpen', 0); },
+    lookAt: (x, y) => { targetHeadRot.y = x * 0.22; targetHeadRot.x = -y * 0.12; }
+};
+
 function animate() {
     requestAnimationFrame(animate);
-    clock.getDelta();
+    const dt = clock.getDelta();
+    const t = clock.elapsedTime;
 
-    if (eyesGroup) {
-        const camX = camera.position.x;
-        const camY = camera.position.y;
-        eyesGroup.children.forEach(child => {
-            if (child.userData?.isPupil) {
-                const offsetX = Math.max(-0.008, Math.min(0.008, camX * 0.01));
-                const offsetY = Math.max(-0.006, Math.min(0.006, (camY - 1.15) * 0.01));
-                child.position.x = child.userData.baseX + offsetX;
-                child.position.y = 0.015 + offsetY;
-            }
-        });
+    // Natural eye blink
+    blinkTimer += dt;
+    if (blinkTimer >= nextBlinkAt) {
+        blinkVal = Math.min(1, blinkVal + dt * 14);
+        if (blinkVal >= 1) { blinkTimer = 0; nextBlinkAt = 2.4 + Math.random() * 3.5; }
+    } else if (blinkVal > 0) {
+        blinkVal = Math.max(0, blinkVal - dt * 10);
+    }
+    setMorph('eyeBlinkLeft', blinkVal);
+    setMorph('eyeBlinkRight', blinkVal);
+
+    // Realistic lip-sync when speaking
+    if (isSpeakingNow) {
+        const jaw = Math.max(0, Math.min(0.75, 0.28 + Math.sin(t * 15) * 0.22 + Math.sin(t * 23) * 0.14));
+        setMorph('jawOpen', jaw);
+        setMorph('mouthSmile', 0.12);
+    } else {
+        setMorph('jawOpen', 0);
+    }
+
+    // Subtle breathing & head motion
+    if (avatar) {
+        avatar.position.y = Math.sin(t * 1.6) * 0.004;
+    }
+    if (headBone) {
+        const speakNodX = isSpeakingNow ? Math.sin(t * 3.4) * 0.03 : 0;
+        const speakNodY = isSpeakingNow ? Math.sin(t * 2.1) * 0.04 : 0;
+        const thinkZ = isThinkingNow ? Math.sin(t * 1.8) * 0.06 : 0;
+        currentHeadRot.x += ((targetHeadRot.x + speakNodX) - currentHeadRot.x) * 0.08;
+        currentHeadRot.y += ((targetHeadRot.y + speakNodY) - currentHeadRot.y) * 0.08;
+        headBone.rotation.x = currentHeadRot.x;
+        headBone.rotation.y = currentHeadRot.y;
+        headBone.rotation.z = thinkZ;
     }
 
     controls.update();
@@ -1040,8 +877,8 @@ function animate() {
 animate();
 
 function onResize() {
-    const w = container.clientWidth;
-    const h = container.clientHeight;
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || window.innerHeight;
     if (w === 0 || h === 0) return;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
