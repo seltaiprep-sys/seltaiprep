@@ -5,6 +5,11 @@
 (function() {
     'use strict';
 
+    var p = window.location.pathname || '/';
+    if (p === '/' || p === '/login' || p === '/select-module' || p === '/pte' || p.indexOf('/ukvi/b2b/login') === 0) {
+        return;
+    }
+
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         console.log('[Push] Not supported');
         return;
