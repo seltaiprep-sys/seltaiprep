@@ -27,6 +27,7 @@
     </style>
 <link rel="stylesheet" href="/static/css/mobile.css">
 <link rel="manifest" href="/static/manifest.json">
+    <meta name="description" content="SELTAI PREP ? AI-powered IELTS, PTE Academic, and UKVI Credibility Interview preparation platform with real-time band scoring and study abroad consultancy CRM.">
 </head>
 <body>
     <div class="container">
@@ -40,16 +41,17 @@
             {% endif %}
         {% endwith %}
         <form method="POST">
-            <div class="module-grid">
+            <main id="main-content">
+        <div class="module-grid">
                 <div class="module-card">
                     <span class="icon">📘</span>
-                    <h3>IELTS</h3>
+                    <h2 style="font-size:1.25rem;">IELTS</h2>
                     <p>Academic & General Training</p>
                     <button type="submit" name="module" value="ielts" class="btn-select">Select IELTS</button>
                 </div>
                 <div class="module-card">
                     <span class="icon">📘</span>
-                    <h3>PTE</h3>
+                    <h2 style="font-size:1.25rem;">PTE</h2>
                     <p>Pearson Test of English</p>
                     <button type="submit" name="module" value="pte" class="btn-select pte">Select PTE</button>
                 </div>
