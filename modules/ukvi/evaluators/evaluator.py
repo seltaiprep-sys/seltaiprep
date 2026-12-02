@@ -214,6 +214,9 @@ class UKVIEvaluator:
         credibility = self._calculate_credibility(
             breakdown, all_contradictions, all_gen_flags
         )
+        answered_cnt = sum(1 for e in evaluations if (e.get('overall_score') or 0) > 0.5)
+        if len(evaluations) >= 2 and answered_cnt < (len(evaluations) / 2.0):
+            credibility = min(credibility, 45)
 
         # Recommendations
         weak_lang = [k for k in IELTS_CRITERIA if breakdown.get(k, 0) < 6.0]
@@ -239,6 +242,10 @@ class UKVIEvaluator:
         if all_gen_flags:
             recommendations.append(
                 "Reduce rehearsed phrases — practice spontaneous answers"
+            )
+        if len(evaluations) >= 2 and answered_cnt < (len(evaluations) / 2.0):
+            recommendations.append(
+                f"Incomplete interview ({answered_cnt}/{len(evaluations)} answered) ? answer every question fully"
             )
         weak = [k for k in IELTS_CRITERIA if breakdown.get(k, 0) < 6.0]
         if weak:
@@ -796,6 +803,9 @@ class UKVIEvaluator:
     def _calculate_credibility(self, breakdown, contradictions, gen_flags):
         # Language 40%
         lang = sum(breakdown.get(k, 0) for k in IELTS_CRITERIA) / 4
+        content = breakdown.get('content', 0)
+        if lang <= 0.5 and content <= 0.5:
+            return 0
         lang_comp = (lang / 9) * 40
 
         # Content 30%
