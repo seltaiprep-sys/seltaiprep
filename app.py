@@ -12831,6 +12831,27 @@ def register_cancel():
     return jsonify({'success': True})
 
 
+
+@app.after_request
+def _add_modern_security_headers(response):
+    response.headers.setdefault('Permissions-Policy', 'microphone=(self), camera=(), geolocation=(), payment=(self)')
+    response.headers.setdefault(
+        'Content-Security-Policy',
+        "default-src 'self' https: data: blob:; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; "
+        "style-src 'self' 'unsafe-inline' https:; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data: https:; "
+        "connect-src 'self' https: wss: blob: data:; "
+        "media-src 'self' blob: data: https:; "
+        "worker-src 'self' blob:; "
+        "frame-src 'self' https:; "
+        "object-src 'none'; "
+        "base-uri 'self'; "
+        "frame-ancestors 'self';"
+    )
+    return response
+
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
     debug = os.environ.get('FLASK_ENV') == 'development'
