@@ -1,5 +1,10 @@
 {% extends 'ukvi_b2b/base.html' %}
-{% block title %}Students{% endblock %}
+{% block title %}Students<script>
+var _curDocM='all';
+function setDocFilter(m,b){_curDocM=m;document.querySelectorAll('#doc-filter-pills button').forEach(x=>{x.classList.remove('btn-primary');x.classList.add('btn-outline');});b.classList.remove('btn-outline');b.classList.add('btn-primary');filterStudentRows();}
+function filterStudentRows(){var q=(document.getElementById('live-stu-search').value||'').toLowerCase().trim();document.querySelectorAll('#students-master-table tbody tr.stu-row').forEach(r=>{var txt=(r.getAttribute('data-search')||'').toLowerCase();var okQ=!q||txt.indexOf(q)!==-1;var okM=(_curDocM==='all'||r.getAttribute('data-'+_curDocM)==='1');r.style.display=(okQ&&okM)?'':'none';});}
+</script>
+{% endblock %}
 {% block content %}
 
 {% set missing_email = students|rejectattr('email')|list|length %}
@@ -24,7 +29,7 @@
 
 <form method="GET" style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
     <input type="text" name="q" value="{{ search }}" 
-           placeholder="Search by name, email, phone..." 
+           id="live-stu-search" oninput="filterStudentRows()" placeholder="?? Search by Serial No (#1, #2...), Name, Gmail, or Mobile Number..." 
            class="form-control" style="flex: 1; min-width: 200px;">
     <select name="status" class="form-control" style="max-width: 150px;">
         <option value="all" {{ 'selected' if status=='all' }}>All Status</option>
@@ -38,42 +43,35 @@
     <button type="submit" class="btn btn-outline">Filter</button>
 </form>
 
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;" id="doc-filter-pills">
+    <button type="button" class="btn btn-sm btn-primary" onclick="setDocFilter('all',this)">All Students</button>
+    <button type="button" class="btn btn-sm btn-outline" onclick="setDocFilter('pending',this)">Pending Doc Review</button>
+    <button type="button" class="btn btn-sm btn-outline" onclick="setDocFilter('missing',this)">Missing Docs</button>
+    <button type="button" class="btn btn-sm btn-outline" onclick="setDocFilter('ready',this)">Visa Ready (8/8)</button>
+    <button type="button" class="btn btn-sm btn-outline" onclick="setDocFilter('chat',this)">Unread Chat</button>
+</div>
 <div class="card">
     {% if students %}
     <div style="overflow-x: auto;">
-    <table>
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Contact</th>
-                <th>Scheduled</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+    <table id="students-master-table">
+        <thead><tr><th style="width:65px;">S.N.</th><th>Student</th><th>Documents &amp; Readiness</th><th>Scheduled</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
         {% for s in students %}
-            <tr>
-                <td>
-                    <strong>{{ s.full_name }}</strong>
-                    {% if s.passport_number %}
-                    <br><small style="color: #6b7280;">Passport: {{ s.passport_number }}</small>
-                    {% endif %}
-                </td>
-                <td>
-                    {% if s.phone %}<div>{{ s.phone }}</div>{% endif %}
-                    {% if s.email %}<small style="color: #6b7280;">{{ s.email }}</small>{% endif %}
-                </td>
-                <td>
-                    {{ s.scheduled_date }}<br>
-                    <small style="color: #6b7280;">{{ s.scheduled_time.strftime('%H:%M') }} UTC</small>
-                </td>
-                <td><span class="badge badge-{{ s.window_status }}">{{ s.window_status }}</span></td>
-                <td>
-                    <a href="{{ url_for('ukvi_b2b_student_detail', student_id=s.id) }}"
-                       class="btn btn-sm btn-outline">View</a>
-<form method="POST" action="{{ url_for('ukvi_b2b_student_delete', student_id=s.id) }}" onsubmit="return confirm('Delete &quot;{{ s.full_name|e }}&quot;? This cannot be undone.\nCredit will be refunded if test not completed.');" style="display:inline; margin-left: 4px;"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button type="submit" style="background:#dc2626;color:white;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;">🗑️ Delete</button></form>
-                </td>
+            {% set ns = namespace(vtypes=[], ptypes=[], unread=0) %}
+            {% if s.documents %}{% for d in s.documents %}
+                {% if d.status == 'verified' and d.doc_type not in ns.vtypes %}{% set ns.vtypes = ns.vtypes + [d.doc_type] %}
+                {% elif d.status == 'pending' and d.doc_type not in ns.ptypes %}{% set ns.ptypes = ns.ptypes + [d.doc_type] %}{% endif %}
+            {% endfor %}{% endif %}
+            {% if s.notifications %}{% for n in s.notifications %}
+                {% if n.event_type == 'chat_student' and n.status == 'unread' %}{% set ns.unread = ns.unread + 1 %}{% endif %}
+            {% endfor %}{% endif %}
+            {% set vcnt = ns.vtypes|length %}{% set pcnt = ns.ptypes|length %}{% set pct = ((vcnt * 100) // 8) if vcnt < 8 else 100 %}
+            <tr class="stu-row" data-search="{{ loop.index ~ ' #' ~ loop.index ~ ' id' ~ s.id ~ ' ' ~ s.full_name ~ ' ' ~ (s.email or '') ~ ' ' ~ (s.phone or '') }}" data-pending="{{ '1' if pcnt > 0 else '0' }}" data-missing="{{ '1' if vcnt < 8 else '0' }}" data-ready="{{ '1' if vcnt >= 8 else '0' }}" data-chat="{{ '1' if ns.unread > 0 else '0' }}">
+                <td><span style="background:#eef2ff;color:#3730a3;font-weight:700;padding:3px 8px;border-radius:6px;font-size:12px;">#{{ loop.index }}</span><br><small style="color:#9ca3af;">ID:{{ s.id }}</small></td><td><strong>{{ s.full_name }}</strong>{% if ns.unread > 0 %} <a href="{{ url_for('ukvi_b2b_student_detail', student_id=s.id) }}" style="background:#4f46e5;color:#fff;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;text-decoration:none;">{{ ns.unread }} new chat</a>{% endif %}{% if s.phone %}<div style="font-size:12px;color:#4b5563;">{{ s.phone }}</div>{% endif %}{% if s.email %}<small style="color:#6b7280;">{{ s.email }}</small>{% endif %}</td>
+                <td style="min-width:200px;"><div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:4px;"><span style="color:#166534;">{{ vcnt }}/8 Verified ({{ pct }}%)</span>{% if pcnt > 0 %}<a href="{{ url_for('ukvi_b2b_student_detail', student_id=s.id) }}" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:1px 7px;border-radius:999px;font-size:10.5px;text-decoration:none;">{{ pcnt }} Pending</a>{% elif vcnt == 0 %}<span style="color:#dc2626;font-size:10.5px;">No docs yet</span>{% endif %}</div><div style="background:#e5e7eb;height:6px;border-radius:999px;overflow:hidden;margin-bottom:5px;"><div style="height:100%;width:{{ pct }}%;background:{{ '#16a34a' if vcnt >= 8 else '#3b82f6' }};"></div></div><div style="display:flex;gap:4px;flex-wrap:wrap;">{% for vt in ns.vtypes[:4] %}<span style="background:#dcfce7;color:#166534;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;">? {{ vt|replace('_',' ')|title }}</span>{% endfor %}{% for pt in ns.ptypes[:3] %}<span style="background:#fef9c3;color:#854d0e;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;">? {{ pt|replace('_',' ')|title }}</span>{% endfor %}</div></td>
+                <td>{{ s.scheduled_date }}<br><small style="color:#6b7280;">{{ s.scheduled_time.strftime('%H:%M') }} UTC</small></td>
+                <td>{% if s.test_completed_at %}<span class="badge badge-completed" style="background:#d1fae5;color:#065f46;font-weight:700;">COMPLETED</span>{% else %}<span class="badge badge-{{ s.window_status }}">{{ s.window_status|upper }}</span>{% endif %}</td>
+                <td><a href="{{ url_for('ukvi_b2b_student_detail', student_id=s.id) }}" class="btn btn-sm btn-primary">Manage</a> <form method="POST" action="{{ url_for('ukvi_b2b_student_delete', student_id=s.id) }}" onsubmit="return confirm('Delete {{ s.full_name|e }}?');" style="display:inline;"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button type="submit" style="background:#dc2626;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px;">Delete</button></form></td>
             </tr>
         {% endfor %}
         </tbody>

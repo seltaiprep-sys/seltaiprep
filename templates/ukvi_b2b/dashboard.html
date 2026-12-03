@@ -1,5 +1,14 @@
 {% extends 'ukvi_b2b/base.html' %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}Dashboard<script>
+function filterDashStudents() {
+    var q = (document.getElementById('dash-stu-search').value || '').toLowerCase().trim();
+    document.querySelectorAll('tr.dash-stu-row').forEach(function(tr) {
+        var txt = tr.getAttribute('data-search') || '';
+        tr.style.display = (!q || txt.indexOf(q) !== -1) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}
 {% block content %}
 
 {% if partner and not (partner.smtp_host and partner.smtp_user and partner.smtp_pass) %}
@@ -21,15 +30,15 @@
 
 {% if pending_docs %}
 <div class="card" style="border-left:4px solid #f59e0b;background:#fffbeb;margin-bottom:18px;">
-    <h3 style="margin:0 0 10px;color:#92400e;font-size:15px;">?? Pending Document Verifications ({{ pending_docs|length }})</h3>
+    <h3 style="margin:0 0 10px;color:#92400e;font-size:15px;">📄 Pending Document Verifications ({{ pending_docs|length }})</h3>
     <div style="display:flex;flex-direction:column;gap:8px;">
         {% for doc, stu in pending_docs %}
         <div id="qv-row-{{ doc.id }}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;padding:10px 12px;border-radius:8px;border:1px solid #fde68a;flex-wrap:wrap;">
-            <div><strong>{{ stu.full_name }}</strong> ? <span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">{{ doc.doc_type|replace('_',' ')|title }}</span> <small style="color:#6b7280;">{{ doc.original_name or '' }}</small></div>
+            <div><strong>{{ stu.full_name }}</strong> • <span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">{{ doc.doc_type|replace('_',' ')|title }}</span> <small style="color:#6b7280;">{{ doc.original_name or '' }}</small></div>
             <div style="display:flex;gap:6px;">
-                <a href="/ukvi/b2b/students/{{ stu.id }}/documents/{{ doc.id }}/view" target="_blank" class="btn btn-sm btn-outline">??? View</a>
-                <button type="button" class="btn btn-sm btn-success" onclick="quickVerifyDoc({{ stu.id }}, {{ doc.id }}, 'verified')">? Verify</button>
-                <button type="button" class="btn btn-sm btn-danger" onclick="quickVerifyDoc({{ stu.id }}, {{ doc.id }}, 'rejected')">? Reject</button>
+                <a href="/ukvi/b2b/students/{{ stu.id }}/documents/{{ doc.id }}/view" target="_blank" class="btn btn-sm btn-outline">👁️ View</a>
+                <button type="button" class="btn btn-sm btn-success" onclick="quickVerifyDoc({{ stu.id }}, {{ doc.id }}, 'verified')">✅ Verify</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="quickVerifyDoc({{ stu.id }}, {{ doc.id }}, 'rejected')">❌ Reject</button>
             </div>
         </div>
         {% endfor %}
@@ -110,12 +119,19 @@ function quickVerifyDoc(sid, docId, status) {
 </div>
 
 <div class="card">
-    <h3 style="margin-bottom: 15px;">Recent Students</h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <h3 style="margin:0;">Recent Students</h3>
+        <input type="text" id="dash-stu-search" oninput="filterDashStudents()"
+               placeholder="🔍 Search by Serial No (#1, #2...), Name, Gmail, or Mobile..."
+               style="padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;min-width:270px;flex:1;max-width:420px;">
+    </div>
     {% if recent %}
     <table>
         <thead>
             <tr>
-                <th>Name</th>
+                <th style="width:65px;">S.N.</th>
+                <th>Student</th>
+                <th>Documents</th>
                 <th>Scheduled</th>
                 <th>Status</th>
                 <th>Action</th>
@@ -123,10 +139,17 @@ function quickVerifyDoc(sid, docId, status) {
         </thead>
         <tbody>
         {% for s in recent %}
-            <tr>
-                <td><strong>{{ s.full_name }}</strong></td>
+            {% set ns = namespace(vtypes=[], ptypes=[]) %}
+            {% if s.documents %}{% for d in s.documents %}
+                {% if d.status == 'verified' and d.doc_type not in ns.vtypes %}{% set ns.vtypes = ns.vtypes + [d.doc_type] %}
+                {% elif d.status == 'pending' and d.doc_type not in ns.ptypes %}{% set ns.ptypes = ns.ptypes + [d.doc_type] %}{% endif %}
+            {% endfor %}{% endif %}
+            <tr class="dash-stu-row" data-search="{{ (loop.index ~ ' #' ~ loop.index ~ ' id' ~ s.id ~ ' ' ~ s.full_name ~ ' ' ~ (s.email or '') ~ ' ' ~ (s.phone or ''))|lower }}">
+                <td><span style="background:#eef2ff;color:#3730a3;font-weight:700;padding:3px 8px;border-radius:6px;font-size:12px;">#{{ loop.index }}</span><br><small style="color:#9ca3af;">ID:{{ s.id }}</small></td>
+                <td><strong>{{ s.full_name }}</strong>{% if s.phone %}<div style="font-size:11.5px;color:#4b5563;">{{ s.phone }}</div>{% endif %}{% if s.email %}<small style="color:#6b7280;">{{ s.email }}</small>{% endif %}</td>
+                <td><span style="font-size:12px;font-weight:700;color:#166534;">{{ ns.vtypes|length }}/8 Verified</span>{% if ns.ptypes|length > 0 %} <span style="background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:700;">{{ ns.ptypes|length }} Pending</span>{% endif %}</td>
                 <td>{{ s.scheduled_date }} {{ s.scheduled_time.strftime('%H:%M') }}</td>
-                <td><span class="badge badge-{{ s.window_status }}">{{ s.window_status }}</span></td>
+                <td>{% if s.test_completed_at %}<span class="badge badge-completed" style="background:#d1fae5;color:#065f46;font-weight:700;">✅ COMPLETED</span>{% else %}<span class="badge badge-{{ s.window_status }}">{{ s.window_status|upper }}</span>{% endif %}</td>
 <td>
                 <a href="{{ url_for('ukvi_b2b_student_detail', student_id=s.id) }}"
                    class="btn btn-sm btn-outline">View</a>

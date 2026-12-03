@@ -69,6 +69,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     </div>
     {% endif %}
 
+    {% if student.visa_status in ['approved', 'rejected'] %}
+    <div class="card" style="text-align:center;border:2px solid {{ '#16a34a' if student.visa_status == 'approved' else '#dc2626' }};background:{{ '#f0fdf4' if student.visa_status == 'approved' else '#fef2f2' }};">
+        <div style="font-size:20px;font-weight:800;color:{{ '#15803d' if student.visa_status == 'approved' else '#b91c1c' }};">
+            {{ '🎉 VISA APPROVED!' if student.visa_status == 'approved' else '❌ VISA REJECTED' }}
+        </div>
+        <div style="font-size:12.5px;color:#374151;margin-top:4px;">
+            {{ 'Congratulations! Please contact your consultancy for pre-departure guidance.' if student.visa_status == 'approved' else 'Please contact your consultancy immediately to review your refusal letter and next steps.' }}
+        </div>
+    </div>
+    {% endif %}
     <div class="card">
         <h2>📊 Application Progress</h2>
         <div class="pw"><div class="pb" style="width:{{ progress_pct }}%"></div></div>

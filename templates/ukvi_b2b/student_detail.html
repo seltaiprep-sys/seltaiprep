@@ -551,10 +551,16 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <button type="button" class="crm-btn crm-btn-primary" onclick="sendDocRequest({{ student.id }})">📧 Send Email Request</button>
                 <button type="button" class="crm-btn crm-btn-success" onclick="sendDocRequest({{ student.id }}, true)">📲 Request + Open WhatsApp</button>
+                <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;background:#fff;border:1.5px solid #cbd5e1;border-radius:8px;">
+                    <span style="font-size:11.5px;font-weight:700;color:#334155;">Visa Decision:</span>
+                    <button type="button" id="btn-visa-approved" onclick="setVisaDecision({{ student.id }}, 'approved')" style="background:{{ '#15803d' if student.visa_status == 'approved' else '#dcfce7' }};color:{{ '#fff' if student.visa_status == 'approved' else '#166534' }};border:1.5px solid #16a34a;padding:5px 11px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">✅ Visa Approved</button>
+                    <button type="button" id="btn-visa-rejected" onclick="setVisaDecision({{ student.id }}, 'rejected')" style="background:{{ '#b91c1c' if student.visa_status == 'rejected' else '#fee2e2' }};color:{{ '#fff' if student.visa_status == 'rejected' else '#991b1b' }};border:1.5px solid #dc2626;padding:5px 11px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">❌ Visa Rejected</button>
+                </div>
                 <span id="req-doc-status" style="font-size:12px;font-weight:600;color:#065f46;"></span>
             </div>
         </div>
         <script>
+        function setVisaDecision(sid, dec){if(!confirm('Mark this student as VISA '+dec.toUpperCase()+'?'))return;var el=document.getElementById('req-doc-status');if(el)el.textContent='Saving...';fetch('/ukvi/b2b/students/'+sid+'/visa-decision',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':'{{ csrf_token }}'},body:JSON.stringify({decision:dec})}).then(r=>r.json()).then(d=>{if(d.success){document.getElementById('btn-visa-approved').style.background=dec==='approved'?'#15803d':'#dcfce7';document.getElementById('btn-visa-approved').style.color=dec==='approved'?'#fff':'#166534';document.getElementById('btn-visa-rejected').style.background=dec==='rejected'?'#b91c1c':'#fee2e2';document.getElementById('btn-visa-rejected').style.color=dec==='rejected'?'#fff':'#991b1b';if(el){el.style.color=dec==='approved'?'#15803d':'#b91c1c';el.textContent=d.label+' saved & student notified!';}if(typeof loadInstChat==='function')loadInstChat();}});}
         function sendDocRequest(sid, openWa) {
             var checked = Array.from(document.querySelectorAll('.req-doc-cb:checked')).map(c => c.value);
             if (!checked.length) { alert('Select at least one document.'); return; }

@@ -9051,7 +9051,7 @@ if _B2B_AVAILABLE:
                                 student.email,
                                 f"Your UKVI Mock Test Link ? {partner.name}",
                                 _html_body,
-                                bcc=partner.email if getattr(partner, 'email', None) else None,
+                                bcc=_partner_email if getattr(partner, 'email', None) else None,
                             )
                             if _ok_inst:
                                 _sent_via_inst = True
@@ -9064,7 +9064,7 @@ if _B2B_AVAILABLE:
                         _msg = Message(
                             subject=f"Your UKVI Mock Test Link ? {partner.name}",
                             recipients=[student.email],
-                            bcc=[partner.email] if partner and getattr(partner, 'email', None) else None,
+                            bcc=[_partner_email] if partner and getattr(partner, 'email', None) else None,
                             body=_plain_body,
                         )
                         mail.send(_msg)
@@ -10520,32 +10520,78 @@ def ukvi_student_track_upload(token):
     db.session.add(UKVIB2BNotification(student_id=student.id, event_type='student_doc_uploaded', channel='in_app', title=f'Student uploaded {doc_type.replace("_"," ").title()}', body=safe, status='sent', sent_at=datetime.now(timezone.utc)))
     db.session.commit()
     partner = db.session.get(UKVIB2BPartner, student.partner_id) if student.partner_id else None
-    if partner and getattr(partner, 'email', None):
+    _partner_email = (getattr(partner, 'email', None) or (partner.user.email if partner and getattr(partner, 'user', None) else None)) if partner else None
+    if partner and _partner_email:
         _dlabel = doc_type.replace('_', ' ').title()
         _rev = f"{request.host_url.rstrip('/')}/ukvi/b2b/students/{student.id}"
-        _subj = f"Document Uploaded by {student.full_name} - {_dlabel}"
+        _ccode = getattr(student, 'destination_country', None) or 'UK'
+        _cname = STUDY_COUNTRIES.get(_ccode, {}).get('name', _ccode) if 'STUDY_COUNTRIES' in globals() else _ccode
+        _size_kb = round(fsize / 1024, 1)
+        _up_time = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+        _all_docs = UKVIB2BDocument.query.filter_by(student_id=student.id).all()
+        _v_cnt = len({d.doc_type for d in _all_docs if d.status == 'verified'})
+        _p_cnt = len({d.doc_type for d in _all_docs if d.status == 'pending'})
+        _subj = f"New Document Uploaded: {student.full_name} ({_dlabel}) | {_cname}"
         _body_txt = (
-            f"Hello {partner.name}," + chr(10)*2 +
-            f"Student {student.full_name} has uploaded a document via the Tracking Portal:" + chr(10) +
-            f"  - Document: {_dlabel}" + chr(10) +
-            f"  - File: {safe}" + chr(10) +
-            f"  - Student Email: {student.email or 'N/A'}" + chr(10)*2 +
-            f"Review & Verify now:" + chr(10) + f"{_rev}" + chr(10)*2 +
-            f"-- SeltaPrep UKVI Portal"
+            f"Hello {partner.name},\n\n"
+            f"A student has uploaded a new document on the Study Abroad Tracking Portal:\n\n"
+            f"STUDENT DETAILS:\n"
+            f"  - Student Name   : {student.full_name} (ID: #{student.id})\n"
+            f"  - Destination    : {_cname}\n"
+            f"  - Student Email  : {student.email or 'N/A'}\n"
+            f"  - Student Phone  : {student.phone or 'N/A'}\n"
+            f"  - Passport No.   : {getattr(student, 'passport_number', None) or 'N/A'}\n\n"
+            f"UPLOADED DOCUMENT DETAILS:\n"
+            f"  - Document Type  : {_dlabel}\n"
+            f"  - File Name      : {safe}\n"
+            f"  - File Size      : {_size_kb} KB\n"
+            f"  - Uploaded At    : {_up_time}\n"
+            f"  - Status         : Pending Verification\n"
+            f"  - Overall Docs   : {_v_cnt}/8 Verified, {_p_cnt} Pending Review\n\n"
+            f"Review, Download & Verify Document now:\n{_rev}\n\n"
+            f"-- SeltaPrep Study Abroad & UKVI Portal"
         )
+        _body_html = f"""
+        <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+          <div style="background:linear-gradient(135deg,#1e3a8a,#4f46e5);color:#fff;padding:18px 22px;">
+            <h2 style="margin:0;font-size:18px;">New Student Document Uploaded</h2>
+            <p style="margin:4px 0 0;font-size:13px;opacity:.9;">{partner.name} &bull; {_cname}</p>
+          </div>
+          <div style="padding:20px 22px;background:#ffffff;color:#1f2937;">
+            <p style="margin-top:0;">Hello <strong>{partner.name}</strong>,</p>
+            <p><strong>{student.full_name}</strong> has uploaded a new document via the Student Tracking Portal:</p>
+            <table style="width:100%;border-collapse:collapse;font-size:13px;margin:14px 0;">
+              <tr style="background:#f8fafc;"><td style="padding:8px 10px;border:1px solid #e2e8f0;font-weight:bold;width:38%;">Student Name &amp; ID</td><td style="padding:8px 10px;border:1px solid #e2e8f0;">{student.full_name} (#{student.id})</td></tr>
+              <tr><td style="padding:8px 10px;border:1px solid #e2e8f0;font-weight:bold;">Destination Country</td><td style="padding:8px 10px;border:1px solid #e2e8f0;">{_cname}</td></tr>
+              <tr style="background:#f8fafc;"><td style="padding:8px 10px;border:1px solid #e2e8f0;font-weight:bold;">Student Contact</td><td style="padding:8px 10px;border:1px solid #e2e8f0;">{student.email or 'N/A'} | {student.phone or 'N/A'}</td></tr>
+              <tr><td style="padding:8px 10px;border:1px solid #e2e8f0;font-weight:bold;">Document Type</td><td style="padding:8px 10px;border:1px solid #e2e8f0;color:#1e40af;font-weight:bold;">{_dlabel}</td></tr>
+              <tr style="background:#f8fafc;"><td style="padding:8px 10px;border:1px solid #e2e8f0;font-weight:bold;">Original File &amp; Size</td><td style="padding:8px 10px;border:1px solid #e2e8f0;">{safe} ({_size_kb} KB)</td></tr>
+              <tr><td style="padding:8px 10px;border:1px solid #e2e8f0;font-weight:bold;">Uploaded At</td><td style="padding:8px 10px;border:1px solid #e2e8f0;">{_up_time}</td></tr>
+              <tr style="background:#f8fafc;"><td style="padding:8px 10px;border:1px solid #e2e8f0;font-weight:bold;">Document Progress</td><td style="padding:8px 10px;border:1px solid #e2e8f0;"><strong>{_v_cnt}/8 Verified</strong> ({_p_cnt} Pending Review)</td></tr>
+            </table>
+            <div style="text-align:center;margin:22px 0 10px;">
+              <a href="{_rev}" style="background:#16a34a;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:bold;font-size:14px;display:inline-block;">Review &amp; Verify Document &rarr;</a>
+            </div>
+          </div>
+          <div style="background:#f1f5f9;padding:12px 22px;font-size:11.5px;color:#64748b;text-align:center;">
+            Sent automatically by SeltaPrep Study Abroad &amp; UKVI Portal
+          </div>
+        </div>
+        """
         _sent_ok = False
         try:
             _sender = app.config.get('MAIL_DEFAULT_SENDER') or app.config.get('MAIL_USERNAME')
             _msg = Message(
                 subject=_subj,
                 sender=_sender,
-                recipients=[partner.email],
+                recipients=[_partner_email],
                 reply_to=student.email if getattr(student, 'email', None) else None,
                 body=_body_txt,
+                html=_body_html,
             )
             mail.send(_msg)
             _sent_ok = True
-            logger.info("Consultancy upload alert sent via Flask-Mail to %s", partner.email)
+            logger.info("Consultancy upload alert sent via Flask-Mail to %s", _partner_email)
         except Exception as _e:
             logger.warning("Flask-Mail upload alert failed (%s), trying SMTP fallback...", _e)
         if not _sent_ok:
@@ -10553,9 +10599,9 @@ def ukvi_student_track_upload(token):
                 _cfg, _, _ = _resolve_smtp_for_student(student)
                 if _cfg:
                     _html = "<div style='font-family:sans-serif;line-height:1.6'>" + _body_txt.replace(chr(10), "<br>") + "</div>"
-                    _ok2, _err2 = _send_smtp_html(_cfg, partner.email, _subj, _html)
+                    _ok2, _err2 = _send_smtp_html(_cfg, _partner_email, _subj, _html)
                     if _ok2:
-                        logger.info("Consultancy upload alert sent via SMTP fallback to %s", partner.email)
+                        logger.info("Consultancy upload alert sent via SMTP fallback to %s", _partner_email)
                     else:
                         logger.warning("SMTP fallback also failed: %s", _err2)
             except Exception as _e2:
@@ -10725,7 +10771,7 @@ def notify_student(student, event_type, title, body, send_email=True):
             logger.warning(f'Progress HTML build failed: {_pe}')
         html = f"""<div style="font-family:sans-serif;"><h2 style="color:#4f46e5;">{title}</h2>
             <div style="background:#f9fafb;padding:16px;border-radius:8px;white-space:pre-wrap;">{body}</div>{_prog_html}</div>"""
-        _bcc_email = (partner.email if partner and getattr(partner, 'email', None) else None)
+        _bcc_email = (_partner_email if partner and getattr(partner, 'email', None) else None)
         ok, err = (False, 'No SMTP') if not cfg else _send_email_with_config(student.email, title, html, cfg, bcc=_bcc_email)
         db.session.add(UKVIB2BNotification(student_id=student.id, event_type=event_type,
             channel='email', title=title[:200], body=body,
@@ -10796,7 +10842,7 @@ def ukvi_b2b_email_settings_test():
     pid = session.get('ukvi_b2b_partner_id') or session.get('b2b_partner_id')
     partner = db.session.get(UKVIB2BPartner, pid) if pid else None
     if not partner: return jsonify({'success': False, 'error': 'Not found'}), 404
-    to = (request.json or {}).get('to', '').strip() or partner.email
+    to = (request.json or {}).get('to', '').strip() or _partner_email
     if not to: return jsonify({'success': False, 'error': 'No email'}), 400
     cfg = {'host': partner.smtp_host, 'port': partner.smtp_port or 587,
            'user': partner.smtp_user, 'pass': partner.smtp_pass,
@@ -10807,8 +10853,8 @@ def ukvi_b2b_email_settings_test():
     html = f"<h2>✅ Test from {cfg['from_name']}</h2><p>SMTP working!</p>"
     ok, err = _send_email_with_config(to, f"✅ Test from {cfg['from_name']}", html, cfg)
     if ok:
-        partner.email_verified = True
-        partner.email_last_test = datetime.now(timezone.utc)
+        _partner_email_verified = True
+        _partner_email_last_test = datetime.now(timezone.utc)
         db.session.commit()
         return jsonify({'success': True, 'message': f'Sent to {to}'})
     return jsonify({'success': False, 'error': err or 'Failed'}), 500
@@ -10842,7 +10888,7 @@ def ukvi_b2b_email_setup_wizard():
         db.session.commit()
 
         # Test email if requested
-        if request.form.get('send_test') and partner.email:
+        if request.form.get('send_test') and _partner_email:
             cfg = {
                 'host': partner.smtp_host, 'port': partner.smtp_port or 587,
                 'user': partner.smtp_user, 'pass': partner.smtp_pass,
@@ -10851,12 +10897,12 @@ def ukvi_b2b_email_setup_wizard():
             }
             if cfg['host'] and cfg['user'] and cfg['pass']:
                 html = f"<h2>✅ Setup Successful</h2><p>Your email is configured correctly, <b>{cfg['from_name']}</b>.</p><p>Students will now receive automated messages from this address.</p>"
-                ok, err = _send_email_with_config(partner.email, f'✅ Email configured — {cfg["from_name"]}', html, cfg)
+                ok, err = _send_email_with_config(_partner_email, f'✅ Email configured — {cfg["from_name"]}', html, cfg)
                 if ok:
-                    partner.email_verified = True
-                    partner.email_last_test = datetime.now(timezone.utc)
+                    _partner_email_verified = True
+                    _partner_email_last_test = datetime.now(timezone.utc)
                     db.session.commit()
-                    flash('✅ Setup complete! Test email sent to ' + partner.email, 'success')
+                    flash('✅ Setup complete! Test email sent to ' + _partner_email, 'success')
                     session['_email_setup_done'] = True
                     return redirect(url_for('ukvi_b2b_dashboard'))
                 else:
@@ -11415,6 +11461,51 @@ try:
         if changed:
             db.session.commit()
         return jsonify({'success': True, 'messages': out})
+
+    @app.route('/ukvi/b2b/students/<int:sid>/visa-decision', methods=['POST'])
+    @csrf_exempt
+    def ukvi_b2b_visa_decision(sid):
+        student = _verify_student(sid)
+        if not student:
+            return jsonify({'success': False, 'error': 'Not found'}), 404
+        data = request.get_json(silent=True) or {}
+        decision = (data.get('decision') or request.form.get('decision') or '').strip().lower()
+        if decision not in ('approved', 'rejected'):
+            return jsonify({'success': False, 'error': 'Invalid decision'}), 400
+        from modules.ukvi.models import UKVIB2BPartner, UKVIB2BNotification
+        partner = db.session.get(UKVIB2BPartner, student.partner_id)
+        student.visa_status = decision
+        if decision == 'approved' and not student.visa_approved_date:
+            student.visa_approved_date = datetime.now(timezone.utc).date()
+        label = '?? VISA APPROVED!' if decision == 'approved' else '? VISA REJECTED'
+        msg_txt = (
+            f"{label} Congratulations! Your student visa application has been APPROVED by the embassy. Contact {partner.name if partner else 'your consultancy'} for pre-departure briefing."
+            if decision == 'approved' else
+            f"{label} Your student visa application was unfortunately REJECTED. Please contact {partner.name if partner else 'your consultancy'} immediately to review the refusal letter and next steps."
+        )
+        db.session.add(UKVIB2BNotification(
+            student_id=student.id,
+            event_type='chat_institute',
+            channel='chat',
+            title=(partner.name if partner else 'Consultancy')[:200],
+            body=msg_txt,
+            status='unread',
+            sent_at=datetime.now(timezone.utc),
+        ))
+        db.session.commit()
+        if getattr(student, 'email', None):
+            try:
+                _sender = app.config.get('MAIL_DEFAULT_SENDER') or app.config.get('MAIL_USERNAME')
+                _trk = f"{request.host_url.rstrip('/')}/ukvi/track/{student.public_track_token or student.test_token}"
+                mail.send(Message(
+                    subject=f"{label} - {student.full_name} ({partner.name if partner else 'Consultancy'})",
+                    sender=_sender,
+                    recipients=[student.email],
+                    body=f"Hello {student.full_name},\n\n{msg_txt}\n\nView your Tracking Portal:\n{_trk}\n\n-- {partner.name if partner else 'SeltaPrep'}",
+                ))
+            except Exception as _ve:
+                logger.warning("Visa decision email failed: %s", _ve)
+        return jsonify({'success': True, 'visa_status': decision, 'label': label})
 
     @app.route('/ukvi/b2b/students/<int:sid>/documents/request', methods=['POST'])
     @csrf_exempt
