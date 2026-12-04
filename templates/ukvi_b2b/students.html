@@ -29,7 +29,7 @@ function filterStudentRows(){var q=(document.getElementById('live-stu-search').v
 
 <form method="GET" style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
     <input type="text" name="q" value="{{ search }}" 
-           id="live-stu-search" oninput="filterStudentRows()" placeholder="?? Search by Serial No (#1, #2...), Name, Gmail, or Mobile Number..." 
+           id="live-stu-search" oninput="filterStudentRows()" placeholder="🔍 Search by Serial No (#1, #2...), Name, Gmail, or Mobile Number..." 
            class="form-control" style="flex: 1; min-width: 200px;">
     <select name="status" class="form-control" style="max-width: 150px;">
         <option value="all" {{ 'selected' if status=='all' }}>All Status</option>

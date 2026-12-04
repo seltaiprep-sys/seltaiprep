@@ -11498,7 +11498,7 @@ try:
         student.visa_status = decision
         if decision == 'approved' and not student.visa_approved_date:
             student.visa_approved_date = datetime.now(timezone.utc).date()
-        label = '?? VISA APPROVED!' if decision == 'approved' else '? VISA REJECTED'
+        label = '🎉 VISA APPROVED!' if decision == 'approved' else '❌ VISA REJECTED'
         msg_txt = (
             f"{label} Congratulations! Your student visa application has been APPROVED by the embassy. Contact {partner.name if partner else 'your consultancy'} for pre-departure briefing."
             if decision == 'approved' else
@@ -11552,7 +11552,7 @@ try:
         _track_url = f"{request.host_url.rstrip('/')}/ukvi/track/{_tok}"
         if student.email:
             try:
-                notify_student(student, 'doc_request_email', f'?? Action Required: Upload Documents ({partner.name})',
+                notify_student(student, 'doc_request_email', f'📨 Action Required: Upload Documents ({partner.name})',
                     f'Please upload these required UKVI documents on your Tracking Portal:' + chr(10)*2 + f'? {pretty_list}' + chr(10)*2 + f'Upload Link: {_track_url}', send_email=True)
             except Exception as _ne:
                 logger.warning("Doc request email failed: %s", _ne)
