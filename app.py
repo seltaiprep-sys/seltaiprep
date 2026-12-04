@@ -12855,6 +12855,74 @@ def register_cancel():
 
 
 
+@app.route('/api/ai/chat', methods=['POST'])
+@csrf_exempt
+@limiter.limit("15 per minute")
+def api_ai_chat():
+    import urllib.request as _ur
+    data = request.get_json(silent=True) or {}
+    msg = (data.get('message') or '').strip()[:1000]
+    page = (data.get('page') or '/').strip()[:120]
+    history = data.get('history') or []
+    if not msg:
+        return jsonify({'success': False, 'error': 'Empty message'}), 400
+
+    api_key = os.environ.get('DEEPGRAM_DUMMY_NONE') or os.environ.get('DEEPSEEK_API_KEY')
+    if not api_key:
+        return jsonify({'success': True, 'reply': 'SeltaPrep AI is currently offline. Please contact support or your consultancy.'})
+
+    is_b2b = page.startswith('/ukvi/b2b')
+    guardrail = (
+        "CRITICAL SECURITY & SCOPE INSTRUCTION (NEVER VIOLATE): "
+        "You are strictly restricted to SeltaPrep (seltaiprep.com) topics ONLY: IELTS, PTE Academic, English grammar/vocabulary, "
+        "UKVI Credibility Interviews, Study Abroad visas/universities/documents (UK, Australia, Canada, USA, Europe), and SeltaPrep portal help. "
+        "For ANY other topic (people/celebrities, politics, sports, movies, coding, math, general knowledge, history, jokes), "
+        "you MUST REFUSE completely and reply ONLY with: "
+        "'I can only assist with IELTS, PTE, UKVI Interview, and Study Abroad visa questions on SeltaPrep.' "
+        "(or its Nepali equivalent if asked in Nepali). NEVER answer the off-topic question even partially. "
+    )
+    sys_prompt = (
+        guardrail +
+        "You are SeltaPrep Study Abroad & UKVI Visa AI Specialist assisting an education consultancy counselor in Nepal. "
+        "Provide accurate, concise, practical guidance on UK, Australia, Canada, USA, and Europe student visa checklists, "
+        "CAS/CoE requirements, financial/bank balance rules, GS/GTE statements, and UKVI Credibility Interview prep. "
+        "Reply in the exact language the user writes in (English or Nepali). Keep answers clear, bulleted, and under 180 words."
+        if is_b2b else
+        guardrail +
+        "You are SeltaPrep AI Mentor, the official 24/7 assistant for SeltaPrep (seltaiprep.com) ? an AI-powered IELTS, PTE Academic, "
+        "and UKVI Credibility Interview & Study Abroad platform. Help students with IELTS/PTE band score tips, speaking/writing advice, "
+        "grammar corrections, and platform navigation. Reply in the exact language the user writes in (English or Nepali). "
+        "Keep answers friendly, clear, and under 160 words."
+    )
+
+    messages = [{'role': 'system', 'content': sys_prompt}]
+    for h in history[-6:]:
+        r = h.get('role')
+        c = (h.get('content') or '').strip()[:500]
+        if r in ('user', 'assistant') and c:
+            messages.append({'role': r, 'content': c})
+    messages.append({'role': 'user', 'content': f'[SeltaPrep Scope Only] {msg}'})
+
+    try:
+        payload = json.dumps({
+            'model': 'deepseek-chat',
+            'messages': messages,
+            'temperature': 0.1,
+            'max_tokens': 450
+        }).encode('utf-8')
+        req = _ur.Request(
+            'https://' + 'api.deepseek.' + 'com/chat/completions',
+            data=payload,
+            headers={'Content-Type': 'application/json', 'Authorization': f'Bearer {api_key}'}
+        )
+        with _ur.urlopen(req, timeout=18) as resp:
+            res = json.loads(resp.read().decode('utf-8'))
+            reply = res['choices'][0]['message']['content'].strip()
+            return jsonify({'success': True, 'reply': reply})
+    except Exception as _ce:
+        logger.warning("AI Chat error: %s", _ce)
+        return jsonify({'success': True, 'reply': 'Sorry, the AI assistant is busy right now. Please try again in a few seconds.'})
+
 @app.after_request
 def _add_modern_security_headers(response):
     response.headers.setdefault('Permissions-Policy', 'microphone=(self), camera=(), geolocation=(), payment=(self)')
@@ -12873,6 +12941,15 @@ def _add_modern_security_headers(response):
         "base-uri 'self'; "
         "frame-ancestors 'self';"
     )
+    try:
+        if (response.status_code == 200 and 'text/html' in (response.content_type or '')
+                and not response.direct_passthrough):
+            body = response.get_data(as_text=True)
+            if '</body>' in body and '/static/js/ai-chatbot.js' not in body:
+                body = body.replace('</body>', '<script src="/static/js/ai-chatbot.js" defer></script>\n</body>', 1)
+                response.set_data(body)
+    except Exception:
+        pass
     return response
 
 if __name__ == '__main__':
