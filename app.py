@@ -5422,8 +5422,10 @@ def transcribe_audio():
 
 
 @app.route('/api/deepgram/token', methods=['GET'])
-@login_required
 def get_deepgram_token():
+    is_b2b = bool(session.get('_b2b_test_verified')) or any(k.startswith('b2b_verified_') and session.get(k) for k in session.keys())
+    if not getattr(current_user, 'is_authenticated', False) and not is_b2b:
+        return jsonify({'error': 'Unauthorized'}), 401
     api_key = os.environ.get('DEEPGRAM_API_KEY')
     if not api_key:
         return jsonify({'error': 'Deepgram API key not configured'}), 500

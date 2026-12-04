@@ -1477,6 +1477,34 @@ function updatePhaseTimerDisplay(remaining) {
 }
 
 function startListeningForPhase(attempt) {
+    if (window.startDeepgramLive) {
+        if (window._ukviDgCtrl) { try { window._ukviDgCtrl.stop(); } catch (e) {} window._ukviDgCtrl = null; }
+        window.startDeepgramLive({
+            lang: 'en-GB',
+            initialText: '',
+            onStart: () => {
+                isListening = true;
+                statusText.textContent = 'Listening (HD AI)... speak now';
+            },
+            onTranscript: (fullTxt) => {
+                liveFinalText = fullTxt;
+                answerInput.value = fullTxt;
+            },
+            onEnd: () => {
+                isListening = false;
+            }
+        }).then(ctrl => {
+            if (ctrl) {
+                window._ukviDgCtrl = ctrl;
+                return;
+            }
+            _ukviStartFallbackSTT();
+        });
+        return;
+    }
+    _ukviStartFallbackSTT();
+}
+function _ukviStartFallbackSTT() {
     if (useServerSTT()) {
         console.log('[Live] iOS/no-WebSpeech → WS streaming STT');
         startIOSStreamingSTT();
@@ -2871,5 +2899,6 @@ body.typing-mode #status-text {
 </script>
 
 <script src="/static/js/ui-haptics.js" defer></script>
+<script src="/static/js/deepgram-live.js"></script>
 </body>
 </html>
