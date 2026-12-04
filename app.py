@@ -9802,7 +9802,28 @@ if _B2B_AVAILABLE:
         student = db.session.get(UKVIB2BStudent, student_id)
         if not student or student.partner_id != partner.id:
             abort(403)
-        # ??? 5-MINUTE RESULT & AUTO-EXPIRE WINDOW AFTER COMPLETION ???
+        if not student.test_completed_at and not getattr(student, 'is_revoked', False):
+            if hasattr(student, 'is_revoked'):
+                student.is_revoked = True
+            student.token_used = True
+            partner.credits_balance = (partner.credits_balance or 0) + 1
+            db.session.commit()
+            flash('Student test cancelled and 1 credit refunded.', 'success')
+        return redirect(url_for('ukvi_b2b_student_detail', student_id=student_id))
+
+    @app.route('/ukvi/b2b/test/<token>')
+    @app.route('/ukvi/test/<token>')
+    def ukvi_b2b_test_entry(token):
+        student = UKVIB2BStudent.query.filter_by(test_token=token).first()
+        if not student:
+            return render_template('ukvi_b2b/test_error.html',
+                error='Invalid Link',
+                message='This test link is invalid or does not exist. Please contact your institute.'), 404
+        if getattr(student, 'is_revoked', False) or student.window_status == 'revoked':
+            return render_template('ukvi_b2b/test_error.html',
+                error='Cancelled',
+                message='This test link was cancelled by your institute.'), 403
+        # 5-MINUTE RESULT & AUTO-EXPIRE WINDOW AFTER COMPLETION
         if student.test_completed_at:
             from datetime import timezone as _tz
             _completed = student.test_completed_at
