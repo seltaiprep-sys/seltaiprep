@@ -56,15 +56,18 @@ button:active{transform:translateY(0)}
     {% endif %}
 
 
-    <form method="POST" action="{{ url_for('ukvi_student_track', token=token) }}">
+    <form method="POST" id="stu-login-form" action="{{ url_for('ukvi_student_track', token=token) }}">
         <div class="form-group">
             <label>Password</label>
             <input type="password" name="password" required autofocus
                    placeholder="Enter your password"
                    autocomplete="current-password">
         </div>
+        <div style="text-align:right;margin:-8px 0 14px;"><a href="javascript:void(0)" onclick="toggleStuReset(true)" style="font-size:12.5px;font-weight:600;color:#4f46e5;text-decoration:none;">🔑 Forgot / Reset Password?</a></div>
         <button type="submit">🔓 Access Portal</button>
     </form>
+    <div id="stu-reset-box" style="display:none;"><p style="font-size:12.5px;color:#4b5563;margin:0 0 12px;text-align:center;">We will send a 6-digit code to your registered email.</p><button type="button" id="stu-send-btn" onclick="sendStuOtp()" style="margin-bottom:12px;">📧 Send 6-Digit Reset Code</button><div id="stu-step2" style="display:none;border-top:1px solid #e5e7eb;padding-top:12px;margin-top:6px;"><div class="form-group" style="margin-bottom:12px;"><label>6-Digit OTP Code</label><input type="text" id="stu-otp" maxlength="6" placeholder="123456" style="width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:10px;font-size:15px;"></div><div class="form-group" style="margin-bottom:14px;"><label>New Password (min 6 chars)</label><input type="password" id="stu-new-pw" placeholder="Enter new password"></div><button type="button" onclick="confirmStuReset()" style="background:linear-gradient(135deg,#16a34a,#15803d);">✅ Verify OTP &amp; Reset Password</button></div><div id="stu-fp-msg" style="font-size:12.5px;font-weight:600;margin-top:10px;text-align:center;"></div><div style="text-align:center;margin-top:14px;"><a href="javascript:void(0)" onclick="toggleStuReset(false)" style="font-size:12.5px;color:#6b7280;text-decoration:none;">← Back to Login</a></div></div>
+<script>function toggleStuReset(s){document.getElementById("stu-login-form").style.display=s?"none":"block";document.getElementById("stu-reset-box").style.display=s?"block":"none";}function sendStuOtp(){var st=document.getElementById("stu-fp-msg"),btn=document.getElementById("stu-send-btn");btn.disabled=true;st.style.color="#1e3a8a";st.textContent="Sending OTP...";fetch("/ukvi/track/{{ token }}/forgot-password/send-otp",{method:"POST",headers:{"Content-Type":"application/json"}}).then(r=>r.json()).then(d=>{btn.disabled=false;if(d.success){st.style.color="#16a34a";st.textContent=d.message;document.getElementById("stu-step2").style.display="block";}else{st.style.color="#dc2626";st.textContent=d.error||"Failed";}}).catch(()=>{btn.disabled=false;st.style.color="#dc2626";st.textContent="Network error.";});}function confirmStuReset(){var otp=document.getElementById("stu-otp").value.trim(),pw=document.getElementById("stu-new-pw").value.trim(),st=document.getElementById("stu-fp-msg");if(!otp||!pw){st.style.color="#dc2626";st.textContent="Enter OTP and new password.";return;}st.style.color="#1e3a8a";st.textContent="Resetting...";fetch("/ukvi/track/{{ token }}/forgot-password/reset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({otp:otp,new_password:pw})}).then(r=>r.json()).then(d=>{if(d.success){st.style.color="#16a34a";st.textContent=d.message;setTimeout(()=>{toggleStuReset(false);},1400);}else{st.style.color="#dc2626";st.textContent=d.error||"Failed";}});}</script>
 
     <p class="note">
         <strong>Don't have a password?</strong><br>

@@ -7,23 +7,40 @@
         <h2 style="color: #1e40af; margin: 10px 0 5px;">Institute Login</h2>
         <p style="color: #6b7280; font-size: 13px;">Access your B2B UKVI dashboard</p>
     </div>
-    <form method="POST">
+    <form method="POST" id="inst-login-form">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
         <div class="form-group">
             <label>Email</label>
-            <input type="email" name="email" class="form-control" required autofocus
-                   placeholder="institute@example.com">
+            <input type="email" name="email" id="login-email-inp" class="form-control" required autofocus placeholder="institute@example.com">
         </div>
-        <div class="form-group">
+        <div class="form-group" style="margin-bottom:8px;">
             <label>Password</label>
-            <input type="password" name="password" class="form-control" required
-                   placeholder="Enter your password">
+            <input type="password" name="password" class="form-control" required placeholder="Enter your password">
+        </div>
+        <div style="text-align:right;margin-bottom:16px;">
+            <a href="javascript:void(0)" onclick="toggleInstReset(true)" style="font-size:12.5px;font-weight:600;color:#2563eb;text-decoration:none;">🔑 Forgot Password?</a>
         </div>
         <button type="submit" class="btn btn-primary btn-block">Sign In</button>
     </form>
-    <p style="text-align: center; margin-top: 20px; font-size: 12px; color: #6b7280;">
-        Don't have an account? Contact admin to register.
-    </p>
+    <div id="inst-reset-box" style="display:none;">
+        <h3 style="font-size:16px;color:#1e3a8a;margin:0 0 6px;">🔑 Reset Institute Password</h3>
+        <p style="font-size:12.5px;color:#6b7280;margin:0 0 14px;">Enter your registered email to receive a 6-digit reset code.</p>
+        <div class="form-group"><label>Registered Email</label><input type="email" id="fp-email" class="form-control" placeholder="institute@example.com"></div>
+        <button type="button" id="fp-send-btn" onclick="sendB2BOtp()" class="btn btn-primary btn-block" style="margin-bottom:12px;">📧 Send 6-Digit Reset Code</button>
+        <div id="fp-step2" style="display:none;border-top:1px solid #e5e7eb;padding-top:12px;margin-top:6px;">
+            <div class="form-group"><label>6-Digit OTP Code</label><input type="text" id="fp-otp" maxlength="6" class="form-control" placeholder="123456"></div>
+            <div class="form-group"><label>New Password (min 6 chars)</label><input type="password" id="fp-new-pw" class="form-control" placeholder="Enter new password"></div>
+            <button type="button" onclick="confirmB2BReset()" class="btn btn-primary btn-block" style="background:#16a34a;border-color:#16a34a;">✅ Verify OTP &amp; Reset Password</button>
+        </div>
+        <div id="fp-status" style="font-size:12.5px;font-weight:600;margin-top:10px;text-align:center;"></div>
+        <div style="text-align:center;margin-top:14px;"><a href="javascript:void(0)" onclick="toggleInstReset(false)" style="font-size:12.5px;color:#6b7280;text-decoration:none;">← Back to Sign In</a></div>
+    </div>
+    <p style="text-align: center; margin-top: 20px; font-size: 12px; color: #6b7280;">Don't have an account? Contact admin to register.</p>
 </div>
+<script>
+function toggleInstReset(s){document.getElementById('inst-login-form').style.display=s?'none':'block';document.getElementById('inst-reset-box').style.display=s?'block':'none';if(s){var le=document.getElementById('login-email-inp').value;if(le)document.getElementById('fp-email').value=le;}}
+function sendB2BOtp(){var em=document.getElementById('fp-email').value.trim(),st=document.getElementById('fp-status'),btn=document.getElementById('fp-send-btn');if(!em){st.style.color='#dc2626';st.textContent='Enter registered email.';return;}btn.disabled=true;st.style.color='#1e3a8a';st.textContent='Sending OTP...';fetch('/ukvi/b2b/forgot-password/send-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em})}).then(r=>r.json()).then(d=>{btn.disabled=false;if(d.success){st.style.color='#16a34a';st.textContent=d.message;document.getElementById('fp-step2').style.display='block';}else{st.style.color='#dc2626';st.textContent=d.error||'Failed';}}).catch(()=>{btn.disabled=false;st.style.color='#dc2626';st.textContent='Network error.';});}
+function confirmB2BReset(){var em=document.getElementById('fp-email').value.trim(),otp=document.getElementById('fp-otp').value.trim(),pw=document.getElementById('fp-new-pw').value.trim(),st=document.getElementById('fp-status');if(!otp||!pw){st.style.color='#dc2626';st.textContent='Enter OTP and new password.';return;}st.style.color='#1e3a8a';st.textContent='Resetting...';fetch('/ukvi/b2b/forgot-password/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,otp:otp,new_password:pw})}).then(r=>r.json()).then(d=>{if(d.success){st.style.color='#16a34a';st.textContent=d.message;setTimeout(()=>{toggleInstReset(false);document.getElementById('login-email-inp').value=em;},1400);}else{st.style.color='#dc2626';st.textContent=d.error||'Failed';}});}
+</script>
 {% endblock %}
 <script src="/static/js/ui-haptics.js" defer></script>

@@ -8566,6 +8566,192 @@ if _B2B_AVAILABLE:
 
         return render_template('ukvi_b2b/login.html')
 
+    @app.route('/ukvi/b2b/forgot-password/send-otp', methods=['POST'])
+    @csrf_exempt
+    @limiter.limit("5 per minute;15 per hour")
+    def ukvi_b2b_forgot_send_otp():
+        import random
+        from modules.ukvi.models import UKVIB2BPartner
+        data = request.get_json(silent=True) or {}
+        email = (data.get('email') or '').lower().strip()
+        if not email or '@' not in email:
+            return jsonify({'success': False, 'error': 'Please enter a valid registered email.'}), 400
+        partner = UKVIB2BPartner.query.filter_by(email=email).first()
+        if not partner:
+            return jsonify({'success': False, 'error': 'No consultancy account found with this email.'}), 404
+        otp = f"{random.randint(100000, 999999)}"
+        session['_b2b_fp_email'] = email
+        session['_b2b_fp_otp'] = otp
+        session['_b2b_fp_exp'] = (datetime.now(timezone.utc) + timedelta(minutes=10)).timestamp()
+        session.modified = True
+        try:
+            _sender = app.config.get('MAIL_DEFAULT_SENDER') or app.config.get('MAIL_USERNAME')
+            mail.send(Message(
+                subject=f"Password Reset Code: {otp} - SeltaPrep Institute Portal",
+                sender=_sender,
+                recipients=[email],
+                body=f"Hello {partner.name},\n\nYour 6-digit password reset code is: {otp}\nThis code is valid for 10 minutes.\n\nIf you did not request a password reset, please ignore this email.\n\n-- SeltaPrep Security",
+            ))
+            return jsonify({'success': True, 'message': f'6-digit OTP code sent to {email}!'})
+        except Exception as _fe:
+            logger.warning("B2B forgot password email failed: %s", _fe)
+            return jsonify({'success': False, 'error': 'Failed to send email. Please check mail settings or contact admin.'}), 500
+
+    @app.route('/ukvi/b2b/forgot-password/reset', methods=['POST'])
+    @csrf_exempt
+    @limiter.limit("10 per minute")
+    def ukvi_b2b_forgot_reset():
+        from modules.ukvi.models import UKVIB2BPartner
+        data = request.get_json(silent=True) or {}
+        email = (data.get('email') or '').lower().strip()
+        otp = (data.get('otp') or '').strip()
+        new_pw = (data.get('new_password') or '').strip()
+        saved_email = session.get('_b2b_fp_email')
+        saved_otp = session.get('_b2b_fp_otp')
+        saved_exp = session.get('_b2b_fp_exp') or 0
+        if not saved_email or email != saved_email or otp != saved_otp:
+            return jsonify({'success': False, 'error': 'Invalid OTP code or email.'}), 400
+        if datetime.now(timezone.utc).timestamp() > saved_exp:
+            return jsonify({'success': False, 'error': 'OTP expired. Please request a new code.'}), 400
+        if len(new_pw) < 6:
+            return jsonify({'success': False, 'error': 'New password must be at least 6 characters.'}), 400
+        partner = UKVIB2BPartner.query.filter_by(email=email).first()
+        if not partner:
+            return jsonify({'success': False, 'error': 'Account not found.'}), 404
+        partner.set_password(new_pw)
+        db.session.commit()
+        session.pop('_b2b_fp_email', None)
+        session.pop('_b2b_fp_otp', None)
+        session.pop('_b2b_fp_exp', None)
+        return jsonify({'success': True, 'message': 'Password reset successful! You can now Sign In.'})
+
+    @app.route('/ukvi/b2b/change-password', methods=['POST'])
+    @csrf_exempt
+    def ukvi_b2b_change_password():
+        partner_id = session.get('ukvi_b2b_partner_id') or session.get('b2b_partner_id')
+        if not partner_id:
+            return jsonify({'success': False, 'error': 'Not logged in'}), 401
+        from modules.ukvi.models import UKVIB2BPartner
+        partner = db.session.get(UKVIB2BPartner, partner_id)
+        if not partner:
+            return jsonify({'success': False, 'error': 'Account not found'}), 404
+        data = request.get_json(silent=True) or {}
+        cur_pw = (data.get('current_password') or '').strip()
+        new_pw = (data.get('new_password') or '').strip()
+        if not cur_pw or not partner.check_password(cur_pw):
+            return jsonify({'success': False, 'error': 'Current password is incorrect.'}), 400
+        if len(new_pw) < 6:
+            return jsonify({'success': False, 'error': 'New password must be at least 6 characters.'}), 400
+        if cur_pw == new_pw:
+            return jsonify({'success': False, 'error': 'New password must be different from current password.'}), 400
+        partner.set_password(new_pw)
+        db.session.commit()
+        _p_email = getattr(partner, 'email', None) or (partner.user.email if getattr(partner, 'user', None) else None)
+        if _p_email:
+            try:
+                _sender = app.config.get('MAIL_DEFAULT_SENDER') or app.config.get('MAIL_USERNAME')
+                mail.send(Message(
+                    subject=f"Security Alert: Institute Password Changed ({partner.name})",
+                    sender=_sender,
+                    recipients=[_p_email],
+                    body=f"Hello {partner.name},\n\nYour SeltaPrep Consultancy Portal password was just changed successfully.\nIf you did not make this change, contact SeltaPrep support immediately.\n\n-- SeltaPrep Security",
+                ))
+            except Exception:
+                pass
+        return jsonify({'success': True, 'message': 'Password updated successfully!'})
+
+    @app.route('/ukvi/track/<token>/forgot-password/send-otp', methods=['POST'])
+    @csrf_exempt
+    @limiter.limit("5 per minute;15 per hour")
+    def ukvi_track_forgot_send_otp(token):
+        import random
+        from modules.ukvi.models import UKVIB2BStudent
+        student = UKVIB2BStudent.query.filter_by(public_track_token=token).first() or UKVIB2BStudent.query.filter_by(test_token=token).first()
+        if not student:
+            return jsonify({'success': False, 'error': 'Invalid portal link.'}), 404
+        if not getattr(student, 'email', None):
+            return jsonify({'success': False, 'error': 'No email registered for your account. Please contact your consultancy.'}), 400
+        otp = f"{random.randint(100000, 999999)}"
+        session[f'_stu_fp_otp_{student.id}'] = otp
+        session[f'_stu_fp_exp_{student.id}'] = (datetime.now(timezone.utc) + timedelta(minutes=10)).timestamp()
+        session.modified = True
+        try:
+            _sender = app.config.get('MAIL_DEFAULT_SENDER') or app.config.get('MAIL_USERNAME')
+            mail.send(Message(
+                subject=f"Password Reset Code: {otp} - SeltaPrep Student Portal",
+                sender=_sender,
+                recipients=[student.email],
+                body=f"Hello {student.full_name},\n\nYour 6-digit password reset code is: {otp}\nThis code is valid for 10 minutes.\n\nIf you did not request this, please ignore this email.\n\n-- SeltaPrep Security",
+            ))
+            parts = student.email.split('@')
+            masked = parts[0][:2] + '***@' + parts[1] if len(parts) == 2 else student.email
+            return jsonify({'success': True, 'message': f'6-digit OTP code sent to {masked}!'})
+        except Exception as _sfe:
+            logger.warning("Student forgot password email failed: %s", _sfe)
+            return jsonify({'success': False, 'error': 'Failed to send email. Please contact your consultancy.'}), 500
+
+    @app.route('/ukvi/track/<token>/forgot-password/reset', methods=['POST'])
+    @csrf_exempt
+    @limiter.limit("10 per minute")
+    def ukvi_track_forgot_reset(token):
+        from modules.ukvi.models import UKVIB2BStudent, UKVIUser
+        student = UKVIB2BStudent.query.filter_by(public_track_token=token).first() or UKVIB2BStudent.query.filter_by(test_token=token).first()
+        if not student:
+            return jsonify({'success': False, 'error': 'Invalid portal link.'}), 404
+        data = request.get_json(silent=True) or {}
+        otp = (data.get('otp') or '').strip()
+        new_pw = (data.get('new_password') or '').strip()
+        saved_otp = session.get(f'_stu_fp_otp_{student.id}')
+        saved_exp = session.get(f'_stu_fp_exp_{student.id}') or 0
+        if not saved_otp or otp != saved_otp:
+            return jsonify({'success': False, 'error': 'Invalid 6-digit OTP code.'}), 400
+        if datetime.now(timezone.utc).timestamp() > saved_exp:
+            return jsonify({'success': False, 'error': 'OTP expired. Please request a new code.'}), 400
+        if len(new_pw) < 6:
+            return jsonify({'success': False, 'error': 'New password must be at least 6 characters.'}), 400
+        ukvi_user = db.session.get(UKVIUser, student.ukvi_user_id) if student.ukvi_user_id else None
+        if not ukvi_user:
+            return jsonify({'success': False, 'error': 'Student account not linked. Contact your consultancy.'}), 400
+        ukvi_user.set_password(new_pw)
+        db.session.commit()
+        session.pop(f'_stu_fp_otp_{student.id}', None)
+        session.pop(f'_stu_fp_exp_{student.id}', None)
+        return jsonify({'success': True, 'message': 'Password reset successful! You can now log in.'})
+
+    @app.route('/ukvi/track/<token>/change-password', methods=['POST'])
+    @csrf_exempt
+    def ukvi_track_change_password(token):
+        from modules.ukvi.models import UKVIB2BStudent, UKVIUser
+        student = UKVIB2BStudent.query.filter_by(public_track_token=token).first() or UKVIB2BStudent.query.filter_by(test_token=token).first()
+        if not student or session.get(f'_track_verified_{student.id}') is not True:
+            return jsonify({'success': False, 'error': 'Unauthorized'}), 401
+        ukvi_user = db.session.get(UKVIUser, student.ukvi_user_id) if student.ukvi_user_id else None
+        if not ukvi_user:
+            return jsonify({'success': False, 'error': 'Student login account not linked. Contact your consultancy.'}), 400
+        data = request.get_json(silent=True) or {}
+        cur_pw = (data.get('current_password') or '').strip()
+        new_pw = (data.get('new_password') or '').strip()
+        if not cur_pw or not ukvi_user.check_password(cur_pw):
+            return jsonify({'success': False, 'error': 'Current password is incorrect.'}), 400
+        if len(new_pw) < 6:
+            return jsonify({'success': False, 'error': 'New password must be at least 6 characters.'}), 400
+        if cur_pw == new_pw:
+            return jsonify({'success': False, 'error': 'New password must be different from current password.'}), 400
+        ukvi_user.set_password(new_pw)
+        db.session.commit()
+        if getattr(student, 'email', None):
+            try:
+                _sender = app.config.get('MAIL_DEFAULT_SENDER') or app.config.get('MAIL_USERNAME')
+                mail.send(Message(
+                    subject=f"Security Alert: Your Student Portal Password Changed ({student.full_name})",
+                    sender=_sender,
+                    recipients=[student.email],
+                    body=f"Hello {student.full_name},\n\nYour SeltaPrep Student Tracking & Test Portal password was changed successfully.\nIf you did not make this change, contact your consultancy immediately.\n\n-- SeltaPrep Security",
+                ))
+            except Exception:
+                pass
+        return jsonify({'success': True, 'message': 'Password updated successfully! Use your new password next time you log in.'})
+
     @app.route('/ukvi/b2b/logout')
     def ukvi_b2b_logout():
         session.pop('ukvi_b2b_partner_id', None)
