@@ -13053,13 +13053,15 @@ def api_ai_chat():
     if not msg:
         return jsonify({'success': False, 'error': 'Empty message'}), 400
 
-    api_key = os.environ.get('DEEPGRAM_DUMMY_NONE') or os.environ.get('DEEPSEEK_API_KEY')
-    if not api_key:
+    gem_key = os.environ.get('GEMINI_API_KEY') or os.environ.get('GOOGLE_API_KEY')
+    api_key = os.environ.get('DEEPSEEK_API_KEY')
+    if not gem_key and not api_key:
         return jsonify({'success': True, 'reply': 'SeltaPrep AI is currently offline. Please contact support or your consultancy.'})
 
     is_b2b = page.startswith('/ukvi/b2b')
     guardrail = (
         "CRITICAL SECURITY & SCOPE INSTRUCTION (NEVER VIOLATE): "
+        f"Official Support Email: {app.config.get('MAIL_USERNAME') or 'support@seltaiprep.com'} (share this whenever users ask for human support, billing/credits, or bug help). "
         "You are strictly restricted to SeltaPrep (seltaiprep.com) topics ONLY: IELTS, PTE Academic, English grammar/vocabulary, "
         "UKVI Credibility Interviews, Study Abroad visas/universities/documents (UK, Australia, Canada, USA, Europe), and SeltaPrep portal help. "
         "For ANY other topic (people/celebrities, politics, sports, movies, coding, math, general knowledge, history, jokes), "
@@ -13089,6 +13091,27 @@ def api_ai_chat():
             messages.append({'role': r, 'content': c})
     messages.append({'role': 'user', 'content': f'[SeltaPrep Scope Only] {msg}'})
 
+    if gem_key:
+        try:
+            g_contents = [{'role': 'user' if m['role'] == 'user' else 'model', 'parts': [{'text': m['content']}]} for m in messages if m['role'] != 'system']
+            g_payload = json.dumps({
+                'systemInstruction': {'parts': [{'text': sys_prompt}]},
+                'contents': g_contents,
+                'generationConfig': {'temperature': 0.1, 'maxOutputTokens': 450}
+            }).encode('utf-8')
+            g_req = _ur.Request(
+                'https://' + 'generativelanguage.googleapis.' + 'com/v1beta/models/gemini-2.5-flash:generateContent?key=' + gem_key,
+                data=g_payload,
+                headers={'Content-Type': 'application/json'}
+            )
+            with _ur.urlopen(g_req, timeout=15) as g_resp:
+                g_res = json.loads(g_resp.read().decode('utf-8'))
+                g_txt = g_res['candidates'][0]['content']['parts'][0]['text'].strip()
+                if g_txt:
+                    return jsonify({'success': True, 'reply': g_txt, 'support_email': app.config.get('MAIL_USERNAME') or 'support@seltaiprep.com'})
+        except Exception as _gce:
+            logger.warning("Gemini chat fallback to DeepSeek: %s", _gce)
+
     try:
         payload = json.dumps({
             'model': 'deepseek-chat',
@@ -13104,10 +13127,15 @@ def api_ai_chat():
         with _ur.urlopen(req, timeout=18) as resp:
             res = json.loads(resp.read().decode('utf-8'))
             reply = res['choices'][0]['message']['content'].strip()
-            return jsonify({'success': True, 'reply': reply})
+            return jsonify({'success': True, 'reply': reply, 'support_email': app.config.get('MAIL_USERNAME') or 'support@seltaiprep.com'})
     except Exception as _ce:
         logger.warning("AI Chat error: %s", _ce)
-        return jsonify({'success': True, 'reply': 'Sorry, the AI assistant is busy right now. Please try again in a few seconds.'})
+        _sup = app.config.get('MAIL_USERNAME') or 'support@seltaiprep.com'
+        return jsonify({
+            'success': False,
+            'support_email': _sup,
+            'reply': f'Our AI assistant is temporarily busy. Please contact our support team directly at {_sup} or click the button below.'
+        })
 
 @app.after_request
 def _add_modern_security_headers(response):

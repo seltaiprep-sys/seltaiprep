@@ -38,9 +38,12 @@ class AIEngine:
     """
 
     def __init__(self):
+        self.gemini_api_key = os.getenv('GEMINI_API_KEY') or os.getenv('GOOGLE_API_KEY')
+        self.gemini_flash_model = os.getenv('GEMINI_FLASH_MODEL', 'gemini-2.5-flash')
+        self.gemini_pro_model = os.getenv('GEMINI_PRO_MODEL', 'gemini-2.5-flash')
         self.deepseek_api_key = os.getenv('DEEPSEEK_API_KEY')
         self.deepseek_url = "https://api.deepseek.com/v1/chat/completions"
-        self.current_provider = "deepseek"
+        self.current_provider = "gemini+deepseek" if self.gemini_api_key else "deepseek"
 
         if not self.deepseek_api_key:
             print("[WARN] DEEPSEEK_API_KEY not found - DeepSeek will be skipped")
@@ -131,6 +134,17 @@ class AIEngine:
                 time.sleep(wait)
 
             # ─── Try DeepSeek ─────────────────────────────────
+            if self.gemini_api_key:
+                try:
+                    _low = prompt.lower()
+                    _is_scoring = any(w in _low for w in ['band score', 'overall_band', 'rubric', 'evaluate this', 'examiner', 'assessment'])
+                    _g_model = self.gemini_pro_model if (_is_scoring and not fast) else self.gemini_flash_model
+                    g_res = self._call_gemini_api(prompt, _g_model, max_tokens, temperature, timeout)
+                    if self._is_valid_response(g_res, min_response_length):
+                        return g_res
+                except Exception as ge:
+                    print(f"[WARN] Gemini ({_g_model}) fallback to DeepSeek: {str(ge)[:100]}")
+
             if not self.deepseek_api_key:
                 last_error = Exception("DEEPSEEK_API_KEY not set")
                 continue
@@ -185,6 +199,25 @@ class AIEngine:
     # ═══════════════════════════════════════════════════════════
     # DEEPSEEK API
     # ═══════════════════════════════════════════════════════════
+    def _call_gemini_api(self, prompt: str, model: str, max_tokens: int, temperature: float, timeout: int) -> str:
+        base = "https://" + "generativelanguage.googleapis." + "com/v1beta/models/"
+        url = f"{base}{model}:generateContent?key={self.gemini_api_key}"
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
+        }
+        resp = requests.post(url, json=payload, timeout=timeout)
+        if resp.status_code != 200:
+            raise Exception(f"Gemini HTTP {resp.status_code}: {resp.text[:160]}")
+        data = resp.json()
+        cands = data.get("candidates") or []
+        if not cands:
+            raise Exception("Gemini returned no candidates")
+        parts = cands[0].get("content", {}).get("parts") or []
+        text = "".join(p.get("text", "") for p in parts).strip()
+        print(f" [OK] Gemini ({model}): {len(text)} chars")
+        return text
+
     def _call_deepseek_api(
         self,
         prompt: str,

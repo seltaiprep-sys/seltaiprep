@@ -33,7 +33,7 @@
   var title=isB2B?'Visa & Study Abroad AI':'SeltaPrep AI Assistant';
   var sub=isB2B?'UK, Australia, Canada, USA & EU Guide':'IELTS, PTE & Study Abroad 24/7';
   var wel=isB2B?'Namaste! Ask me anything about UK, Australia, Canada, USA, or Europe visa checklists, CAS/CoE, or UKVI interview prep (English / Nepali).':'Namaste! I am SeltaPrep AI. Ask me about IELTS/PTE band tips, grammar, or Study Abroad visa steps (English / Nepali).';
-  var chips=isB2B?['UK vs Australia Docs','UKVI Interview Tips','GS / GTE Checklist']:['IELTS Band 7+ Tips','PTE Speaking Tips','Study Abroad Docs'];
+  var chips=isB2B?['UK vs Australia Docs','UKVI Interview Tips','Contact Support']:['IELTS Band 7+ Tips','PTE Speaking Tips','Contact Support'];
   box.innerHTML='<div id="sp-ai-hdr"><div style="display:flex;align-items:center;gap:9px;"><span style="width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;">'+svgLogo.replace('width="24"','width="17"').replace('height="24"','height="17"')+'</span><div><div style="font-weight:700;font-size:14px;">'+title+'</div><div style="font-size:11px;opacity:.85;">'+sub+'</div></div></div><div style="display:flex;gap:8px;align-items:center;"><button type="button" id="sp-ai-clr" title="Clear Chat" style="background:rgba(255,255,255,.18);border:none;color:#fff;font-size:11px;padding:4px 8px;border-radius:6px;cursor:pointer;">Clear</button><button type="button" id="sp-ai-close" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;padding:2px 4px;">✕</button></div></div><div id="sp-ai-msgs"><div class="sp-msg-b">'+wel+'</div></div><div id="sp-ai-chips">'+chips.map(function(c){return '<button type="button" class="sp-chip">'+c+'</button>';}).join('')+'</div><div id="sp-ai-inp-row"><input id="sp-ai-inp" type="text" placeholder="Ask in English or Nepali..."><button type="button" id="sp-ai-send">Send</button></div>';
   document.body.appendChild(fab);document.body.appendChild(box);
 
@@ -56,13 +56,32 @@
     fetch('/api/ai/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,page:p,history:hist})})
       .then(function(r){return r.json();})
       .then(function(d){
-        var a=(d&&d.reply)?d.reply:'Please try again.';
+        var sup=(d&&d.support_email)?d.support_email:'support@seltaiprep.com';
+        var a=(d&&d.reply)?d.reply:'Please contact support at '+sup;
         ty.textContent=a;
-        hist.push({role:'user',content:q},{role:'assistant',content:a});
-        if(hist.length>12)hist=hist.slice(-12);
-        try{sessionStorage.setItem(S_KEY,JSON.stringify(hist));}catch(e){}
+        if((d&&d.success===false)||/support|help|error|issue|problem|contact/i.test(q)){
+          var btn=document.createElement('a');
+          btn.href='mailto:'+sup+'?subject='+encodeURIComponent('SeltaPrep Support Request ('+p+')')+'&body='+encodeURIComponent('Page: '+window.location.href+'\nQuestion: '+q+'\n\nDetails: ');
+          btn.textContent='📩 Email Support ('+sup+')';
+          btn.style.cssText='display:inline-block;margin-top:8px;padding:6px 10px;background:#eef2ff;color:#1e3a8a;border:1px solid #c7d2fe;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;';
+          ty.appendChild(document.createElement('br'));
+          ty.appendChild(btn);
+        }
+        if(d&&d.success!==false){
+          hist.push({role:'user',content:q},{role:'assistant',content:a});
+          if(hist.length>12)hist=hist.slice(-12);
+          try{sessionStorage.setItem(S_KEY,JSON.stringify(hist));}catch(e){}
+        }
       })
-      .catch(function(){ty.textContent='Network error. Please try again.';})
+      .catch(function(){
+        ty.textContent='Connection issue. You can reach our support team directly below:';
+        var btn=document.createElement('a');
+        btn.href='mailto:support@' + 'https://seltaiprep.com' + encodeURIComponent('SeltaPrep Support ('+p+')');
+        btn.textContent='📩 Email Support';
+        btn.style.cssText='display:inline-block;margin-top:8px;padding:6px 10px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;';
+        ty.appendChild(document.createElement('br'));
+        ty.appendChild(btn);
+      })
       .finally(function(){busy=false;});
   }
   document.getElementById('sp-ai-send').onclick=function(e){if(e)e.preventDefault();ask();};
