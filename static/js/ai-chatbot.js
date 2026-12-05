@@ -9,22 +9,37 @@
   try{hist=JSON.parse(sessionStorage.getItem(S_KEY)||'[]');}catch(e){hist=[];}
 
   var st=document.createElement('style');
-  st.textContent='#sp-ai-fab{position:fixed;right:20px;bottom:20px;z-index:9998;width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,#1e3a8a,#4f46e5);color:#fff;font-size:24px;box-shadow:0 10px 25px rgba(30,58,138,.38);display:flex;align-items:center;justify-content:center}#sp-ai-box{position:fixed;right:20px;bottom:84px;z-index:9999;width:350px;max-width:calc(100vw - 32px);height:460px;max-height:74vh;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.25);border:1px solid #e2e8f0;display:none;flex-direction:column;overflow:hidden;font-family:system-ui,sans-serif}#sp-ai-hdr{background:linear-gradient(135deg,#1e3a8a,#4f46e5);color:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center}#sp-ai-msgs{flex:1;padding:12px;overflow-y:auto;background:#f8fafc;display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.45}.sp-msg-u{align-self:flex-end;background:#4f46e5;color:#fff;padding:8px 12px;border-radius:14px 14px 2px 14px;max-width:82%;word-wrap:break-word}.sp-msg-b{align-self:flex-start;background:#fff;color:#1e293b;padding:9px 12px;border-radius:14px 14px 14px 2px;border:1px solid #e2e8f0;max-width:86%;white-space:pre-wrap;word-wrap:break-word}#sp-ai-chips{padding:6px 10px;background:#f1f5f9;display:flex;gap:6px;overflow-x:auto;border-top:1px solid #e2e8f0}.sp-chip{background:#fff;border:1px solid #cbd5e1;color:#1e3a8a;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}#sp-ai-inp-row{display:flex;gap:6px;padding:9px 10px;background:#fff;border-top:1px solid #e2e8f0}#sp-ai-inp{flex:1;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-size:13px;outline:none;color:#0f172a}#sp-ai-send{background:#4f46e5;color:#fff;border:none;border-radius:10px;padding:0 14px;font-weight:700;cursor:pointer;font-size:13px}';
+  st.textContent=
+    '#sp-ai-fab{position:fixed;right:20px;bottom:20px;z-index:9998;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;background:linear-gradient(135deg,#1e3a8a,#4f46e5);color:#fff;box-shadow:0 10px 25px rgba(30,58,138,.4);display:flex;align-items:center;justify-content:center;padding:0;transition:transform .2s}'+
+    '#sp-ai-fab:hover{transform:scale(1.06)}'+
+    '#sp-ai-fab svg{width:26px;height:26px;display:block}'+
+    '#sp-ai-box{position:fixed;right:20px;bottom:84px;z-index:9999;width:355px;max-width:calc(100vw - 24px);height:465px;max-height:74vh;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.28);border:1px solid #e2e8f0;display:none;flex-direction:column;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}'+
+    '#sp-ai-hdr{background:linear-gradient(135deg,#1e3a8a,#4f46e5);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}'+
+    '#sp-ai-msgs{flex:1;padding:12px;overflow-y:auto;background:#f8fafc;display:flex;flex-direction:column;gap:9px;font-size:13.5px;line-height:1.45}'+
+    '.sp-msg-u{align-self:flex-end;background:#4f46e5;color:#fff;padding:8px 12px;border-radius:14px 14px 2px 14px;max-width:84%;word-wrap:break-word}'+
+    '.sp-msg-b{align-self:flex-start;background:#fff;color:#1e293b;padding:9px 12px;border-radius:14px 14px 14px 2px;border:1px solid #e2e8f0;max-width:88%;white-space:pre-wrap;word-wrap:break-word}'+
+    '#sp-ai-chips{padding:6px 10px;background:#f1f5f9;display:flex;gap:6px;overflow-x:auto;border-top:1px solid #e2e8f0;-webkit-overflow-scrolling:touch}'+
+    '.sp-chip{background:#fff;border:1px solid #cbd5e1;color:#1e3a8a;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}'+
+    '#sp-ai-inp-row{display:flex;gap:6px;padding:9px 10px;background:#fff;border-top:1px solid #e2e8f0}'+
+    '#sp-ai-inp{flex:1;min-width:0;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 10px;font-size:14px;outline:none;color:#0f172a}'+
+    '#sp-ai-send{background:#4f46e5;color:#fff;border:none;border-radius:10px;padding:0 14px;font-weight:700;cursor:pointer;font-size:13px;flex-shrink:0}'+
+    '@media(max-width:600px){#sp-ai-fab{right:14px;bottom:14px;width:48px;height:48px}#sp-ai-fab svg{width:23px;height:23px}#sp-ai-box{left:10px;right:10px;bottom:70px;width:auto;max-width:none;height:68vh;max-height:500px;border-radius:14px}#sp-ai-inp{font-size:16px}}';
   document.head.appendChild(st);
 
-  var fab=document.createElement('button');fab.id='sp-ai-fab';fab.type='button';fab.setAttribute('aria-label','Open AI Assistant');fab.textContent='💬';
+  var svgLogo='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M12 8v4"/><path d="M10 10h4"/></svg>';
+
+  var fab=document.createElement('button');fab.id='sp-ai-fab';fab.type='button';fab.setAttribute('aria-label','Open AI Assistant');fab.innerHTML=svgLogo;
   var box=document.createElement('div');box.id='sp-ai-box';
   var title=isB2B?'Visa & Study Abroad AI':'SeltaPrep AI Assistant';
   var sub=isB2B?'UK, Australia, Canada, USA & EU Guide':'IELTS, PTE & Study Abroad 24/7';
   var wel=isB2B?'Namaste! Ask me anything about UK, Australia, Canada, USA, or Europe visa checklists, CAS/CoE, or UKVI interview prep (English / Nepali).':'Namaste! I am SeltaPrep AI. Ask me about IELTS/PTE band tips, grammar, or Study Abroad visa steps (English / Nepali).';
   var chips=isB2B?['UK vs Australia Docs','UKVI Interview Tips','GS / GTE Checklist']:['IELTS Band 7+ Tips','PTE Speaking Tips','Study Abroad Docs'];
-  box.innerHTML='<div id="sp-ai-hdr"><div><div style="font-weight:700;font-size:14px;">'+title+'</div><div style="font-size:11px;opacity:.85;">'+sub+'</div></div><div style="display:flex;gap:8px;align-items:center;"><button type="button" id="sp-ai-clr" title="Clear Chat" style="background:rgba(255,255,255,.18);border:none;color:#fff;font-size:11px;padding:3px 7px;border-radius:6px;cursor:pointer;">Clear</button><button type="button" id="sp-ai-close" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button></div></div><div id="sp-ai-msgs"><div class="sp-msg-b">'+wel+'</div></div><div id="sp-ai-chips">'+chips.map(function(c){return '<button type="button" class="sp-chip">'+c+'</button>';}).join('')+'</div><div id="sp-ai-inp-row"><input id="sp-ai-inp" type="text" placeholder="Ask in English or Nepali..."><button type="button" id="sp-ai-send">Send</button></div>';
+  box.innerHTML='<div id="sp-ai-hdr"><div style="display:flex;align-items:center;gap:9px;"><span style="width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;">'+svgLogo.replace('width="24"','width="17"').replace('height="24"','height="17"')+'</span><div><div style="font-weight:700;font-size:14px;">'+title+'</div><div style="font-size:11px;opacity:.85;">'+sub+'</div></div></div><div style="display:flex;gap:8px;align-items:center;"><button type="button" id="sp-ai-clr" title="Clear Chat" style="background:rgba(255,255,255,.18);border:none;color:#fff;font-size:11px;padding:4px 8px;border-radius:6px;cursor:pointer;">Clear</button><button type="button" id="sp-ai-close" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;padding:2px 4px;">✕</button></div></div><div id="sp-ai-msgs"><div class="sp-msg-b">'+wel+'</div></div><div id="sp-ai-chips">'+chips.map(function(c){return '<button type="button" class="sp-chip">'+c+'</button>';}).join('')+'</div><div id="sp-ai-inp-row"><input id="sp-ai-inp" type="text" placeholder="Ask in English or Nepali..."><button type="button" id="sp-ai-send">Send</button></div>';
   document.body.appendChild(fab);document.body.appendChild(box);
 
   var msgs=document.getElementById('sp-ai-msgs'),inp=document.getElementById('sp-ai-inp');
   function add(c,t){var d=document.createElement('div');d.className=c;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
 
-  // Restore previous messages & open state across page refreshes
   for(var j=0;j<hist.length;j++){add(hist[j].role==='user'?'sp-msg-u':'sp-msg-b',hist[j].content);}
   if(sessionStorage.getItem(O_KEY)==='1'){box.style.display='flex';}
 
@@ -48,7 +63,7 @@
         try{sessionStorage.setItem(S_KEY,JSON.stringify(hist));}catch(e){}
       })
       .catch(function(){ty.textContent='Network error. Please try again.';})
-      .finally(function(){busy=false;setTimeout(function(){inp.focus();},50);});
+      .finally(function(){busy=false;});
   }
   document.getElementById('sp-ai-send').onclick=function(e){if(e)e.preventDefault();ask();};
   inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ask();}});
