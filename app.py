@@ -9287,7 +9287,7 @@ if _B2B_AVAILABLE:
                                 student.email,
                                 f"Your UKVI Mock Test Link ? {partner.name}",
                                 _html_body,
-                                bcc=_partner_email if getattr(partner, 'email', None) else None,
+                                bcc=partner.email if getattr(partner, 'email', None) else None,
                             )
                             if _ok_inst:
                                 _sent_via_inst = True
@@ -9300,7 +9300,7 @@ if _B2B_AVAILABLE:
                         _msg = Message(
                             subject=f"Your UKVI Mock Test Link ? {partner.name}",
                             recipients=[student.email],
-                            bcc=[_partner_email] if partner and getattr(partner, 'email', None) else None,
+                            bcc=[partner.email] if partner and getattr(partner, 'email', None) else None,
                             body=_plain_body,
                         )
                         mail.send(_msg)
