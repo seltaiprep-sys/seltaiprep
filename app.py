@@ -11145,6 +11145,7 @@ def ukvi_b2b_email_setup_wizard():
         db.session.commit()
 
         # Test email if requested
+        _partner_email = getattr(partner, 'email', None) or (partner.user.email if getattr(partner, 'user', None) else None)
         if request.form.get('send_test') and _partner_email:
             cfg = {
                 'host': partner.smtp_host, 'port': partner.smtp_port or 587,
