@@ -586,96 +586,25 @@
 }
 </style>
 
-<style id="rd-mobile-fix">
-@media (max-width: 1024px), (pointer: coarse) {
-  html, body { overflow-x: hidden !important; max-width: 100% !important; }
-  .header { padding: 10px 12px !important; flex-wrap: wrap !important; gap: 8px !important; }
-  .header-left, .header-right { flex-wrap: wrap !important; gap: 6px !important; }
-  .timer-bar { padding: 8px 12px !important; flex-wrap: wrap !important; gap: 8px !important; font-size: 13px !important; }
-  .passage-nav { padding: 8px 10px !important; overflow-x: auto !important; white-space: nowrap !important; gap: 6px !important; }
-  #rd-mobile-tabs {
-    display: flex !important; position: sticky; top: 0; z-index: 90;
-    background: #ffffff; padding: 8px 10px; gap: 6px;
-    border-bottom: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15,23,42,.06);
-  }
-  .rd-mtab {
-    flex: 1; padding: 8px 6px; border-radius: 10px; border: 1.5px solid #cbd5e1;
-    background: #f8fafc; color: #334155; font-size: 13px; font-weight: 700; cursor: pointer;
-  }
-  .rd-mtab.active { background: #1e3a8a; color: #ffffff; border-color: #1e3a8a; }
-  .split-view {
-    display: flex !important; flex-direction: column !important;
-    grid-template-columns: 1fr !important; height: auto !important;
-    min-height: 0 !important; padding: 10px !important; gap: 14px !important;
-  }
-  .left-panel, .right-panel {
-    width: 100% !important; max-width: 100% !important;
-    height: auto !important; max-height: none !important;
-    overflow-y: visible !important; padding: 14px !important;
-  }
-  .split-view.mob-only-passage .right-panel { display: none !important; }
-  .split-view.mob-only-questions .left-panel { display: none !important; }
-  .passage-text { font-size: 15.5px !important; line-height: 1.72 !important; }
-  .status-panel { padding: 12px !important; }
-  .question-grid { grid-template-columns: repeat(8, 1fr) !important; gap: 5px !important; }
-  .nav-buttons { flex-wrap: wrap !important; gap: 8px !important; }
-  .nav-buttons button { flex: 1 1 45% !important; min-height: 42px !important; }
-  input[type="text"], select, textarea { font-size: 16px !important; max-width: 100% !important; }
-  .main-wrapper { padding: 6px !important; }
-  .test-card { padding: 10px !important; margin-bottom: 8px !important; }
-  .split-view { padding: 4px 0 !important; gap: 8px !important; }
+<style id="rd-clean-layout">
+  .split-view { align-items: stretch !important; }
   .left-panel {
-    min-width: 0 !important; flex: 1 1 100% !important; min-height: calc(100dvh - 185px) !important; max-height: none !important;
     display: flex !important; flex-direction: column !important;
-    justify-content: flex-start !important; padding: 14px 12px !important;
+    max-height: none !important; height: auto !important;
   }
-  .split-view.mob-only-passage .left-panel { min-height: calc(100dvh - 195px) !important; }
-  .status-panel {
-    padding: 8px 10px !important; margin-top: 6px !important;
-    border-radius: 12px !important;
+  .left-panel .passage-text {
+    flex: 1 1 auto !important; max-height: none !important; height: 100% !important;
   }
-  .status-panel h3 { font-size: 13px !important; margin: 0 0 6px 0 !important; }
-  .status-panel .legend { gap: 8px !important; font-size: 11px !important; margin-bottom: 6px !important; }
+  .status-panel { padding: 12px 16px !important; }
   .status-panel .question-grid {
     grid-template-columns: repeat(10, 1fr) !important;
-    gap: 4px !important; margin-bottom: 6px !important;
+    gap: 5px !important; margin-bottom: 10px !important;
   }
-  .status-panel .question-grid button, .status-panel .q-btn {
-    height: 26px !important; min-height: 26px !important;
-    padding: 0 !important; font-size: 11px !important; border-radius: 6px !important;
+  .status-panel .q-grid-btn {
+    height: 30px !important; min-height: 30px !important;
+    aspect-ratio: auto !important; font-size: 11.5px !important; padding: 0 !important;
   }
-  .status-panel .status-summary {
-    display: flex !important; gap: 6px !important; padding-top: 4px !important;
-  }
-  .status-panel .status-summary > div {
-    flex: 1 !important; padding: 4px 6px !important; border-radius: 8px !important;
-    display: flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important;
-  }
-  .status-panel .ss-num { font-size: 13px !important; }
-  .status-panel .ss-lbl { font-size: 10.5px !important; }
-  .status-panel.mob-collapsed .legend,
-  .status-panel.mob-collapsed .question-grid,
-  .status-panel.mob-collapsed .status-summary { display: none !important; }
-  .status-panel.mob-collapsed h3 { margin-bottom: 0 !important; }
-}
 </style>
-<script>
-function setReadingMobView(mode, btn) {
-  var sv = document.querySelector('.split-view');
-  if (!sv) return;
-  sv.classList.remove('mob-only-passage', 'mob-only-questions');
-  if (mode === 'passage') sv.classList.add('mob-only-passage');
-  if (mode === 'questions') sv.classList.add('mob-only-questions');
-  document.querySelectorAll('.rd-mtab').forEach(function(b){ b.classList.remove('active'); });
-  if (btn) btn.classList.add('active');
-}
-window.addEventListener('DOMContentLoaded', function() {
-  if (window.innerWidth <= 1024 || window.matchMedia("(pointer: coarse)").matches) {
-    var firstBtn = document.querySelector('.rd-mtab');
-    setReadingMobView('passage', firstBtn);
-  }
-});
-</script>
 </head>
 <body>
 
@@ -735,12 +664,7 @@ window.addEventListener('DOMContentLoaded', function() {
 
                 <div class="passage-nav" id="passage-nav"></div>
 
-                <div id="rd-mobile-tabs" style="display:none;">
-    <button type="button" class="rd-mtab active" onclick="setReadingMobView('passage', this)">📖 Passage</button>
-    <button type="button" class="rd-mtab" onclick="setReadingMobView('questions', this)">✍️ Questions</button>
-    <button type="button" class="rd-mtab" onclick="setReadingMobView('both', this)">⬜ Both</button>
-</div>
-<div class="split-view">
+                <div class="split-view">
                     <div class="left-panel">
                         <div id="passage-title"></div>
                         <div class="passage-text" id="passage-text">Loading passage...</div>
@@ -759,8 +683,8 @@ window.addEventListener('DOMContentLoaded', function() {
                 </div>
             </div>
 
-            <aside class="status-panel mob-collapsed">
-                <h3 id="rd-status-toggle" onclick="if(window.innerWidth<=1024||window.matchMedia("(pointer: coarse)").matches)this.parentElement.classList.toggle('mob-collapsed')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;"><span>📋 Answer Status</span><span class="rd-chev" style="font-size:11px;opacity:.75;">&#9662;</span></h3>
+            <aside class="status-panel">
+                <h3>📋 Answer Status</h3>
                 <div class="legend">
                     <div class="legend-item"><span class="legend-dot answered"></span> Answered</div>
                     <div class="legend-item"><span class="legend-dot flagged"></span> Flagged</div>
