@@ -108,12 +108,12 @@
 
         .question-grid {
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(10, 1fr);
             gap: 6px;
             margin-bottom: 14px;
         }
         .q-grid-btn {
-            aspect-ratio: 1; border-radius: 6px; border: 1.5px solid #d0d9e5;
+            height: 32px; min-height: 32px; aspect-ratio: auto; border-radius: 6px; border: 1.5px solid #d0d9e5;
             background: #fff; cursor: pointer; font-weight: 700; font-size: 12px;
             color: #1e2b3c; transition: all 0.15s; position: relative;
             display: flex; align-items: center; justify-content: center;
@@ -587,7 +587,7 @@
 </style>
 
 <style id="rd-mobile-fix">
-@media (max-width: 768px) {
+@media (max-width: 1024px), (pointer: coarse) {
   html, body { overflow-x: hidden !important; max-width: 100% !important; }
   .header { padding: 10px 12px !important; flex-wrap: wrap !important; gap: 8px !important; }
   .header-left, .header-right { flex-wrap: wrap !important; gap: 6px !important; }
@@ -670,7 +670,7 @@ function setReadingMobView(mode, btn) {
   if (btn) btn.classList.add('active');
 }
 window.addEventListener('DOMContentLoaded', function() {
-  if (window.innerWidth <= 768) {
+  if (window.innerWidth <= 1024 || window.matchMedia("(pointer: coarse)").matches) {
     var firstBtn = document.querySelector('.rd-mtab');
     setReadingMobView('passage', firstBtn);
   }
@@ -760,7 +760,7 @@ window.addEventListener('DOMContentLoaded', function() {
             </div>
 
             <aside class="status-panel mob-collapsed">
-                <h3 id="rd-status-toggle" onclick="if(window.innerWidth<=768)this.parentElement.classList.toggle('mob-collapsed')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;"><span>📋 Answer Status</span><span class="rd-chev" style="font-size:11px;opacity:.75;">&#9662;</span></h3>
+                <h3 id="rd-status-toggle" onclick="if(window.innerWidth<=1024||window.matchMedia("(pointer: coarse)").matches)this.parentElement.classList.toggle('mob-collapsed')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;"><span>📋 Answer Status</span><span class="rd-chev" style="font-size:11px;opacity:.75;">&#9662;</span></h3>
                 <div class="legend">
                     <div class="legend-item"><span class="legend-dot answered"></span> Answered</div>
                     <div class="legend-item"><span class="legend-dot flagged"></span> Flagged</div>
