@@ -858,7 +858,7 @@ body.exam-focus #live-transcript {
   #live-transcript,.live-transcript{background:rgba(15,23,42,.86)!important;border:1.5px solid rgba(34,197,94,.45)!important;border-radius:14px!important;box-shadow:0 8px 24px rgba(0,0,0,.3)!important}
   @media(max-width:640px){
     #ui-overlay .header{padding:10px 12px!important;flex-wrap:wrap;gap:8px}
-    .question-overlay{width:calc(100vw - 24px)!important;padding:16px 18px!important;border-radius:16px!important}
+    .question-overlay{width:calc(100% - 24px)!important;padding:16px 18px!important;border-radius:16px!important}
     .question-overlay .text{font-size:16px!important}
     #sp-examiner-voice{font-size:11px!important;padding:5px 9px!important}
   }
@@ -876,6 +876,7 @@ window.addEventListener('DOMContentLoaded',function(){
   if(saved) syncExaminerVoice(saved);
 });
 </script>
+<style id="sp-mobile-polish">@media(max-width:640px){#ui-overlay .header{gap:6px!important}#ui-overlay .header .logo h1{font-size:16px!important}#ui-overlay .header .logo p{display:none!important}#ui-overlay .nav-links{width:100%;justify-content:space-between;gap:5px!important}#sp-examiner-voice{max-width:135px;text-overflow:ellipsis}.controls-bar,.controls{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}}</style>
 </head>
 <body>
 
