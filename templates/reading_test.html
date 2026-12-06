@@ -625,7 +625,7 @@
   .test-card { padding: 10px !important; margin-bottom: 8px !important; }
   .split-view { padding: 4px 0 !important; gap: 8px !important; }
   .left-panel {
-    min-height: calc(100dvh - 215px) !important;
+    min-width: 0 !important; flex: 1 1 100% !important; min-height: calc(100dvh - 185px) !important; max-height: none !important;
     display: flex !important; flex-direction: column !important;
     justify-content: flex-start !important; padding: 14px 12px !important;
   }
@@ -759,7 +759,7 @@ window.addEventListener('DOMContentLoaded', function() {
                 </div>
             </div>
 
-            <aside class="status-panel">
+            <aside class="status-panel mob-collapsed">
                 <h3 id="rd-status-toggle" onclick="if(window.innerWidth<=768)this.parentElement.classList.toggle('mob-collapsed')" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;"><span>📋 Answer Status</span><span class="rd-chev" style="font-size:11px;opacity:.75;">&#9662;</span></h3>
                 <div class="legend">
                     <div class="legend-item"><span class="legend-dot answered"></span> Answered</div>
