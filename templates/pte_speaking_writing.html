@@ -362,6 +362,8 @@
 <link rel="manifest" href="/static/manifest.json">
 </head>
 <body>
+<button id="pte-floating-dash" onclick="if(confirm('Leave test and return to PTE Dashboard?')) window.location.href='/dashboard?module=pte';" style="position:fixed;top:12px;left:12px;z-index:9999;background:rgba(15,23,42,.88);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px;">← Dashboard</button>
+
 <div class="container" id="app">
     <div class="header">
         <div class="header-left">
