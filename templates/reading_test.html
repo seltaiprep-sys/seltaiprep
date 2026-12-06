@@ -595,6 +595,13 @@
   .left-panel .passage-text {
     flex: 1 1 auto !important; max-height: none !important; height: 100% !important;
   }
+  @media (max-width: 1024px), (pointer: coarse) {
+    .right-panel {
+      max-height: none !important;
+      height: auto !important;
+      overflow-y: visible !important;
+    }
+  }
   .status-panel { padding: 12px 16px !important; }
   .status-panel .question-grid {
     grid-template-columns: repeat(10, 1fr) !important;
