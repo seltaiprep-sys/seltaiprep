@@ -5193,6 +5193,54 @@ def _boost_mp3_volume(filepath, gain=2.0):
         return False
 
 
+@app.route('/api/speaking/tts', methods=['POST'])
+@csrf_exempt
+@limiter.limit("45 per minute")
+def speaking_hd_tts():
+    import asyncio
+    data = request.get_json(silent=True) or {}
+    text = (data.get('text') or '').strip()[:1200]
+    voice = (data.get('voice') or 'en-GB-SoniaNeural').strip()
+    allowed = {
+        'en-GB-SoniaNeural', 'en-GB-RyanNeural', 'en-GB-LibbyNeural', 'en-GB-ThomasNeural',
+        'en-AU-NatashaNeural', 'en-AU-WilliamNeural',
+        'en-US-JennyNeural', 'en-US-GuyNeural'
+    }
+    if voice not in allowed:
+        voice = 'en-GB-SoniaNeural'
+    if not text:
+        return jsonify({'error': 'No text provided'}), 400
+
+    os.makedirs(os.path.join(app.root_path, 'static', 'audio', 'speaking_tts'), exist_ok=True)
+    fname = f"spk_{uuid.uuid4().hex[:10]}.mp3"
+    rel_url = f"/static/audio/speaking_tts/{fname}"
+    abs_path = os.path.join(app.root_path, 'static', 'audio', 'speaking_tts', fname)
+
+    try:
+        import edge_tts
+        async def _gen():
+            comm = edge_tts.Communicate(text, voice, rate="-4%")
+            await comm.save(abs_path)
+        loop = asyncio.new_event_loop()
+        try:
+            loop.run_until_complete(_gen())
+        finally:
+            loop.close()
+        if os.path.exists(abs_path) and os.path.getsize(abs_path) > 200:
+            try:
+                _boost_mp3_volume(abs_path, gain=1.8)
+            except Exception:
+                pass
+            return jsonify({'success': True, 'audio_url': rel_url, 'voice': voice})
+    except Exception as _te:
+        logger.warning("Speaking HD TTS fallback: %s", _te)
+
+    if audio_service and AUDIO_SERVICE_AVAILABLE:
+        res = audio_service.generate_speaking_audio(text=text, part=0, question_num=0, custom_filename=fname)
+        if res:
+            return jsonify({'success': True, 'audio_url': res, 'voice': voice})
+    return jsonify({'success': False, 'error': 'TTS unavailable'}), 503
+
 @app.route('/api/ukvi/tts', methods=['POST'])
 @login_required
 def ukvi_tts():

@@ -161,7 +161,7 @@ class UnifiedAudioService:
         else:
             script = section_data.get('audio_script', '') or section_data.get('script', '')
         
-        merged_filename = f"listening/sections/section{section_num}_merged_{self._hash(str(section_num) + script[:50])}.mp3"
+        merged_filename = f"listening/sections/section{section_num}_merged_{self._hash(str(section_num) + '|' + script)}.mp3"
         merged_path = self.cache_dir / merged_filename
         
         if merged_path.exists() and merged_path.stat().st_size > 5000:
@@ -171,7 +171,7 @@ class UnifiedAudioService:
                 'merge_success': True
             }
         
-        generation_key = f"section_{section_num}_{self._hash(script[:100] if script else str(section_num))}"
+        generation_key = f"section_{section_num}_{self._hash(script if script else str(section_num))}"
         with self._lock:
             if generation_key in self._generation_locks:
                 time.sleep(0.5)
@@ -489,7 +489,7 @@ class UnifiedAudioService:
             except:
                 return False
         try:
-            list_file = self.cache_dir / "merge_list.txt"
+            list_file = self.cache_dir / f"merge_list_{os.getpid()}_{id(audio_files)}.txt"
             with open(list_file, 'w') as f:
                 for file_path in input_files:
                     f.write(f"file '{Path(file_path).absolute()}'\n")
