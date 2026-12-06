@@ -142,3 +142,6 @@
 
 /* SP-MOBILE-GUARD */
 @media(max-width:768px){html,body{overflow-x:hidden;max-width:100%}.split-container,.test-container,.reading-container,.writing-container{flex-direction:column!important;height:auto!important}.passage-pane,.questions-pane,.left-pane,.right-pane{width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important}input[type="text"],textarea,select{font-size:16px!important}}
+
+/* Instant 0ms mobile tap response */
+a, button, .btn, input, select, label, [onclick] { touch-action: manipulation; }
