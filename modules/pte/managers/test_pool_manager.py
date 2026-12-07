@@ -1,3 +1,4 @@
+from sqlalchemy import func
 # modules/pte/managers/test_pool_manager.py
 """
 PTE Test Pool Manager — Shared pool + dynamic growth + per-user progress.
@@ -341,7 +342,7 @@ class PTETestPoolManager:
         if completed:
             q = q.filter(~PTETestPool.id.in_(completed))
         item = (
-            q.order_by(PTETestPool.usage_count.asc(), PTETestPool.created_at.asc())
+            q.order_by(PTETestPool.usage_count.asc(), func.random())
             .first()
         )
         if item:
@@ -351,7 +352,7 @@ class PTETestPoolManager:
         if completed:
             q2 = q2.filter(~PTETestPool.id.in_(completed))
         return (
-            q2.order_by(PTETestPool.usage_count.asc(), PTETestPool.created_at.asc())
+            q2.order_by(PTETestPool.usage_count.asc(), func.random())
             .first()
         )
 
@@ -364,7 +365,7 @@ class PTETestPoolManager:
         item = (
             PTETestPool.query
             .filter_by(module=module, difficulty=difficulty, is_active=True)
-            .order_by(PTETestPool.usage_count.asc(), PTETestPool.created_at.asc())
+            .order_by(PTETestPool.usage_count.asc(), func.random())
             .first()
         )
         if item:
@@ -372,7 +373,7 @@ class PTETestPoolManager:
         return (
             PTETestPool.query
             .filter_by(module=module, is_active=True)
-            .order_by(PTETestPool.usage_count.asc(), PTETestPool.created_at.asc())
+            .order_by(PTETestPool.usage_count.asc(), func.random())
             .first()
         )
 

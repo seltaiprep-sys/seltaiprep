@@ -1,3 +1,4 @@
+from sqlalchemy import func
 # modules/ielts/test_pool_manager.py
 """
 IELTS Test Pool Manager — Shared pool + dynamic growth + per-user progress.
@@ -434,7 +435,7 @@ class IELTSTestPoolManager:
         if completed:
             q = q.filter(~IELTSTestPool.id.in_(completed))
         item = (
-            q.order_by(IELTSTestPool.usage_count.asc(), IELTSTestPool.created_at.asc())
+            q.order_by(IELTSTestPool.usage_count.asc(), func.random())
             .first()
         )
         if item:
@@ -445,7 +446,7 @@ class IELTSTestPoolManager:
         if completed:
             q2 = q2.filter(~IELTSTestPool.id.in_(completed))
         return (
-            q2.order_by(IELTSTestPool.usage_count.asc(), IELTSTestPool.created_at.asc())
+            q2.order_by(IELTSTestPool.usage_count.asc(), func.random())
             .first()
         )
 
@@ -462,7 +463,7 @@ class IELTSTestPoolManager:
         item = (
             IELTSTestPool.query
             .filter_by(module=module, difficulty=difficulty, is_active=True)
-            .order_by(IELTSTestPool.usage_count.asc(), IELTSTestPool.created_at.asc())
+            .order_by(IELTSTestPool.usage_count.asc(), func.random())
             .first()
         )
         if item:
@@ -470,7 +471,7 @@ class IELTSTestPoolManager:
         return (
             IELTSTestPool.query
             .filter_by(module=module, is_active=True)
-            .order_by(IELTSTestPool.usage_count.asc(), IELTSTestPool.created_at.asc())
+            .order_by(IELTSTestPool.usage_count.asc(), func.random())
             .first()
         )
 
