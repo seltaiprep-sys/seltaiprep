@@ -131,14 +131,13 @@ class UnifiedAudioService:
         # ----- OTHER SECTIONS (1, 2, 4) -----
         speaker_lower = speaker.lower().strip()
         
-        # If we have customer gender info, use it to choose appropriate voice
-        if customer_gender:
-            is_customer = any(role in speaker_lower for role in ['customer', 'client', 'caller', 'visitor', 'guest', 'patient'])
-            is_agent = any(role in speaker_lower for role in ['agent', 'receptionist', 'officer', 'guide'])
-            if is_customer:
-                return 'en-GB-RyanNeural' if customer_gender == 'male' else 'en-GB-SoniaNeural'
-            if is_agent:
-                return 'en-GB-SoniaNeural' if customer_gender == 'male' else 'en-GB-RyanNeural'
+        # Strictly separate Agent vs Customer voices ALWAYS (never same voice)
+        is_customer = any(role in speaker_lower for role in ['customer', 'client', 'caller', 'visitor', 'guest', 'patient', 'student'])
+        is_agent = any(role in speaker_lower for role in ['agent', 'receptionist', 'officer', 'guide', 'staff', 'tutor', 'advisor'])
+        if is_agent:
+            return 'en-GB-SoniaNeural' if customer_gender == 'male' else 'en-GB-RyanNeural'
+        if is_customer:
+            return 'en-GB-RyanNeural' if customer_gender == 'male' else 'en-GB-SoniaNeural'
         
         # Fallback to gender detection from name
         gender = self._detect_gender_from_name(speaker)
@@ -240,27 +239,20 @@ class UnifiedAudioService:
                     customer_gender = self._detect_gender_from_name(customer_name)
                     logger.info(f"[Customer-aware] Detected customer gender: {customer_gender} from name: {customer_name}")
             
-            speaker_texts = {}
-            for turn in turns:
+            for idx_t, turn in enumerate(turns):
                 speaker = turn.get('speaker', 'Unknown')
-                text = turn.get('text', '').strip()
-                if not text:
-                    continue
-                speaker_texts[speaker] = speaker_texts.get(speaker, '') + ' ' + text
-            
-            for speaker, full_text in speaker_texts.items():
-                if len(full_text) < 3:
+                turn_text = turn.get('text', '').strip()
+                if len(turn_text) < 2:
                     continue
                 voice = self._get_voice_customer_aware(speaker, section_num, customer_gender)
-                # Clean labels before TTS
-                clean_text = self._clean_text_for_tts(full_text)
-                text_hash = self._hash(clean_text)
-                filename = f"listening/sections/section{section_num}_{speaker.replace(' ', '_')}_{text_hash}.mp3"
+                clean_text = self._clean_text_for_tts(turn_text)
+                text_hash = self._hash(f"{idx_t}|{clean_text}|{voice}")
+                filename = f"listening/sections/section{section_num}_t{idx_t}_{speaker.replace(' ', '_')}_{text_hash}.mp3"
                 filepath = self.cache_dir / filename
                 if self._generate_audio_any(clean_text, filepath, voice):
                     audio_parts.append(f"/static/audio_cache/{filename}")
                 else:
-                    logger.warning(f"Failed to generate audio for speaker: {speaker}")
+                    logger.warning(f"Failed to generate audio for speaker {speaker} turn {idx_t}")
         
         # ----- 5. 30 sec check silence -----
         if self.ffmpeg_available:

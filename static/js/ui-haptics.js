@@ -81,7 +81,7 @@
     ripple.style.width = ripple.style.height = size + 'px';
     ripple.style.left = x + 'px';
     ripple.style.top = y + 'px';
-    if(getComputedStyle(el).position==='static')el.style.position='relative';el.appendChild(ripple);
+    return; // Keep DOM untouched on pointerdown so 1st click always works
     setTimeout(() => ripple.remove(), 550);
   }
 
