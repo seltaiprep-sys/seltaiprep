@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token }}">
     <title>IELTS Listening Test</title>
     <style>
@@ -635,7 +635,7 @@
 
                 <div class="section-navigation">
                     <button class="btn btn-outline" onclick="previousSection()" id="prev-section-btn" disabled>← Previous Section</button>
-                    <button class="btn btn-primary" onclick="nextSection()" id="next-section-btn" disabled>Next Section →</button>
+                    <button class="btn btn-primary" onclick="nextSection()" id="next-section-btn">Next Section →</button>
                 </div>
             </div>
         </div>
@@ -1792,7 +1792,7 @@
                 nextBtn.disabled = false;
             } else {
                 nextBtn.textContent = 'Next Section →';
-                nextBtn.disabled = currentSectionNum === totalSections;
+                nextBtn.disabled = false;
             }
         }
 

@@ -145,3 +145,6 @@
 
 /* Instant 0ms mobile tap response */
 a, button, .btn, input, select, label, [onclick] { touch-action: manipulation; }
+
+/* NO-ZOOM-LOCK */
+html, body, .split-view, .left-panel, .right-panel { touch-action: manipulation !important; overflow-anchor: none !important; }
