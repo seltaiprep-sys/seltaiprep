@@ -302,16 +302,52 @@ class UnifiedAudioService:
         
         return {'success': False, 'error': 'No audio generated', 'section': section_num}
 
+    def _split_inline_turns(self, script: str) -> List[Dict]:
+        import re as _re
+        cleaned = _re.sub(r'\*\*', '', script).strip()
+        pat = _re.compile(
+            r'(?:(?<=^)|(?<=\s))'
+            r'((?:Dr\.|Mr\.|Ms\.|Mrs\.|Prof\.)?\s*'
+            r'(?:Agent|Customer|Client|Caller|Visitor|Guest|Patient|Receptionist|Officer|Guide|Tutor|Advisor|Staff|Student\s*\d?|[A-Z][a-z]{1,18}(?:\s+[A-Z][a-z]{1,18})?))'
+            r'\s*:\s*'
+        )
+        matches = list(pat.finditer(cleaned))
+        if len(matches) < 2:
+            return []
+        turns = []
+        for idx, m in enumerate(matches):
+            raw_sp = ' '.join(m.group(1).split())
+            start = m.end()
+            end = matches[idx + 1].start() if idx + 1 < len(matches) else len(cleaned)
+            body = cleaned[start:end].strip()
+            if not body:
+                continue
+            low = raw_sp.lower()
+            if any(k in low for k in ('agent', 'receptionist', 'officer', 'guide', 'staff', 'advisor')):
+                sp = 'Agent'
+            elif any(k in low for k in ('customer', 'client', 'caller', 'visitor', 'guest', 'patient')):
+                sp = 'Customer'
+            else:
+                sp = raw_sp
+            turns.append({'speaker': sp, 'text': body, 'context': body[:100]})
+        return turns
+
     def _split_by_speakers_with_context(self, script: str, section_num: int) -> List[Dict]:
         if not script:
             return []
         if section_num == 1:
+            inline = self._split_inline_turns(script)
+            if len(inline) >= 2:
+                return inline
             return self._split_section1_smart(script)
         if section_num == 2:
             # Monologue – single speaker
             return [{'speaker': 'Guide', 'text': script, 'context': script[:100]}]
         if section_num == 3:
             # This is called only for non‑section3; but we keep it for safety
+            inline = self._split_inline_turns(script)
+            if len(inline) >= 2:
+                return inline
             return self._split_section3_smart(script)
         # Section 4 – lecture, single speaker
         return [{'speaker': 'Lecturer', 'text': script, 'context': script[:100]}]
