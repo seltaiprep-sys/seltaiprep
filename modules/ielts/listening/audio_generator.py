@@ -63,6 +63,11 @@ except ImportError:
     MUTAGEN_AVAILABLE = False
     logger.warning(" mutagen not installed – duration will be estimated")
 
+try:
+    from dotenv import load_dotenv as _load_dg_env
+    _load_dg_env()
+except Exception:
+    pass
 DEEPGRAM_API_KEY = os.environ.get('DEEPGRAM_API_KEY')
 DEEPGRAM_TTS_URL = "https://api.deepgram.com/v1/speak"
 DEEPGRAM_AVAILABLE = bool(DEEPGRAM_API_KEY and REQUESTS_AVAILABLE)
