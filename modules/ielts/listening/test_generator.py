@@ -1667,3 +1667,49 @@ def _install_answer_in_script_gate():
     setattr(cls, target, wrapped)
 
 _install_answer_in_script_gate()
+
+
+import random as _mcq_rng
+import re as _mcq_re
+
+def _balance_mcq_options(section_data):
+    if not isinstance(section_data, dict):
+        return section_data
+    for q in section_data.get("questions") or []:
+        if not isinstance(q, dict):
+            continue
+        opts = q.get("options")
+        if not isinstance(opts, list) or len(opts) < 3 or len(opts) > 6:
+            continue
+        texts = [
+            (o.get("text", "") if isinstance(o, dict) else str(o)).strip()
+            for o in opts
+        ]
+        joined = " ".join(texts).lower()
+        if any(k in joined for k in ("both ", "all of the", "none of the")):
+            continue
+        if any(_mcq_re.match(r"^[A-Fa-f][).:]\s+", t) for t in texts):
+            continue
+        ans = str(
+            q.get("correct_answer") if q.get("correct_answer") is not None else q.get("answer") or ""
+        ).strip().upper()
+        if len(ans) != 1 or not ("A" <= ans <= "F"):
+            continue
+        idx = ord(ans) - ord("A")
+        if idx >= len(opts):
+            continue
+        order = list(range(len(opts)))
+        _mcq_rng.shuffle(order)
+        q["options"] = [opts[i] for i in order]
+        new_letter = chr(ord("A") + order.index(idx))
+        if "correct_answer" in q:
+            q["correct_answer"] = new_letter
+        if "answer" in q:
+            q["answer"] = new_letter
+    return section_data
+
+_orig_gen_for_mcq = getattr(SectionGenerator, "generate_section", None)
+if callable(_orig_gen_for_mcq):
+    def _wrapped_mcq_balance(self, *args, **kwargs):
+        return _balance_mcq_options(_orig_gen_for_mcq(self, *args, **kwargs))
+    SectionGenerator.generate_section = _wrapped_mcq_balance
