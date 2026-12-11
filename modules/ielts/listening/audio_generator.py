@@ -3046,3 +3046,39 @@ async def _patched_single_v28(self, text, voice, filename, accent='british',
 
 AudioGenerator._generate_single_audio = _patched_single_v28
 logger.info(" [v28] S4 voice consistency (no Edge+Deepgram mixing) active")
+
+
+_orig_parse_script_inline_fix = AudioGenerator._parse_script
+
+def _clean_parse_script_inline_fix(self, script, section_num=1):
+    if section_num in (1, 3) and script:
+        cleaned = re.sub(r'\*\*', '', script).strip()
+        pat = re.compile(
+            r'(?:(?<=^)|(?<=[.!?\s]))'
+            r'((?:Dr\.|Mr\.|Ms\.|Mrs\.|Prof\.)?\s*'
+            r'(?:Agent|Customer|Client|Caller|Visitor|Guest|Patient|Receptionist|Officer|Guide|Tutor|Advisor|Staff|Student\s*\d?))'
+            r'\s*:\s*'
+        )
+        matches = list(pat.finditer(cleaned))
+        if len(matches) >= 2:
+            out = []
+            for i, m in enumerate(matches):
+                raw = ' '.join(m.group(1).split())
+                start = m.end()
+                end = matches[i + 1].start() if i + 1 < len(matches) else len(cleaned)
+                body = cleaned[start:end].strip()
+                if not body:
+                    continue
+                low = raw.lower()
+                if any(k in low for k in ('agent', 'receptionist', 'officer', 'guide', 'staff', 'advisor')):
+                    spk = 'Agent'
+                elif any(k in low for k in ('customer', 'client', 'caller', 'visitor', 'guest', 'patient')):
+                    spk = 'Customer'
+                else:
+                    spk = raw
+                out.append((spk, body))
+            if len(out) >= 2:
+                return out
+    return _orig_parse_script_inline_fix(self, script, section_num)
+
+AudioGenerator._parse_script = _clean_parse_script_inline_fix
