@@ -43,4 +43,4 @@ function sendB2BOtp(){var em=document.getElementById('fp-email').value.trim(),st
 function confirmB2BReset(){var em=document.getElementById('fp-email').value.trim(),otp=document.getElementById('fp-otp').value.trim(),pw=document.getElementById('fp-new-pw').value.trim(),st=document.getElementById('fp-status');if(!otp||!pw){st.style.color='#dc2626';st.textContent='Enter OTP and new password.';return;}st.style.color='#1e3a8a';st.textContent='Resetting...';fetch('/ukvi/b2b/forgot-password/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,otp:otp,new_password:pw})}).then(r=>r.json()).then(d=>{if(d.success){st.style.color='#16a34a';st.textContent=d.message;setTimeout(()=>{toggleInstReset(false);document.getElementById('login-email-inp').value=em;},1400);}else{st.style.color='#dc2626';st.textContent=d.error||'Failed';}});}
 </script>
 {% endblock %}
-<script src="/static/js/ui-haptics.js" defer></script>
+<script src="/static/js/ui-haptics.js?v=1796973106" defer></script>

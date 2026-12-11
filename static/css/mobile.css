@@ -148,3 +148,15 @@ a, button, .btn, input, select, label, [onclick] { touch-action: manipulation; }
 
 /* NO-ZOOM-LOCK */
 html, body, .split-view, .left-panel, .right-panel { touch-action: manipulation !important; overflow-anchor: none !important; }
+
+/* NEXT-TAP-STABLE */
+.nav-buttons {
+  position: relative !important;
+  z-index: 30 !important;
+  padding: 10px 0 24px !important;
+}
+.nav-buttons button, #next-section-btn, #next-btn {
+  transform: none !important;
+  transition: none !important;
+  scroll-margin: 0 !important;
+}
