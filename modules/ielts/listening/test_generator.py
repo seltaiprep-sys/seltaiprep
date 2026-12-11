@@ -1609,7 +1609,8 @@ import re as _gate_re
 _GATE_STOPWORDS = {'the', 'a', 'an', 'of', 'in', 'on', 'at', 'to', 'and', 'or'}
 
 def _gate_tokens(s):
-    return set(_gate_re.findall(r'[a-z0-9]+', str(s).lower()))
+    raw = _gate_re.findall(r'[a-z0-9]+', str(s).lower())
+    return {_gate_re.sub(r'^(\d+)(?:st|nd|rd|th)$', r'\1', t) for t in raw}
 
 def _find_missing_answers_in_script(section_data):
     if not isinstance(section_data, dict):
