@@ -1713,3 +1713,28 @@ if callable(_orig_gen_for_mcq):
     def _wrapped_mcq_balance(self, *args, **kwargs):
         return _balance_mcq_options(_orig_gen_for_mcq(self, *args, **kwargs))
     SectionGenerator.generate_section = _wrapped_mcq_balance
+
+
+def _wired_generate_single_section():
+    orig = getattr(SectionGenerator, "generate_single_section", None)
+    if not callable(orig):
+        return
+
+    def wrapped(self, *args, **kwargs):
+        best = None
+        best_missing = None
+        for attempt in range(3):
+            res = orig(self, *args, **kwargs)
+            miss = _find_missing_answers_in_script(res)
+            if not miss:
+                return _balance_mcq_options(res)
+            if best_missing is None or len(miss) < len(best_missing):
+                best, best_missing = res, miss
+            print(f"[answer-gate] attempt {attempt + 1}/3 missing in script: {miss[:6]}")
+        if isinstance(best, dict):
+            best["_missing_answers_in_script"] = best_missing
+        return _balance_mcq_options(best)
+
+    SectionGenerator.generate_single_section = wrapped
+
+_wired_generate_single_section()
