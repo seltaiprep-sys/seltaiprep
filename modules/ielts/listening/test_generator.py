@@ -1601,3 +1601,68 @@ def _patched_generate_v30(self, *args, **kwargs):
 
 ListeningTestGenerator.generate = _patched_generate_v30
 logger.info(" [v30] 4-option MCQ trimmer active")
+
+
+# --- Answer-in-script validation gate ---
+import re as _gate_re
+
+_GATE_STOPWORDS = {'the', 'a', 'an', 'of', 'in', 'on', 'at', 'to', 'and', 'or'}
+
+def _gate_tokens(s):
+    return set(_gate_re.findall(r'[a-z0-9]+', str(s).lower()))
+
+def _find_missing_answers_in_script(section_data):
+    if not isinstance(section_data, dict):
+        return []
+    script = section_data.get('audio_script') or section_data.get('script') or ''
+    if not script:
+        return []
+    low = _gate_re.sub(r'\s+', ' ', script.lower())
+    stoks = _gate_tokens(script)
+    missing = []
+    for q in section_data.get('questions') or []:
+        if not isinstance(q, dict):
+            continue
+        ans = q.get('correct_answer') if q.get('correct_answer') is not None else q.get('answer')
+        if isinstance(ans, list):
+            ans = ans[0] if ans else ''
+        s = str(ans or '').strip()
+        if not s or len(s) <= 1 or _gate_re.fullmatch(r'[A-Ha-h]', s):
+            continue
+        if s.lower() in low:
+            continue
+        atoks = _gate_tokens(s) - _GATE_STOPWORDS
+        if atoks and not atoks.issubset(stoks):
+            missing.append(s)
+    return missing
+
+def _install_answer_in_script_gate():
+    cls = globals().get('SectionGenerator')
+    if cls is None:
+        return
+    target = next(
+        (m for m in ('generate_section', 'generate') if callable(getattr(cls, m, None))),
+        None
+    )
+    if not target:
+        return
+    orig = getattr(cls, target)
+
+    def wrapped(self, *args, **kwargs):
+        best = None
+        best_missing = None
+        for attempt in range(3):
+            res = orig(self, *args, **kwargs)
+            miss = _find_missing_answers_in_script(res)
+            if not miss:
+                return res
+            if best_missing is None or len(miss) < len(best_missing):
+                best, best_missing = res, miss
+            print(f"[answer-gate] attempt {attempt + 1}/3 missing in script: {miss[:6]}")
+        if isinstance(best, dict):
+            best['_missing_answers_in_script'] = best_missing
+        return best
+
+    setattr(cls, target, wrapped)
+
+_install_answer_in_script_gate()
