@@ -1833,3 +1833,38 @@ def _wire_blind_verifier():
     SectionGenerator.generate_single_section = wrapped
 
 _wire_blind_verifier()
+
+
+def _wire_section1_to_4():
+    for method_name in ("section1", "section2", "section3", "section4"):
+        orig = getattr(SectionGenerator, method_name, None)
+        if not callable(orig):
+            continue
+
+        def make_wrapper(fn, label):
+            def wrapped(self, *args, **kwargs):
+                best = None
+                best_missing = None
+                for attempt in range(3):
+                    res = fn(self, *args, **kwargs)
+                    miss = _find_missing_answers_in_script(res)
+                    if not miss:
+                        best, best_missing = res, []
+                        break
+                    if best_missing is None or len(miss) < len(best_missing):
+                        best, best_missing = res, miss
+                    print(f"[answer-gate:{label}] attempt {attempt + 1}/3 missing={miss[:6]}")
+                if isinstance(best, dict):
+                    if best_missing:
+                        best["_missing_answers_in_script"] = best_missing
+                    best = _balance_mcq_options(best)
+                    mm = _blind_verify_section(self, best)
+                    if mm:
+                        best["_verifier_mismatches"] = mm
+                        print(f"[blind-verifier:{label}] mismatches={mm[:6]}")
+                return best
+            return wrapped
+
+        setattr(SectionGenerator, method_name, make_wrapper(orig, method_name))
+
+_wire_section1_to_4()
