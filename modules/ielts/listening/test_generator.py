@@ -1882,3 +1882,77 @@ def _wire_section1_to_4():
         setattr(SectionGenerator, method_name, make_wrapper(orig, method_name))
 
 _wire_section1_to_4()
+
+
+import json as _sa_json
+import re as _sa_re
+
+def _align_missing_from_script(owner, section_data):
+    miss = _find_missing_answers_in_script(section_data)
+    if not miss or not isinstance(section_data, dict):
+        return miss
+    script = section_data.get("audio_script") or section_data.get("script") or ""
+    qs = section_data.get("questions") or []
+    targets = []
+    for idx, q in enumerate(qs, 1):
+        if not isinstance(q, dict):
+            continue
+        ans = q.get("correct_answer") if q.get("correct_answer") is not None else q.get("answer")
+        if isinstance(ans, list):
+            ans = ans[0] if ans else ""
+        s = str(ans or "").strip()
+        if s in miss:
+            targets.append({
+                "i": idx,
+                "prompt": q.get("question") or q.get("text") or q.get("prompt") or "",
+                "old_answer": s,
+            })
+    if not targets:
+        return miss
+
+    prompt = (
+        "Rewrite each completion answer so it is copied VERBATIM from TRANSCRIPT (1-3 words). "
+        "Keep the exact question meaning; if the fact is absent, pick a spoken fact that fits the prompt. "
+        "Return strict JSON list: [{\"i\": 1, \"answer\": \"...\"}].\n\n"
+        f"TRANSCRIPT:\n{script[:7000]}\n\n"
+        f"ITEMS:\n{_sa_json.dumps(targets, ensure_ascii=False)}"
+    )
+    raw = _bv_call_llm(owner, prompt)
+    m = _sa_re.search(r"\[.*\]", raw, _sa_re.S)
+    if not m:
+        return _find_missing_answers_in_script(section_data)
+    try:
+        fixes = {int(x["i"]): str(x.get("answer", "")).strip() for x in _sa_json.loads(m.group(0))}
+    except Exception:
+        return _find_missing_answers_in_script(section_data)
+
+    for idx, new_ans in fixes.items():
+        if not new_ans or not (1 <= idx <= len(qs)):
+            continue
+        q = qs[idx - 1]
+        if "correct_answer" in q:
+            q["correct_answer"] = new_ans
+        if "answer" in q:
+            q["answer"] = new_ans
+    return _find_missing_answers_in_script(section_data)
+
+def _strict_script_align_and_block():
+    for method_name in ("section1", "section2", "section3", "section4"):
+        orig = getattr(SectionGenerator, method_name, None)
+        if not callable(orig):
+            continue
+
+        def make_strict(fn, label):
+            def wrapped(self, *args, **kwargs):
+                res = fn(self, *args, **kwargs)
+                if isinstance(res, dict) and res.get("_missing_answers_in_script"):
+                    rem = _align_missing_from_script(self, res)
+                    if rem:
+                        raise RuntimeError(f"[strict-gate:{label}] answers still missing in script: {rem}")
+                    res.pop("_missing_answers_in_script", None)
+                return res
+            return wrapped
+
+        setattr(SectionGenerator, method_name, make_strict(orig, method_name))
+
+_strict_script_align_and_block()
