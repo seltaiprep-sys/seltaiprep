@@ -1986,6 +1986,8 @@ def _fast_align_then_verify():
                 if miss:
                     rem = _align_missing_from_script(self, res)
                     if rem:
+                        rem = _align_missing_from_script(self, res)
+                    if rem:
                         raise RuntimeError(f"[strict-gate:{label}] missing after align: {rem}")
                 res.pop("_missing_answers_in_script", None)
                 res = _balance_mcq_options(res)
