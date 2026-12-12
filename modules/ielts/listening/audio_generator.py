@@ -3138,3 +3138,44 @@ def _infer_gender_strip_title(self, name):
     return _prev_infer_gender_titles(self, cleaned)
 
 AudioGenerator._infer_gender_from_name = _infer_gender_strip_title
+
+
+_S3_DISTINCT_POOL = [
+    ("male", "aura-2-apollo-en"),
+    ("female", "aura-2-theia-en"),
+    ("male", "aura-2-arcas-en"),
+    ("female", "aura-2-luna-en"),
+    ("male", "aura-2-orion-en"),
+]
+
+_prev_voice_s3_distinct = AudioGenerator._get_voice_for_speaker
+
+def _s3_distinct_speaker_voice(self, speaker, accent="british", context="",
+                               use_edge=False, forced_gender=None, section_num=0, pool_id=None):
+    if section_num == 3 and not use_edge and DEEPGRAM_AVAILABLE:
+        key = (speaker or "").strip().lower()
+        cache = getattr(self, "_s3_name_voice_map", None)
+        if cache is None:
+            cache = {}
+            self._s3_name_voice_map = cache
+        if key in cache:
+            return cache[key]
+        want = forced_gender or self._infer_gender_from_name(speaker)
+        if not want and re.match(r"^(?:dr|prof)\.?\b", key):
+            want = "male"
+        used = set(cache.values())
+        for g, vid in _S3_DISTINCT_POOL:
+            if vid not in used and (not want or g == want):
+                cache[key] = vid
+                return vid
+        for _, vid in _S3_DISTINCT_POOL:
+            if vid not in used:
+                cache[key] = vid
+                return vid
+    return _prev_voice_s3_distinct(
+        self, speaker=speaker, accent=accent, context=context,
+        use_edge=use_edge, forced_gender=forced_gender,
+        section_num=section_num, pool_id=pool_id,
+    )
+
+AudioGenerator._get_voice_for_speaker = _s3_distinct_speaker_voice
