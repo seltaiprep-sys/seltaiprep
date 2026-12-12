@@ -2006,3 +2006,51 @@ def _fast_align_then_verify():
         setattr(SectionGenerator, method_name, make_clean(fn, method_name))
 
 _fast_align_then_verify()
+
+
+_BAD_ALIGN = ("not in transcript", "not mentioned", "n/a", "unknown")
+
+def _align_missing_v2(owner, section_data):
+    miss = _find_missing_answers_in_script(section_data)
+    if not miss or not isinstance(section_data, dict):
+        return miss
+    script = section_data.get("audio_script") or section_data.get("script") or ""
+    qs = section_data.get("questions") or []
+    targets = []
+    for idx, q in enumerate(qs, 1):
+        if not isinstance(q, dict):
+            continue
+        ans = q.get("correct_answer") if q.get("correct_answer") is not None else q.get("answer")
+        if isinstance(ans, list):
+            ans = ans[0] if ans else ""
+        s = str(ans or "").strip()
+        if s in miss:
+            targets.append({"i": idx, "prompt": q.get("question") or q.get("text") or "", "old": s})
+    if not targets:
+        return miss
+    prompt = (
+        "Copy a VERBATIM 1-3 word phrase from TRANSCRIPT for each item. "
+        "NEVER write NOT IN TRANSCRIPT, N/A, unknown, or none. "
+        'JSON list only: [{"i": 1, "answer": "..."}].\n\n'
+        f"TRANSCRIPT:\n{script[:7000]}\n\nITEMS:\n{_sa_json.dumps(targets, ensure_ascii=False)}"
+    )
+    raw = _bv_call_llm(owner, prompt)
+    m = _sa_re.search(r"\[.*\]", raw, _sa_re.S)
+    if m:
+        try:
+            for item in _sa_json.loads(m.group(0)):
+                idx = int(item["i"])
+                new_ans = str(item.get("answer", "")).strip()
+                low = new_ans.lower()
+                if not new_ans or not (1 <= idx <= len(qs)) or low == "none" or any(b in low for b in _BAD_ALIGN):
+                    continue
+                q = qs[idx - 1]
+                if "correct_answer" in q:
+                    q["correct_answer"] = new_ans
+                if "answer" in q:
+                    q["answer"] = new_ans
+        except Exception:
+            pass
+    return _find_missing_answers_in_script(section_data)
+
+_align_missing_from_script = _align_missing_v2
