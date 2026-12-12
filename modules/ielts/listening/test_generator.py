@@ -1738,3 +1738,98 @@ def _wired_generate_single_section():
     SectionGenerator.generate_single_section = wrapped
 
 _wired_generate_single_section()
+
+
+import json as _bv_json
+import re as _bv_re
+
+def _bv_call_llm(owner, prompt):
+    engine = getattr(owner, "ai_engine", None) or getattr(owner, "ai", None)
+    if engine is None:
+        return ""
+    for name in ("generate_text", "generate", "chat", "complete"):
+        fn = getattr(engine, name, None)
+        if not callable(fn):
+            continue
+        try:
+            out = fn(prompt)
+            return out if isinstance(out, str) else str(out)
+        except TypeError:
+            continue
+        except Exception:
+            return ""
+    return ""
+
+def _bv_norm(s):
+    raw = _bv_re.findall(r"[a-z0-9]+", str(s or "").lower())
+    return " ".join(_bv_re.sub(r"^(\d+)(?:st|nd|rd|th)$", r"\1", t) for t in raw)
+
+def _blind_verify_section(owner, section_data):
+    if not isinstance(section_data, dict):
+        return []
+    script = section_data.get("audio_script") or section_data.get("script") or ""
+    qs = section_data.get("questions") or []
+    if not script or not qs:
+        return []
+
+    lean_qs = []
+    for idx, q in enumerate(qs, 1):
+        if not isinstance(q, dict):
+            continue
+        lean_qs.append({
+            "i": idx,
+            "type": q.get("type") or q.get("question_type") or "",
+            "prompt": q.get("question") or q.get("text") or q.get("prompt") or "",
+            "options": q.get("options") or [],
+        })
+
+    prompt = (
+        "Answer each IELTS Listening question using ONLY the transcript. "
+        "Respect speaker corrections (ignore rejected distractors). "
+        "For MCQ/matching/map return only the letter (A-H). "
+        "Return strict JSON list: [{\"i\": 1, \"ans\": \"...\"}].\n\n"
+        f"TRANSCRIPT:\n{script[:7000]}\n\n"
+        f"QUESTIONS:\n{_bv_json.dumps(lean_qs, ensure_ascii=False)}"
+    )
+    raw = _bv_call_llm(owner, prompt)
+    m = _bv_re.search(r"\[.*\]", raw, _bv_re.S)
+    if not m:
+        return []
+    try:
+        guessed = {int(x["i"]): str(x.get("ans", "")).strip() for x in _bv_json.loads(m.group(0))}
+    except Exception:
+        return []
+
+    mismatches = []
+    for idx, q in enumerate(qs, 1):
+        if not isinstance(q, dict) or idx not in guessed:
+            continue
+        ans = q.get("correct_answer") if q.get("correct_answer") is not None else q.get("answer")
+        if isinstance(ans, list):
+            ans = ans[0] if ans else ""
+        key_s = str(ans or "").strip()
+        got_s = guessed[idx]
+        if not key_s:
+            continue
+        if _bv_re.fullmatch(r"[A-Ha-h]", key_s):
+            if key_s.upper() != got_s[:1].upper():
+                mismatches.append({"i": idx, "key": key_s, "verified": got_s})
+        elif _bv_norm(key_s) != _bv_norm(got_s) and _bv_norm(key_s) not in _bv_norm(got_s):
+            mismatches.append({"i": idx, "key": key_s, "verified": got_s})
+    return mismatches
+
+def _wire_blind_verifier():
+    orig = getattr(SectionGenerator, "generate_single_section", None)
+    if not callable(orig):
+        return
+    def wrapped(self, *args, **kwargs):
+        res = orig(self, *args, **kwargs)
+        if isinstance(res, dict):
+            mm = _blind_verify_section(self, res)
+            if mm:
+                res["_verifier_mismatches"] = mm
+                print(f"[blind-verifier] mismatches={mm[:6]}")
+        return res
+    SectionGenerator.generate_single_section = wrapped
+
+_wire_blind_verifier()
