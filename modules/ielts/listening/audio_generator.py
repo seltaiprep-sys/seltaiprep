@@ -3087,3 +3087,54 @@ def _clean_parse_script_inline_fix(self, script, section_num=1):
     return _orig_parse_script_inline_fix(self, script, section_num)
 
 AudioGenerator._parse_script = _clean_parse_script_inline_fix
+
+
+_NON_SPEAKER_LABELS = {
+    "note", "notes", "tip", "tips", "warning", "example", "examples",
+    "summary", "topic", "option", "options", "part", "section",
+    "question", "answer", "time", "date", "place", "address",
+    "step", "rule", "hint", "focus", "point", "reason", "result",
+}
+
+_prev_parse_for_s3_names = AudioGenerator._parse_script
+
+def _s3_named_parse_script(self, script, section_num=1):
+    if section_num == 3 and script:
+        cleaned = re.sub(r"\*\*", "", script).strip()
+        pat = re.compile(
+            r"(?:(?<=^)|(?<=[.!?\s]))"
+            r"((?:(?:Dr|Mr|Ms|Mrs|Prof)\.?\s+)?[A-Z][a-z]{1,15}(?:\s+[A-Z][a-z]{1,15})?)"
+            r"\s*:\s*"
+        )
+        matches = [
+            m for m in pat.finditer(cleaned)
+            if m.group(1).strip().lower() not in _NON_SPEAKER_LABELS
+        ]
+        if len(matches) >= 2:
+            out = []
+            for i, m in enumerate(matches):
+                spk = " ".join(m.group(1).split())
+                start = m.end()
+                end = matches[i + 1].start() if i + 1 < len(matches) else len(cleaned)
+                body = cleaned[start:end].strip()
+                if body:
+                    out.append((spk, body))
+            distinct = {s for s, _ in out}
+            if len(out) >= 2 and 2 <= len(distinct) <= 5:
+                return out
+    return _prev_parse_for_s3_names(self, script, section_num)
+
+AudioGenerator._parse_script = _s3_named_parse_script
+
+_prev_infer_gender_titles = AudioGenerator._infer_gender_from_name
+
+def _infer_gender_strip_title(self, name):
+    raw = (name or "").strip()
+    cleaned = re.sub(r"^(?:Dr|Mr|Ms|Mrs|Prof)\.?\s+", "", raw, flags=re.I)
+    if re.match(r"^Mr\.?\b", raw, flags=re.I):
+        return "male"
+    if re.match(r"^(?:Ms|Mrs)\.?\b", raw, flags=re.I):
+        return "female"
+    return _prev_infer_gender_titles(self, cleaned)
+
+AudioGenerator._infer_gender_from_name = _infer_gender_strip_title
