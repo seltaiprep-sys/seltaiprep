@@ -1760,9 +1760,23 @@ def _bv_call_llm(owner, prompt):
             return ""
     return ""
 
+_BV_NUMS = {
+    "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4",
+    "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9",
+    "ten": "10", "eleven": "11", "twelve": "12", "thirteen": "13",
+    "fourteen": "14", "fifteen": "15", "sixteen": "16", "seventeen": "17",
+    "eighteen": "18", "nineteen": "19", "twenty": "20",
+}
+
 def _bv_norm(s):
     raw = _bv_re.findall(r"[a-z0-9]+", str(s or "").lower())
-    return " ".join(_bv_re.sub(r"^(\d+)(?:st|nd|rd|th)$", r"\1", t) for t in raw)
+    out = []
+    for t in raw:
+        if t in ("of", "the"):
+            continue
+        t = _bv_re.sub(r"^(\d+)(?:st|nd|rd|th)$", r"\1", t)
+        out.append(_BV_NUMS.get(t, t))
+    return " ".join(out)
 
 def _blind_verify_section(owner, section_data):
     if not isinstance(section_data, dict):
