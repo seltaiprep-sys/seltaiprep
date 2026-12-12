@@ -3099,6 +3099,8 @@ _NON_SPEAKER_LABELS = {
 _prev_parse_for_s3_names = AudioGenerator._parse_script
 
 def _s3_named_parse_script(self, script, section_num=1):
+    if section_num == 3:
+        self._s3_name_voice_map = {}
     if section_num == 3 and script:
         cleaned = re.sub(r"\*\*", "", script).strip()
         pat = re.compile(
