@@ -1956,3 +1956,48 @@ def _strict_script_align_and_block():
         setattr(SectionGenerator, method_name, make_strict(orig, method_name))
 
 _strict_script_align_and_block()
+
+
+def _fast_align_then_verify():
+    # Unwrap stacked section1-section4 wrappers back to the original bound method
+    for method_name in ("section1", "section2", "section3", "section4"):
+        fn = getattr(SectionGenerator, method_name, None)
+        while fn is not None and getattr(fn, "__closure__", None):
+            inner = next(
+                (
+                    c.cell_contents
+                    for c in fn.__closure__
+                    if callable(c.cell_contents) and getattr(c.cell_contents, "__name__", "") in (method_name, "wrapped")
+                ),
+                None,
+            )
+            if inner is None or inner is fn:
+                break
+            fn = inner
+        if not callable(fn):
+            continue
+
+        def make_clean(base_fn, label):
+            def wrapped(self, *args, **kwargs):
+                res = base_fn(self, *args, **kwargs)
+                if not isinstance(res, dict):
+                    return res
+                miss = _find_missing_answers_in_script(res)
+                if miss:
+                    rem = _align_missing_from_script(self, res)
+                    if rem:
+                        raise RuntimeError(f"[strict-gate:{label}] missing after align: {rem}")
+                res.pop("_missing_answers_in_script", None)
+                res = _balance_mcq_options(res)
+                mm = _blind_verify_section(self, res)
+                if mm:
+                    res["_verifier_mismatches"] = mm
+                    print(f"[blind-verifier:{label}] post-align mismatches={mm[:6]}")
+                else:
+                    res.pop("_verifier_mismatches", None)
+                return res
+            return wrapped
+
+        setattr(SectionGenerator, method_name, make_clean(fn, method_name))
+
+_fast_align_then_verify()
