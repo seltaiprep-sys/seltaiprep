@@ -3189,11 +3189,22 @@ def _s3_distinct_speaker_voice(self, speaker, accent="british", context="",
 AudioGenerator._get_voice_for_speaker = _s3_distinct_speaker_voice
 
 def _spell_letters_clearly(text: str) -> str:
-    # 1) Hyphen/dot spelled sequences of 3+ single chars: C-L-A-R-K-E or S-W-1-A -> C. L. A. R. K. E.
     def _fmt_sep(m):
         parts = re.split(r'[-.\s]+', m.group(0).strip())
         return '. '.join(p.upper() for p in parts if p) + '.'
 
+    # 0) If a First Name precedes a spelled-out Surname (e.g. "James W-H-I-T-F-I-E-L-D"), spell the first name too
+    def _spell_both(m):
+        first = '. '.join(c.upper() for c in m.group(1)) + '.'
+        last = _fmt_sep(re.search(r'.+', m.group(2)))
+        return f"{first} ... {last}"
+
+    text = re.sub(
+        r'\b([A-Z][a-z]{2,12})\s+([A-Za-z](?:[-.][A-Za-z]){2,}(?![A-Za-z0-9]))',
+        _spell_both,
+        text,
+    )
+    # 1) Hyphen/dot spelled sequences of 3+ single chars: C-L-A-R-K-E or S-W-1-A -> C. L. A. R. K. E.
     text = re.sub(
         r'(?<![A-Za-z0-9])[A-Za-z](?:[-.][A-Za-z0-9]){2,}(?![A-Za-z0-9])',
         _fmt_sep,
