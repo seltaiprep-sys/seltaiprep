@@ -13209,7 +13209,7 @@ def _add_modern_security_headers(response):
                 and not response.direct_passthrough):
             body = response.get_data(as_text=True)
             if '</body>' in body and '/static/js/ai-chatbot.js' not in body:
-                body = body.replace('</body>', '<script src="/static/js/ai-chatbot.js?v=20261213b" defer></script>\n</body>', 1)
+                body = body.replace('</body>', '<script src="/static/js/ai-chatbot.js?v=20261213c" defer></script>\n</body>', 1)
                 response.set_data(body)
     except Exception:
         pass
