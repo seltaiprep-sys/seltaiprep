@@ -1031,6 +1031,7 @@ class AudioGenerator:
         ).strip()
         if not clean_text:
             return None, 'failed'
+        clean_text = _spell_letters_clearly(clean_text)
 
         # SECTION 2 & 4 → EDGE TTS ONLY
         if section_num in (2, 4):
@@ -3186,3 +3187,22 @@ def _s3_distinct_speaker_voice(self, speaker, accent="british", context="",
     )
 
 AudioGenerator._get_voice_for_speaker = _s3_distinct_speaker_voice
+
+def _spell_letters_clearly(text: str) -> str:
+    # 1) Hyphen/dot spelled sequences of 3+ single chars: C-L-A-R-K-E or S-W-1-A -> C. L. A. R. K. E.
+    def _fmt_sep(m):
+        parts = re.split(r'[-.\s]+', m.group(0).strip())
+        return '. '.join(p.upper() for p in parts if p) + '.'
+
+    text = re.sub(
+        r'(?<![A-Za-z0-9])[A-Za-z](?:[-.][A-Za-z0-9]){2,}(?![A-Za-z0-9])',
+        _fmt_sep,
+        text,
+    )
+    # 2) Space-separated 3+ single capital letters: C L A R K E -> C. L. A. R. K. E.
+    text = re.sub(
+        r'(?<![A-Za-z])[A-Z](?:\s+[A-Z]){2,}(?![A-Za-z])',
+        _fmt_sep,
+        text,
+    )
+    return text
