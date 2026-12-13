@@ -928,19 +928,24 @@ class AudioGenerator:
             payload = {"text": chunk_text}
             params = {"model": voice, "encoding": "mp3", "bitrate": "64k"}
             loop = asyncio.get_running_loop()
+            if not hasattr(self, '_dg_executor'):
+                from concurrent.futures import ThreadPoolExecutor
+                self._dg_executor = ThreadPoolExecutor(max_workers=16, thread_name_prefix='dg-tts')
+            sem = getattr(self, '_dg_async_sem', None)
+            if sem is None or getattr(sem, '_bound_loop', None) is not loop:
+                sem = asyncio.Semaphore(12)
+                sem._bound_loop = loop
+                self._dg_async_sem = sem
             try:
-                await loop.run_in_executor(None, self._deepgram_limit.acquire)
-                try:
+                async with sem:
                     response = await loop.run_in_executor(
-                        None,
+                        self._dg_executor,
                         lambda: self._http_session.post(
                             DEEPGRAM_TTS_URL,
                             data=json.dumps(payload, ensure_ascii=False).encode('utf-8'),
                             headers=headers, params=params, timeout=12
                         )
                     )
-                finally:
-                    self._deepgram_limit.release()
                 if response.status_code == 200:
                     return response.content
                 return None
