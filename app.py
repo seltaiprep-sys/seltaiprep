@@ -5995,6 +5995,37 @@ _ft_autogen_done_at = {}
 
 def _ft_state():
     state = session.get('full_ielts_test')
+    if not state and getattr(current_user, 'is_authenticated', False):
+        try:
+            TestSessionM = get_test_session_model('ielts')
+            parent = TestSessionM.query.filter(
+                TestSessionM.user_id == current_user.id,
+                TestSessionM.test_type == 'full_ielts',
+                TestSessionM.status.in_(['ready', 'in_progress']),
+            ).order_by(TestSessionM.id.desc()).first()
+            if parent:
+                comp = {'listening': False, 'reading': False, 'writing': False, 'speaking': False}
+                tids = {'listening': None, 'reading': None, 'writing': None, 'speaking': None}
+                children = TestSessionM.query.filter(
+                    TestSessionM.user_id == current_user.id,
+                    TestSessionM.id > parent.id,
+                    TestSessionM.test_type.in_(['listening', 'reading', 'writing', 'speaking']),
+                ).order_by(TestSessionM.id.asc()).all()
+                for ch in children:
+                    if ch.status == 'completed':
+                        comp[ch.test_type] = True
+                        tids[ch.test_type] = ch.id
+                nxt = next((ph for ph in ('listening', 'reading', 'writing', 'speaking') if not comp[ph]), 'done')
+                state = {
+                    'parent_session_id': parent.id,
+                    'phase': nxt,
+                    'completed_sections': comp,
+                    'test_ids': tids,
+                }
+                session['full_ielts_test'] = state
+                session.modified = True
+        except Exception as _re_err:
+            logger.debug(f"Full test DB recovery skipped: {_re_err}")
     if not state:
         return None
     migrated = False
@@ -6288,7 +6319,7 @@ def profile_password_change():
 @login_required
 def ielts_full_test():
     session['selected_module'] = 'ielts'
-    if request.args.get('new') == 'true':
+    if request.args.get('new') == 'true' and request.args.get('force') == 'true':
         session.pop('full_ielts_test', None)
     return render_template('ielts_full_test.html')
 
