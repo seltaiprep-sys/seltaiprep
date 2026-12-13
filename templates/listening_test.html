@@ -2743,7 +2743,7 @@
             const progressEl = document.getElementById('waiting-progress');
             progressEl.textContent = '⏳ Connecting to server...';
 
-            const MAX_ATTEMPTS = 25;   // ~75 s worst case (3 s × 25)
+            const MAX_ATTEMPTS = 2;   // ~75 s worst case (3 s × 25)
             let attempt = 0;
 
             while (attempt < MAX_ATTEMPTS) {
