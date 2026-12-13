@@ -558,7 +558,7 @@
         /* ─── cd-ielts-upgrade-v1 (Desktop Split-Screen + Mobile Passage/Questions Tabs) ─── */
         body { background: #eef2f6; color: #0f172a; }
         .header { background: linear-gradient(135deg, #0b2545 0%, #13315c 100%); padding: 10px 20px; }
-        @media (min-width: 961px) {
+        @media (min-width: 769px) {
             html, body { height: auto !important; overflow: visible !important; }
             .main-wrapper {
                 display: grid; grid-template-columns: minmax(0, 1fr) 248px;
@@ -615,7 +615,7 @@
         .answer-input { min-height: 44px; font-size: 16px !important; border-radius: 10px; }
         .mobile-pane-tabs { display: none; }
 
-        @media (max-width: 960px) {
+        @media (max-width: 768px) {
             .header { padding: 8px 12px; gap: 8px; }
             .header h1 { font-size: 15px; }
             .tool-btn { padding: 5px 9px; font-size: 12px; }
@@ -717,7 +717,7 @@
     height: 30px !important; min-height: 30px !important;
     aspect-ratio: auto !important; font-size: 11.5px !important; padding: 0 !important;
   }
-  @media (min-width: 961px) {
+  @media (min-width: 769px) {
     .split-view {
       display: grid !important;
       grid-template-columns: 1fr 1fr !important;
@@ -2081,7 +2081,7 @@
       });
     });
     document.addEventListener('click', function(e) {
-      if (e.target && e.target.closest && e.target.closest('.q-grid-btn') && window.innerWidth <= 960) {
+      if (e.target && e.target.closest && e.target.closest('.q-grid-btn') && window.innerWidth <= 768) {
         split.setAttribute('data-mobile-pane', 'questions');
         bar.querySelectorAll('.mobile-pane-btn').forEach(function(b) {
           b.classList.toggle('active', b.getAttribute('data-pane') === 'questions');
