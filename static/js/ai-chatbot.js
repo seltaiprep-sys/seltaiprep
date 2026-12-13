@@ -13,7 +13,7 @@
     '#sp-ai-fab{position:fixed;right:20px;bottom:20px;z-index:9998;width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;background:linear-gradient(135deg,#1e3a8a,#4f46e5);color:#fff;box-shadow:0 10px 25px rgba(30,58,138,.4);display:flex;align-items:center;justify-content:center;padding:0;transition:transform .2s}'+
     '#sp-ai-fab:hover{transform:scale(1.06)}'+
     '#sp-ai-fab svg{width:26px;height:26px;display:block}'+
-    '#sp-ai-box{position:fixed;right:20px;bottom:84px;z-index:9999;width:355px;max-width:calc(100% - 24px);height:465px;max-height:74vh;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.28);border:1px solid #e2e8f0;display:none;flex-direction:column;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}'+
+    '#sp-ai-box,#sp-ai-box *{direction:ltr!important;unicode-bidi:isolate!important;text-align:left!important;transform:none!important}#sp-ai-box{position:fixed;right:20px;bottom:84px;z-index:9999;width:355px;max-width:calc(100% - 24px);height:465px;max-height:74vh;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.28);border:1px solid #e2e8f0;display:none;flex-direction:column;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}'+
     '#sp-ai-hdr{background:linear-gradient(135deg,#1e3a8a,#4f46e5);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}'+
     '#sp-ai-msgs{flex:1;padding:12px;overflow-y:auto;background:#f8fafc;display:flex;flex-direction:column;gap:9px;font-size:13.5px;line-height:1.45}'+
     '.sp-msg-u{align-self:flex-end;background:#4f46e5;color:#fff;padding:8px 12px;border-radius:14px 14px 2px 14px;max-width:84%;word-wrap:break-word}'+
@@ -29,7 +29,7 @@
   var svgLogo='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M12 8v4"/><path d="M10 10h4"/></svg>';
 
   var fab=document.createElement('button');fab.id='sp-ai-fab';fab.type='button';fab.setAttribute('aria-label','Open AI Assistant');fab.innerHTML=svgLogo;
-  var box=document.createElement('div');box.id='sp-ai-box';
+  var box=document.createElement('div');box.id='sp-ai-box';box.dir='ltr';box.setAttribute('translate','no');
   var title=isB2B?'Visa & Study Abroad AI':'SeltaPrep AI Assistant';
   var sub=isB2B?'UK, Australia, Canada, USA & EU Guide':'IELTS, PTE & Study Abroad 24/7';
   var wel=isB2B?'Namaste! Ask me anything about UK, Australia, Canada, USA, or Europe visa checklists, CAS/CoE, or UKVI interview prep (English / Nepali).':'Namaste! I am SeltaPrep AI. Ask me about IELTS/PTE band tips, grammar, or Study Abroad visa steps (English / Nepali).';
