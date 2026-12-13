@@ -554,7 +554,96 @@
     h1 { font-size: 20px !important; }
 }
 
-</style>
+
+        /* ─── cd-ielts-upgrade-v1 (Desktop Split-Screen + Mobile Passage/Questions Tabs) ─── */
+        body { background: #eef2f6; color: #0f172a; }
+        .header { background: linear-gradient(135deg, #0b2545 0%, #13315c 100%); padding: 10px 20px; }
+        .main-wrapper {
+            display: grid; grid-template-columns: minmax(0, 1fr) 256px;
+            gap: 14px; padding: 12px 16px; max-width: 100%; margin: 0 auto;
+        }
+        .test-card {
+            padding: 16px 18px; border-radius: 14px;
+            box-shadow: 0 2px 14px rgba(15, 23, 42, 0.06); border: 1px solid #dbe3ec;
+        }
+        .split-view {
+            display: grid !important; grid-template-columns: 1fr 1fr;
+            gap: 18px; align-items: stretch;
+        }
+        .left-panel, .right-panel {
+            min-width: 0 !important; width: 100% !important;
+            height: calc(100vh - 175px) !important; max-height: none !important;
+            overflow-y: auto !important; padding: 14px 16px !important;
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+        }
+        .left-panel { background: #fcfdff; }
+        #passage-title {
+            font-size: 19px; font-weight: 800; color: #0b2545;
+            padding-bottom: 10px; margin-bottom: 12px; border-bottom: 2px solid #e2e8f0;
+        }
+        .passage-text {
+            background: transparent !important; border: none !important;
+            padding: 0 !important; max-height: none !important; overflow: visible !important;
+            font-size: 16px !important; line-height: 1.85 !important; color: #1e293b !important;
+        }
+        .passage-text p { margin-bottom: 14px; }
+        .question-item {
+            background: #f8fafc; border: 1.5px solid #e2e8f0;
+            border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
+        }
+        .option-label {
+            display: flex; align-items: center; min-height: 44px;
+            padding: 10px 14px; border-radius: 10px; font-size: 14.5px;
+        }
+        .answer-input { min-height: 44px; font-size: 16px !important; border-radius: 10px; }
+        .mobile-pane-tabs { display: none; }
+
+        @media (max-width: 960px) {
+            .header { padding: 8px 12px; gap: 8px; }
+            .header h1 { font-size: 15px; }
+            .tool-btn { padding: 5px 9px; font-size: 12px; }
+            .main-wrapper {
+                grid-template-columns: 1fr !important;
+                padding: 8px 10px 24px !important; gap: 10px;
+            }
+            .test-card { padding: 12px !important; border-radius: 12px; }
+            .passage-nav {
+                flex-wrap: nowrap !important; overflow-x: auto; padding-bottom: 4px;
+                -webkit-overflow-scrolling: touch;
+            }
+            .passage-tab { flex: 0 0 auto; padding: 6px 12px; font-size: 12.5px; }
+            .mobile-pane-tabs {
+                display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+                position: sticky; top: 52px; z-index: 90;
+                background: #e2e8f0; padding: 4px; border-radius: 10px; margin-bottom: 10px;
+            }
+            .mobile-pane-btn {
+                border: none; border-radius: 8px; padding: 9px 10px;
+                font-size: 13.5px; font-weight: 700; cursor: pointer;
+                background: transparent; color: #334155; transition: all 0.15s;
+            }
+            .mobile-pane-btn.active {
+                background: #0b2545; color: #ffffff;
+                box-shadow: 0 2px 6px rgba(11, 37, 69, 0.22);
+            }
+            .split-view { display: block !important; }
+            .left-panel, .right-panel {
+                height: auto !important; max-height: 68vh !important;
+                padding: 12px !important;
+            }
+            .split-view[data-mobile-pane="passage"] .right-panel { display: none !important; }
+            .split-view[data-mobile-pane="questions"] .left-panel { display: none !important; }
+            .passage-text { font-size: 15.5px !important; line-height: 1.78 !important; }
+            .status-panel {
+                position: static !important; max-height: none !important;
+                padding: 14px !important;
+            }
+            .question-grid { grid-template-columns: repeat(8, 1fr) !important; gap: 5px; }
+            .q-grid-btn { height: 34px; font-size: 12px; }
+            .nav-buttons .btn { flex: 1; min-width: 0; padding: 11px 12px; font-size: 13.5px; }
+        }
+
+    </style>
 <link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
 <link rel="manifest" href="/static/manifest.json">
 
@@ -1922,5 +2011,45 @@
 </script>
 
 <script src="/static/js/ui-haptics.js?v=1796973106" defer></script>
+
+<script>
+(function() {
+  function initReadingSplitTabs() {
+    var split = document.querySelector('.split-view');
+    if (!split || document.getElementById('sp-read-pane-tabs')) return;
+    split.setAttribute('data-mobile-pane', 'passage');
+    var bar = document.createElement('div');
+    bar.id = 'sp-read-pane-tabs';
+    bar.className = 'mobile-pane-tabs';
+    bar.innerHTML =
+      '<button type="button" class="mobile-pane-btn active" data-pane="passage">📖 Passage</button>' +
+      '<button type="button" class="mobile-pane-btn" data-pane="questions">❓ Questions</button>';
+    split.parentNode.insertBefore(bar, split);
+    bar.querySelectorAll('.mobile-pane-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var pane = btn.getAttribute('data-pane');
+        split.setAttribute('data-mobile-pane', pane);
+        bar.querySelectorAll('.mobile-pane-btn').forEach(function(b) {
+          b.classList.toggle('active', b === btn);
+        });
+      });
+    });
+    document.addEventListener('click', function(e) {
+      if (e.target && e.target.closest && e.target.closest('.q-grid-btn') && window.innerWidth <= 960) {
+        split.setAttribute('data-mobile-pane', 'questions');
+        bar.querySelectorAll('.mobile-pane-btn').forEach(function(b) {
+          b.classList.toggle('active', b.getAttribute('data-pane') === 'questions');
+        });
+      }
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initReadingSplitTabs);
+  } else {
+    initReadingSplitTabs();
+  }
+})();
+</script>
+
 </body>
 </html>
