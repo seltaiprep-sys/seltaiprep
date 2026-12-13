@@ -481,3 +481,22 @@ def create_default_pte_subscription(user_id):
     db.session.add(sub)
     db.session.commit()
     return sub
+
+
+class PTEFullTestVariant(db.Model):
+    """Dedicated storage for bundled PTE Full Tests (Speaking & Writing + Reading + Listening)."""
+    __tablename__ = 'pte_full_test_variants'
+
+    id = db.Column(db.Integer, primary_key=True)
+    difficulty = db.Column(db.String(20), default='medium', index=True)
+    variant_hash = db.Column(db.String(64), unique=True, nullable=False, index=True)
+    test_data = db.Column(MutableDict.as_mutable(db.JSON), nullable=False)
+    status = db.Column(db.String(20), default='ready', index=True)
+    usage_count = db.Column(db.Integer, default=0, index=True)
+    used_by_users = db.Column(db.Text, default='[]')
+    created_by = db.Column(db.Integer, nullable=True)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+    last_used_at = db.Column(db.DateTime, nullable=True)
+
+    def __repr__(self):
+        return f"<PTEFullTestVariant #{self.id} diff={self.difficulty} usage={self.usage_count}>"

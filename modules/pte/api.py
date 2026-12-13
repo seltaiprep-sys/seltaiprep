@@ -1004,30 +1004,60 @@ def generate_full_test():
                 'redirect_to': '/pte/subscription?module=pte'
             }), 402
 
+        import hashlib, json as _json
+        from modules.pte.models import PTEFullTestVariant
         service = get_service()
 
-        def _gen_full():
-            return service.generate_full_test_raw(user_id, difficulty)
-
-        test_data, source, pool_id = pte_test_pool_manager.get_or_generate(
-            module='pte_full',
-            difficulty=difficulty,
-            user_id=user_id,
-            generate_fn=_gen_full,
+        candidates = (
+            PTEFullTestVariant.query
+            .filter_by(difficulty=difficulty, status='ready')
+            .order_by(PTEFullTestVariant.usage_count.asc(), PTEFullTestVariant.id.asc())
+            .all()
         )
+        picked = None
+        for v in candidates:
+            try:
+                seen = _json.loads(v.used_by_users or '[]')
+            except Exception:
+                seen = []
+            if str(user_id) not in [str(u) for u in seen]:
+                picked = v
+                break
 
-        if source == 'waiting':
-            return jsonify({
-                'success': False, 'status': 'generating',
-                'message': 'Another user is generating a full test. Please retry.',
-                'retry_after': 5
-            }), 202
-
-        if source == 'exhausted':
-            return jsonify({'success': False, 'error': 'Full test pool is full.'}), 503
-
-        if source == 'failed' or not test_data:
-            return jsonify({'success': False, 'error': 'Full test generation failed.'}), 500
+        if picked:
+            test_data = dict(picked.test_data or {})
+            source = 'variant_pool'
+            pool_id = picked.id
+            try:
+                seen = _json.loads(picked.used_by_users or '[]')
+            except Exception:
+                seen = []
+            if str(user_id) not in [str(u) for u in seen]:
+                seen.append(str(user_id))
+            picked.used_by_users = _json.dumps(seen)
+            picked.usage_count = (picked.usage_count or 0) + 1
+            picked.last_used_at = datetime.now(timezone.utc)
+            db.session.commit()
+        else:
+            raw = service.generate_full_test_raw(user_id, difficulty)
+            if not raw or not raw.get('sections'):
+                return jsonify({'success': False, 'error': 'Full test generation failed.'}), 500
+            v_hash = hashlib.sha256(_json.dumps(raw, sort_keys=True, default=str).encode('utf-8')).hexdigest()
+            variant = PTEFullTestVariant(
+                difficulty=difficulty,
+                variant_hash=v_hash,
+                test_data=raw,
+                status='ready',
+                usage_count=1,
+                used_by_users=_json.dumps([str(user_id)]),
+                created_by=user_id,
+                last_used_at=datetime.now(timezone.utc),
+            )
+            db.session.add(variant)
+            db.session.commit()
+            test_data = raw
+            source = 'variant_generated'
+            pool_id = variant.id
 
         sections_data = test_data.get('sections', {})
         if not sections_data:
