@@ -757,6 +757,9 @@ class ListeningAPI:
         session_obj = self.db.session.query(TestSession).filter_by(id=session_id).first()
         if not session_obj:
             return {'error': 'Session not found', 'status': 'error'}, 404
+        from flask_login import current_user as _cu
+        if getattr(_cu, 'is_authenticated', False) and getattr(session_obj, 'user_id', None) != _cu.id and not getattr(_cu, 'is_admin', False):
+            return {'error': 'Forbidden', 'status': 'error'}, 403
 
         self.db.session.refresh(session_obj)
 
@@ -856,6 +859,9 @@ class ListeningAPI:
             return result
         session_obj = self.db.session.query(TestSession).filter_by(id=test_id).first() if self.db else None
         if session_obj:
+            from flask_login import current_user as _cu
+            if getattr(_cu, 'is_authenticated', False) and getattr(session_obj, 'user_id', None) != _cu.id and not getattr(_cu, 'is_admin', False):
+                return None
             return session_obj.test_data
         return None
 
@@ -961,6 +967,9 @@ class ListeningAPI:
         session_obj = self.TestSession.query.get(session_id)
         if not session_obj:
             raise ValueError(f"Session {session_id} not found")
+        from flask_login import current_user as _cu
+        if getattr(_cu, 'is_authenticated', False) and getattr(session_obj, 'user_id', None) != _cu.id and not getattr(_cu, 'is_admin', False):
+            raise PermissionError("Session belongs to another user")
         test_data = session_obj.test_data
         test_id = test_data.get('id')
         if not test_id:
@@ -1127,9 +1136,14 @@ class ListeningAPI:
 
             @bp.route('/session/<int:session_id>', methods=['GET'])
             def get_session_route(session_id):
+                from flask_login import current_user as _cu
+                if not getattr(_cu, 'is_authenticated', False):
+                    return jsonify({'error': 'Unauthorized'}), 401
                 session_obj = self.db.session.query(TestSession).filter_by(id=session_id).first() if self.db else None
                 if not session_obj:
                     return jsonify({'error': 'Session not found'}), 404
+                if getattr(session_obj, 'user_id', None) != _cu.id and not getattr(_cu, 'is_admin', False):
+                    return jsonify({'error': 'Forbidden'}), 403
                 return jsonify({
                     'success': True,
                     'session_id': session_id,
