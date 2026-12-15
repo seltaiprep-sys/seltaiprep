@@ -5473,6 +5473,7 @@ def transcribe_audio():
 
 
 @app.route('/api/deepgram/token', methods=['GET'])
+@limiter.limit("15 per minute")
 def get_deepgram_token():
     is_b2b = bool(session.get('_b2b_test_verified')) or any(k.startswith('b2b_verified_') and session.get(k) for k in session.keys())
     if not getattr(current_user, 'is_authenticated', False) and not is_b2b:
@@ -5480,9 +5481,34 @@ def get_deepgram_token():
     api_key = os.environ.get('DEEPGRAM_API_KEY')
     if not api_key:
         return jsonify({'error': 'Deepgram API key not configured'}), 500
+    token_out = api_key
+    try:
+        import requests as _req
+        hdr = {'Authorization': f'Token {api_key}', 'Content-Type': 'application/json'}
+        pid = os.environ.get('DEEPGRAM_PROJECT_ID') or app.config.get('_DG_PROJECT_ID')
+        if not pid:
+            pr = _req.get('https://deepgram.com', headers=hdr, timeout=3)
+            if pr.status_code == 200:
+                projs = (pr.json() or {}).get('projects') or []
+                if projs:
+                    pid = projs[0].get('project_id')
+                    app.config['_DG_PROJECT_ID'] = pid
+        if pid:
+            kr = _req.post(
+                f'https://deepgram.com{pid}/keys',
+                headers=hdr,
+                json={'comment': 'ephemeral-stt', 'scopes': ['usage:write'], 'time_to_live_in_seconds': 120},
+                timeout=3,
+            )
+            if kr.status_code in (200, 201):
+                temp_k = (kr.json() or {}).get('key')
+                if temp_k:
+                    token_out = temp_k
+    except Exception:
+        pass
     return jsonify({
         'success': True,
-        'key': api_key,
+        'key': token_out,
         'models': ['nova-3', 'enhanced', 'base'],
         'features': ['punctuate', 'interim_results', 'diarize']
     })

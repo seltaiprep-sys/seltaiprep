@@ -1812,7 +1812,7 @@ function forceExit(message) {
     resultPrediction.textContent = 'Stopped';
     resultScore.textContent = '--';
     resultCredibility.textContent = '--';
-    recList.innerHTML = `<div class="rec-item">⚠️ ${message}</div>`;
+    recList.innerHTML = ''; const _ri = document.createElement('div'); _ri.className = 'rec-item'; _ri.textContent = '⚠️ ' + String(message || ''); recList.appendChild(_ri);
     setChipStatus('Stopped', false);
     fetch('/api/ukvi/finish', {
         method: 'POST',
