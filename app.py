@@ -1926,7 +1926,7 @@ def api_speaking_pooled_submit():
     try:
         TestSession = get_test_session_model('ielts')
         sess = db.session.get(TestSession, int(session_id)) if session_id else None
-        if sess:
+        if sess and getattr(sess, 'user_id', None) == user_id:
             sess.status = 'completed'
             sess.answers_so_far = {'responses': responses}
             sess.last_updated = datetime.now(timezone.utc)
@@ -7269,7 +7269,7 @@ def submit_listening():
             if not test_data and test_id_from_req:
                 try:
                     sess = db.session.get(TestSession, int(test_id_from_req))
-                    if sess:
+                    if sess and getattr(sess, 'user_id', None) == current_user.id:
                         raw = sess.test_data
                         test_data = json.loads(raw) if isinstance(raw, str) else (raw or {})
                         session['current_test_session_id'] = sess.id
@@ -7286,7 +7286,7 @@ def submit_listening():
             if not sess_id and test_id_from_req:
                 try:
                     sess = db.session.get(TestSession, int(test_id_from_req))
-                    if sess:
+                    if sess and getattr(sess, 'user_id', None) == current_user.id:
                         sess_id = sess.id
                         session['current_test_session_id'] = sess_id
                 except Exception:
