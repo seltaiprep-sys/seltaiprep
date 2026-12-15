@@ -11958,7 +11958,8 @@ try:
         file_path = _os.path.join(file_dir, doc.filename)
         if not _os.path.exists(file_path):
             logger.error(f'[Doc View] File missing on disk: {file_path}')
-            return f'<h2>File Not Found</h2><p>The uploaded file <b>{doc.original_name}</b> is missing from server storage. Please re-upload.</p>', 404
+            from markupsafe import escape as _esc
+            return f'<h2>File Not Found</h2><p>The uploaded file <b>{_esc(doc.original_name)}</b> is missing from server storage. Please re-upload.</p>', 404
         try:
             return send_from_directory(
                 file_dir,
