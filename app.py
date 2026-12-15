@@ -5197,6 +5197,9 @@ def _boost_mp3_volume(filepath, gain=2.0):
 @csrf_exempt
 @limiter.limit("45 per minute")
 def speaking_hd_tts():
+    is_b2b = bool(session.get('_b2b_test_verified')) or any(k.startswith('b2b_verified_') and session.get(k) for k in session.keys())
+    if not getattr(current_user, 'is_authenticated', False) and not is_b2b:
+        return jsonify({'error': 'Unauthorized'}), 401
     import asyncio
     data = request.get_json(silent=True) or {}
     text = (data.get('text') or '').strip()[:1200]
