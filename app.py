@@ -5279,7 +5279,7 @@ def ukvi_tts():
 # TRANSCRIPTION ROUTE (Deepgram STT)
 # ============================================================
 DEEPGRAM_API_KEY = os.environ.get('DEEPGRAM_API_KEY', '')
-DEEPGRAM_STT_URL = "https://api.deepgram.com/v1/listen"
+DEEPGRAM_STT_URL = "https://api.deepgram.com/v1/projects"
 
 
 
@@ -5487,7 +5487,7 @@ def get_deepgram_token():
         hdr = {'Authorization': f'Token {api_key}', 'Content-Type': 'application/json'}
         pid = os.environ.get('DEEPGRAM_PROJECT_ID') or app.config.get('_DG_PROJECT_ID')
         if not pid:
-            pr = _req.get('https://api.https://deepgram.com', headers=hdr, timeout=3)
+            pr = _req.get('https://api.deepgram.com/v1/projects', headers=hdr, timeout=3)
             if pr.status_code == 200:
                 projs = (pr.json() or {}).get('projects') or []
                 if projs:
@@ -5495,7 +5495,7 @@ def get_deepgram_token():
                     app.config['_DG_PROJECT_ID'] = pid
         if pid:
             kr = _req.post(
-                f'https://https://deepgram.com/{pid}/keys',
+                f'https://api.deepgram.com/v1/projects{pid}/keys',
                 headers=hdr,
                 json={'comment': 'ephemeral-stt', 'scopes': ['usage:write'], 'time_to_live_in_seconds': 120},
                 timeout=3,
