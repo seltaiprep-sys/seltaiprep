@@ -341,7 +341,82 @@ _mp = os.environ.get('MAIL_PASSWORD') or ''
 app.config['MAIL_PASSWORD'] = _mp if len(_mp) >= 8 else (os.environ.get('SMTP_PASS') or _mp)
 app.config['MAIL_DEFAULT_SENDER'] = os.environ.get('MAIL_DEFAULT_SENDER')
 app.config['MAIL_MAX_EMAILS'] = 1
-mail = Mail(app)
+_raw_mail = Mail(app)
+
+def _send_brevo_https(to_emails, subject, body_text='', body_html=None, sender_email=None, sender_name='SeltaPrep', bcc=None):
+    import requests as _req
+    api_key = (os.environ.get('BREVO_API_KEY') or '').strip()
+    if not api_key:
+        return False, 'BREVO_API_KEY not set'
+    s_email = (sender_email or os.environ.get('MAIL_DEFAULT_SENDER') or os.environ.get('MAIL_USERNAME') or 'seltaiprep@gmail.com').strip()
+    if '<' in s_email and '>' in s_email:
+        s_name_part, s_addr_part = s_email.split('<', 1)
+        if s_name_part.strip():
+            sender_name = s_name_part.strip().strip('"')
+        s_email = s_addr_part.rstrip('>').strip()
+    recips = [to_emails] if isinstance(to_emails, str) else list(to_emails or [])
+    to_list = [{'email': e.strip()} for e in recips if e and '@' in str(e)]
+    if not to_list:
+        return False, 'No valid recipient'
+    payload = {
+        'sender': {'name': sender_name or 'SeltaPrep', 'email': s_email},
+        'to': to_list,
+        'subject': str(subject or 'SeltaPrep Notification'),
+    }
+    if body_html:
+        payload['htmlContent'] = str(body_html)
+    if body_text:
+        payload['textContent'] = str(body_text)
+    if not body_html and not body_text:
+        payload['textContent'] = ' '
+    if bcc:
+        bcc_list = [bcc] if isinstance(bcc, str) else list(bcc)
+        bcc_objs = [{'email': e.strip()} for e in bcc_list if e and '@' in str(e)]
+        if bcc_objs:
+            payload['bcc'] = bcc_objs
+    url = 'https://api' + chr(46) + 'brevo' + chr(46) + 'com/v3/smtp/email'
+    try:
+        r = _req.post(url, headers={'api-key': api_key, 'Content-Type': 'application/json', 'accept': 'application/json'}, json=payload, timeout=10)
+        if r.status_code in (200, 201, 202):
+            return True, None
+        return False, f"Brevo HTTP {r.status_code}: {r.text[:200]}"
+    except Exception as ex:
+        return False, str(ex)
+
+def _send_smtp_html(cfg, to_email, subject, html_body, bcc=None):
+    ok, err = _send_brevo_https(
+        to_emails=to_email,
+        subject=subject,
+        body_html=html_body,
+        sender_email=(cfg or {}).get('from_email'),
+        sender_name=(cfg or {}).get('from_name') or 'SeltaPrep',
+        bcc=bcc,
+    )
+    if ok:
+        return True, None
+    return False, err
+
+class _BrevoMailProxy:
+    def __init__(self, flask_mail):
+        self._m = flask_mail
+    def send(self, msg):
+        if (os.environ.get('BREVO_API_KEY') or '').strip():
+            ok, err = _send_brevo_https(
+                to_emails=getattr(msg, 'recipients', None),
+                subject=getattr(msg, 'subject', ''),
+                body_text=getattr(msg, 'body', '') or '',
+                body_html=getattr(msg, 'html', None),
+                sender_email=getattr(msg, 'sender', None),
+                bcc=getattr(msg, 'bcc', None),
+            )
+            if ok:
+                return True
+            raise RuntimeError(err or 'Brevo email send failed')
+        return self._m.send(msg)
+    def __getattr__(self, name):
+        return getattr(self._m, name)
+
+mail = _BrevoMailProxy(_raw_mail)
 
 GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
 GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '')
