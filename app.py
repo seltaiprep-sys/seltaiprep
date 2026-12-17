@@ -5368,7 +5368,8 @@ DEEPGRAM_WS_URL = "wss://api.deepgram.com/v1/listen"
 def ws_transcribe(ws):
     """Proxy browser PCM stream to Deepgram; return JSON transcripts."""
     # ═══ Manual auth (login_required doesn't work on WebSocket) ═══
-    if not current_user.is_authenticated:
+    _is_b2b_ws = bool(session.get('_b2b_test_verified')) or any(k.startswith('b2b_verified_') and session.get(k) for k in session.keys())
+    if not getattr(current_user, 'is_authenticated', False) and not _is_b2b_ws:
         logger.warning('[WS-STT] Unauthenticated attempt')
         try:
             ws.send(json.dumps({'type': 'Error', 'error': 'login_required'}))
@@ -5393,9 +5394,11 @@ def ws_transcribe(ws):
         "filler_words": "true",
     }
     # Client may override model/language
-    for _k in ('model', 'language'):
+    for _k in ('model', 'language', 'sample_rate'):
         _v = request.args.get(_k)
         if _v:
+            if _k == 'sample_rate' and (not _v.isdigit() or not (8000 <= int(_v) <= 48000)):
+                continue
             params[_k] = _v
 
     query = '&'.join(f'{k}={v}' for k, v in params.items())
