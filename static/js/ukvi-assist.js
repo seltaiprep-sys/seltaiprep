@@ -49,7 +49,7 @@
         );
 
         startTimers();
-        tryHookAudio();
+        // Mic stream is hooked only after Start Test begins
 
         showToast('🛡️ Test assistant active (silence + auto-save on)', 'info', 4000);
         
@@ -115,7 +115,16 @@
 
     function checkSilence() {
         if (S.submitted) return;
+        const startBtnEl = document.getElementById('start-btn');
+        const testNotStarted = !!(startBtnEl && startBtnEl.style.display !== 'none' && !startBtnEl.disabled);
         const stTxt = (document.getElementById('status-text')?.textContent || '').toLowerCase();
+        if (testNotStarted || stTxt === 'ready' || stTxt.includes('click start')) {
+            S.silenceStart = null;
+            S.silenceWarned = false;
+            S._noiseFloor = null;
+            S._hasSpoken = false;
+            return;
+        }
         const activeStream = (typeof window.getRecordingStream === 'function') ? window.getRecordingStream() : null;
         const hasLiveTrack = !!(activeStream && activeStream.getAudioTracks().some(t => t.readyState === 'live'));
         const recording =
