@@ -138,14 +138,25 @@
             S.silenceWarned = false;
             S._noiseFloor = null;
             S._hasSpoken = false;
+            S._listeningStartedAt = null;
             return;
+        }
+        if (!S._listeningStartedAt) {
+            S._listeningStartedAt = Date.now();
         }
         if (hasLiveTrack && S._attachedStream !== activeStream) {
             try { if (S.audioCtx) S.audioCtx.close(); } catch (e) {}
             S._attachedStream = activeStream;
             S._noiseFloor = null;
             S._hasSpoken = false;
+            S._listeningStartedAt = Date.now();
             attachAudio(activeStream);
+        }
+        // Wait 6 seconds after question finishes asking before activating silence detection
+        if ((Date.now() - S._listeningStartedAt) < 6000) {
+            S.silenceStart = null;
+            S.silenceWarned = false;
+            return;
         }
         if (!S.analyser) return;
         if (S.audioCtx && S.audioCtx.state === 'suspended') { try { S.audioCtx.resume(); } catch (e) {} }
