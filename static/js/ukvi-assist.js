@@ -11,8 +11,8 @@
 
     const DEFAULTS = {
         silenceThreshold: 0.02,
-        silenceWarnAfter: 5,
-        silenceAutoAdvanceAfter: 8,
+        silenceWarnAfter: 3.5,
+        silenceAutoAdvanceAfter: 6,
         testMaxMinutes: 30,
         warnBeforeMax: 2,
         idleMaxMinutes: 10,
@@ -114,22 +114,38 @@
     }
 
     function checkSilence() {
-        if (!S.analyser || S.submitted) return;
-        // Only during recording
-        if (S.audioCtx && S.audioCtx.state === 'suspended') { try { S.audioCtx.resume(); } catch (e) {} }
+        if (S.submitted) return;
         const stTxt = (document.getElementById('status-text')?.textContent || '').toLowerCase();
+        const activeStream = (typeof window.getRecordingStream === 'function') ? window.getRecordingStream() : null;
+        const hasLiveTrack = !!(activeStream && activeStream.getAudioTracks().some(t => t.readyState === 'live'));
         const recording =
+            hasLiveTrack ||
+            (typeof window.isRecording === 'function' && window.isRecording()) ||
             (window.audioRecorder && typeof window.audioRecorder.isRecording === 'function' && window.audioRecorder.isRecording()) ||
-            (typeof mediaRecorder !== 'undefined' && mediaRecorder && mediaRecorder.state === 'recording') ||
             document.querySelector('[data-recording="true"]') ||
             stTxt.includes('listening') || stTxt.includes('recording');
         if (!recording) {
             S.silenceStart = null;
             S.silenceWarned = false;
+            S._noiseFloor = null;
             return;
         }
+        if (hasLiveTrack && S._attachedStream !== activeStream) {
+            try { if (S.audioCtx) S.audioCtx.close(); } catch (e) {}
+            S._attachedStream = activeStream;
+            S._noiseFloor = null;
+            attachAudio(activeStream);
+        }
+        if (!S.analyser) return;
+        if (S.audioCtx && S.audioCtx.state === 'suspended') { try { S.audioCtx.resume(); } catch (e) {} }
         const v = getVolume();
-        if (v >= S.cfg.silenceThreshold) {
+        if (S._noiseFloor === null) {
+            S._noiseFloor = Math.min(0.06, Math.max(0.015, v));
+        } else if (v < S._noiseFloor * 1.3) {
+            S._noiseFloor = S._noiseFloor * 0.85 + v * 0.15;
+        }
+        const dynThresh = Math.max(S.cfg.silenceThreshold, S._noiseFloor * 1.65);
+        if (v >= dynThresh) {
             S.silenceStart = null;
             S.silenceWarned = false;
             return;
