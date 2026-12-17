@@ -370,26 +370,54 @@
             animation: pressure-pulse 1.5s infinite;
         }
 
-    /* B2B 3D LAYOUT FIX — preserve 2-column grid */
-    body.b2b-test-mode #app {
-        display: grid !important;
-        grid-template-columns: 1fr 460px !important;
-        height: 100vh !important;
+    /* B2B 3D LAYOUT FIX — preserve 2-column grid on desktop, stack cleanly on mobile */
+    @media (min-width: 901px) {
+        body.b2b-test-mode #app {
+            display: grid !important;
+            grid-template-columns: 1fr 460px !important;
+            height: 100vh !important;
+        }
+        body.b2b-test-mode #stage {
+            position: relative !important;
+            width: 100% !important;
+            height: 100% !important;
+            min-width: 0 !important;
+            display: block !important;
+        }
+        body.b2b-test-mode #three-container {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
     }
-
-    body.b2b-test-mode #stage {
-        position: relative !important;
-        width: 100% !important;
-        height: 100% !important;
-        min-width: 0 !important;
-        display: block !important;
-    }
-
-    body.b2b-test-mode #three-container {
-        position: absolute !important;
-        inset: 0 !important;
-        width: 100% !important;
-        height: 100% !important;
+    @media (max-width: 900px) {
+        #app, body.b2b-test-mode #app {
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            grid-template-rows: 38dvh 62dvh !important;
+            height: 100dvh !important;
+            width: 100vw !important;
+            overflow: hidden !important;
+        }
+        #stage, body.b2b-test-mode #stage {
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 0 !important;
+        }
+        #panel, body.b2b-test-mode #panel {
+            border-left: none !important;
+            border-top: 1px solid rgba(108,99,255,0.2) !important;
+            height: 100% !important;
+            width: 100% !important;
+            min-height: 0 !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+        }
+        .panel-header { padding: 10px 14px !important; }
+        .panel-body { padding: 12px 14px 96px !important; }
+        #caption-overlay { bottom: 8px !important; width: 94% !important; }
+        #caption-overlay .text { font-size: 13px !important; padding: 8px 12px !important; min-height: 2.2em !important; }
     }
 
     body.b2b-test-mode #panel {
@@ -1632,7 +1660,10 @@ let iosSTT = null;
 async function startIOSStreamingSTT() {
     if (iosSTT) return;
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const ws = new WebSocket(proto + '//' + location.host + '/ws/transcribe');
+    const tmpCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const actualRate = tmpCtx.sampleRate || 16000;
+    try { await tmpCtx.close(); } catch (e) {}
+    const ws = new WebSocket(proto + '//' + location.host + '/ws/transcribe?sample_rate=' + actualRate);
     ws.binaryType = 'arraybuffer';
 
     const ctx = {
@@ -1656,7 +1687,7 @@ async function startIOSStreamingSTT() {
             } catch (_cErr) {
                 ctx.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             }
-            ctx.audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+            ctx.audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: actualRate });
             if (ctx.audioCtx.state === 'suspended') await ctx.audioCtx.resume();
             ctx.source = ctx.audioCtx.createMediaStreamSource(ctx.stream);
             // iOS Safari: AudioWorklet unavailable → ScriptProcessorNode fallback
