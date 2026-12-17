@@ -128,12 +128,14 @@
             S.silenceStart = null;
             S.silenceWarned = false;
             S._noiseFloor = null;
+            S._hasSpoken = false;
             return;
         }
         if (hasLiveTrack && S._attachedStream !== activeStream) {
             try { if (S.audioCtx) S.audioCtx.close(); } catch (e) {}
             S._attachedStream = activeStream;
             S._noiseFloor = null;
+            S._hasSpoken = false;
             attachAudio(activeStream);
         }
         if (!S.analyser) return;
@@ -145,7 +147,11 @@
             S._noiseFloor = S._noiseFloor * 0.85 + v * 0.15;
         }
         const dynThresh = Math.max(S.cfg.silenceThreshold, S._noiseFloor * 1.65);
-        if (v >= dynThresh) {
+        const ansVal = (document.getElementById('answer-input')?.value || '').trim();
+        if (v >= dynThresh || ansVal.length > 0) {
+            S._hasSpoken = true;
+        }
+        if (v >= dynThresh || !S._hasSpoken) {
             S.silenceStart = null;
             S.silenceWarned = false;
             return;
