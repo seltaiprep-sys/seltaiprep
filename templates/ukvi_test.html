@@ -2415,6 +2415,7 @@ body.typing-mode #status-text {
         b.className = 'typing';
         b.innerHTML =
             '<span>⌨️ Typing mode — mic unavailable</span>' +
+            '<button type="button" onclick="window._ukviRetryMic && window._ukviRetryMic()" style="margin-left:10px;padding:3px 10px;border-radius:6px;border:1px solid #fff;background:rgba(255,255,255,.2);color:#fff;cursor:pointer;font-weight:700;">🎤 Retry Mic</button>' +
             '<button class="close-btn" onclick="this.parentElement.style.display=\'none\'">×</button>';
         b.style.display = 'flex';
     }
@@ -2592,18 +2593,14 @@ body.typing-mode #status-text {
     // ── Initial mode decision ──
     async function initMicMode() {
         // Already typing from previous session?
-        if (currentMode === 'typing') {
-            console.log('[MIC-V2] Restoring typing mode');
-            enterTypingMode('restored');
-            return;
-        }
-
-        // Mic known broken?
-        if (localStorage.getItem(KEY_BROKEN) === '1') {
-            console.log('[MIC-V2] Mic known broken — typing mode');
-            enterTypingMode('mic_failed');
-            return;
-        }
+        // Always probe mic fresh on page load so reconnected/enabled mics recover automatically
+        try {
+            localStorage.removeItem(KEY_BROKEN);
+            if (currentMode === 'typing') {
+                localStorage.removeItem(KEY_MODE);
+                currentMode = 'auto';
+            }
+        } catch (e) {}
 
         // No mediaDevices support?
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
