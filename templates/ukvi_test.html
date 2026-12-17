@@ -928,7 +928,7 @@ let audioChunks = [];
 let recordingStream = null;
 
 // ═══ HOOKS for ukvi-assist.js ═══
-window.getRecordingStream = function () { return recordingStream; };
+window.getRecordingStream = function () { return (typeof recordingStream !== 'undefined' && recordingStream) || (typeof iosSTT !== 'undefined' && iosSTT && iosSTT.stream) || null; };
 window.isRecording = function () {
     return !!(audioRecorder && audioRecorder.state === 'recording');
 };
