@@ -2258,26 +2258,38 @@ window.addEventListener('DOMContentLoaded',function(){
 
         try {
             _silenceAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (_silenceAudioCtx.state === 'suspended') { try { _silenceAudioCtx.resume(); } catch (e) {} }
             const src = _silenceAudioCtx.createMediaStreamSource(mediaStream);
             _silenceAnalyser = _silenceAudioCtx.createAnalyser();
             _silenceAnalyser.fftSize = 512;
-            _silenceAnalyser.smoothingTimeConstant = 0.6;
+            _silenceAnalyser.smoothingTimeConstant = 0.5;
             src.connect(_silenceAnalyser);
             _silenceData = new Uint8Array(_silenceAnalyser.frequencyBinCount);
 
             _hasSpeechStarted = false;
             _lastSpeechTime = Date.now();
+            let _noiseFloor = 8;
+            let _calibSamples = 0;
 
             _silenceMonitorInterval = setInterval(() => {
                 if (!_silenceAnalyser || !state.isAwaitingResponse) return;
                 if (state.isPaused) return;
+                if (_silenceAudioCtx && _silenceAudioCtx.state === 'suspended') { try { _silenceAudioCtx.resume(); } catch (e) {} }
 
                 _silenceAnalyser.getByteFrequencyData(_silenceData);
                 let sum = 0;
                 for (const v of _silenceData) sum += v;
                 const avg = sum / _silenceData.length;
 
-                const hasSpeech = avg > 10;
+                if (_calibSamples < 4) {
+                    _noiseFloor = Math.max(6, Math.min(28, (_noiseFloor * _calibSamples + avg) / (_calibSamples + 1)));
+                    _calibSamples++;
+                } else if (avg < _noiseFloor + 4) {
+                    _noiseFloor = _noiseFloor * 0.9 + avg * 0.1;
+                }
+                const threshold = Math.max(10, _noiseFloor + 6);
+                const transcriptActive = Boolean((typeof interimTranscript !== 'undefined' && interimTranscript.trim()) || (typeof finalTranscript !== 'undefined' && finalTranscript.trim()));
+                const hasSpeech = avg > threshold || (typeof interimTranscript !== 'undefined' && interimTranscript.trim().length > 0);
                 const now = Date.now();
 
                 if (hasSpeech) {

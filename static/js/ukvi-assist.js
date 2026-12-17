@@ -54,7 +54,7 @@
         showToast('🛡️ Test assistant active (silence + auto-save on)', 'info', 4000);
         
         // TYPING_RESETS_SILENCE_V1 — any interaction resets silence timer
-        ['keydown', 'input', 'paste', 'click', 'mousemove', 'touchstart']
+        ['keydown', 'input', 'paste']
             .forEach(ev => document.addEventListener(ev, () => {
                 if (S.silenceStart) {
                     S.silenceStart = null;
@@ -92,6 +92,7 @@
 
     function attachAudio(stream) {
         S.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (S.audioCtx.state === 'suspended') { try { S.audioCtx.resume(); } catch (e) {} }
         const src = S.audioCtx.createMediaStreamSource(stream);
         S.analyser = S.audioCtx.createAnalyser();
         S.analyser.fftSize = 2048;
@@ -115,9 +116,13 @@
     function checkSilence() {
         if (!S.analyser || S.submitted) return;
         // Only during recording
+        if (S.audioCtx && S.audioCtx.state === 'suspended') { try { S.audioCtx.resume(); } catch (e) {} }
+        const stTxt = (document.getElementById('status-text')?.textContent || '').toLowerCase();
         const recording =
             (window.audioRecorder && typeof window.audioRecorder.isRecording === 'function' && window.audioRecorder.isRecording()) ||
-            document.querySelector('[data-recording="true"]');
+            (typeof mediaRecorder !== 'undefined' && mediaRecorder && mediaRecorder.state === 'recording') ||
+            document.querySelector('[data-recording="true"]') ||
+            stTxt.includes('listening') || stTxt.includes('recording');
         if (!recording) {
             S.silenceStart = null;
             S.silenceWarned = false;
