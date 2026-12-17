@@ -2414,7 +2414,7 @@ body.typing-mode #status-text {
         var b = ensureBanner();
         b.className = 'typing';
         b.innerHTML =
-            '<span>⌨️ Typing mode — mic unavailable</span>' +
+            '<span>⌨️ Typing mode (<span id="ukvi-mic-err-lbl">' + (window._UKVI_MIC_ERR || 'mic unavailable') + '</span>)</span>' +
             '<button type="button" onclick="window._ukviRetryMic && window._ukviRetryMic()" style="margin-left:10px;padding:3px 10px;border-radius:6px;border:1px solid #fff;background:rgba(255,255,255,.2);color:#fff;cursor:pointer;font-weight:700;">🎤 Retry Mic</button>' +
             '<button class="close-btn" onclick="this.parentElement.style.display=\'none\'">×</button>';
         b.style.display = 'flex';
@@ -2645,7 +2645,8 @@ body.typing-mode #status-text {
 
             console.log('[MIC-V2] Voice mode active');
         } catch (e) {
-            console.warn('[MIC-V2] getUserMedia failed:', e.name);
+            console.warn('[MIC-V2] getUserMedia failed:', e.name, e.message);
+            window._UKVI_MIC_ERR = (e && e.name) ? (e.name + (e.message ? ': ' + e.message : '')) : 'mic_failed';
             enterTypingMode('mic_failed');
         }
     }
