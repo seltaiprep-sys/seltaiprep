@@ -684,6 +684,7 @@
             }
         };
         return navigator.mediaDevices.getUserMedia(constraints)
+            .catch(function() { return navigator.mediaDevices.getUserMedia({ audio: true }); })
             .then(function(stream) {
                 sharedMicStream = stream;
                 return stream;
