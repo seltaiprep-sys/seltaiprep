@@ -935,6 +935,8 @@ window.isRecording = function () {
 window.skipSilentQuestion = function () {
     console.log('[UKVI] skipSilentQuestion called');
     if (typeof isSubmitting !== 'undefined' && isSubmitting) return;
+    if (window._ukviSkipLock && Date.now() < window._ukviSkipLock) return;
+    window._ukviSkipLock = Date.now() + 1800;
 
     // If user typed an answer → SUBMIT it (don't discard)
     var typed = (answerInput && answerInput.value) ? answerInput.value.trim() : '';
@@ -1356,6 +1358,20 @@ function speakQuestionWithPhaseTimer(question, attempt) {
     clearInterval(timerInterval);
     clearInterval(prepTimerInterval);
 
+    // Stop any previous examiner audio/speech immediately so 2 questions never mix
+    window._ukviSpeakSeq = (window._ukviSpeakSeq || 0) + 1;
+    const mySeq = window._ukviSpeakSeq;
+    if (window._ukviCurrentAudio) {
+        try {
+            window._ukviCurrentAudio.onended = null;
+            window._ukviCurrentAudio.onerror = null;
+            window._ukviCurrentAudio.pause();
+            window._ukviCurrentAudio.src = '';
+        } catch (e) {}
+        window._ukviCurrentAudio = null;
+    }
+    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+
     const category = question.category || question.phase_name || '';
     showOverlay(category, '', attempt);
     startCaptions(question.question);
@@ -1370,27 +1386,39 @@ function speakQuestionWithPhaseTimer(question, attempt) {
     })
         .then(r => r.json())
         .then(data => {
+            if (mySeq !== window._ukviSpeakSeq) return; // stale response from previous question
             if (data.audio_url) {
                 const audio = new Audio(data.audio_url);
+                window._ukviCurrentAudio = audio;
                 audio.onended = () => {
+                    if (mySeq !== window._ukviSpeakSeq) return;
+                    window._ukviCurrentAudio = null;
                     if (window.stopTalking) window.stopTalking();
                     stopCaptions();
                     startPhaseQuestionTimer(question, attempt);
                 };
                 audio.onerror = () => {
+                    if (mySeq !== window._ukviSpeakSeq) return;
+                    window._ukviCurrentAudio = null;
                     if (window.stopTalking) window.stopTalking();
                     stopCaptions();
                     startPhaseQuestionTimer(question, attempt);
                 };
-                audio.play().catch(() => fallbackSpeakPhase(question, attempt));
+                audio.play().catch(() => {
+                    if (mySeq === window._ukviSpeakSeq) fallbackSpeakPhase(question, attempt, mySeq);
+                });
             } else {
-                fallbackSpeakPhase(question, attempt);
+                fallbackSpeakPhase(question, attempt, mySeq);
             }
         })
-        .catch(() => fallbackSpeakPhase(question, attempt));
+        .catch(() => {
+            if (mySeq === window._ukviSpeakSeq) fallbackSpeakPhase(question, attempt, mySeq);
+        });
 }
 
-function fallbackSpeakPhase(question, attempt) {
+function fallbackSpeakPhase(question, attempt, seq) {
+    const mySeq = seq || window._ukviSpeakSeq || 0;
+    if (mySeq !== window._ukviSpeakSeq) return;
     if (!window.speechSynthesis) {
         if (window.stopTalking) window.stopTalking();
         stopCaptions();
@@ -1404,13 +1432,15 @@ function fallbackSpeakPhase(question, attempt) {
     const voices = window.speechSynthesis.getVoices();
     const uk = voices.find(v => v.lang.startsWith('en-GB'));
     if (uk) u.voice = uk;
-    u.onstart = () => { statusText.textContent = '🔊 Speaking...'; };
+    u.onstart = () => { if (mySeq === window._ukviSpeakSeq) statusText.textContent = '🔊 Speaking...'; };
     u.onend = () => {
+        if (mySeq !== window._ukviSpeakSeq) return;
         if (window.stopTalking) window.stopTalking();
         stopCaptions();
         startPhaseQuestionTimer(question, attempt);
     };
     u.onerror = () => {
+        if (mySeq !== window._ukviSpeakSeq) return;
         if (window.stopTalking) window.stopTalking();
         stopCaptions();
         startPhaseQuestionTimer(question, attempt);
