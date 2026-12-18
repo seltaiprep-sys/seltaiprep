@@ -11194,7 +11194,7 @@ def notify_student(student, event_type, title, body, send_email=True):
             logger.warning(f'Progress HTML build failed: {_pe}')
         html = f"""<div style="font-family:sans-serif;"><h2 style="color:#4f46e5;">{title}</h2>
             <div style="background:#f9fafb;padding:16px;border-radius:8px;white-space:pre-wrap;">{body}</div>{_prog_html}</div>"""
-        _bcc_email = (_partner_email if partner and getattr(partner, 'email', None) else None)
+        _bcc_email = (partner.email if partner and getattr(partner, 'email', None) else None)
         ok, err = (False, 'No SMTP') if not cfg else _send_email_with_config(student.email, title, html, cfg, bcc=_bcc_email)
         db.session.add(UKVIB2BNotification(student_id=student.id, event_type=event_type,
             channel='email', title=title[:200], body=body,
