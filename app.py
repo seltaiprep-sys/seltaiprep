@@ -597,16 +597,8 @@ def enforce_b2b_student_sandbox():
         if not _s and getattr(current_user, 'id', None):
             _s = _B2BSandboxStu.query.filter_by(ukvi_user_id=current_user.id).order_by(_B2BSandboxStu.id.desc()).first()
         if _s:
-            _is_done = bool(
-                getattr(_s, 'token_used', False)
-                or getattr(_s, 'token_revoked', False)
-                or getattr(_s, 'is_expired', False)
-                or getattr(_s, 'test_completed_at', None)
-            )
-            if not _is_done and getattr(_s, 'test_url', None):
-                return redirect(_s.test_url)
             _ptok = getattr(_s, 'public_track_token', None) or getattr(_s, 'test_token', None)
-            if _ptok and p in ('/', '/dashboard', '/ukvi', '/ukvi/dashboard', '/login'):
+            if _ptok:
                 return redirect('/ukvi/track/' + _ptok)
             session.pop('_b2b_student_id', None)
             logout_user()
