@@ -11099,6 +11099,17 @@ from email.mime.multipart import MIMEMultipart as _MIMEMultipart
 
 
 def _send_email_with_config(to_email, subject, body_html, smtp_config, bcc=None):
+    if (os.environ.get('BREVO_API_KEY') or '').strip():
+        fe = (smtp_config or {}).get('from_email') or (smtp_config or {}).get('user')
+        fn = (smtp_config or {}).get('from_name') or 'SeltaPrep'
+        return _send_brevo_https(
+            to_emails=to_email,
+            subject=subject,
+            body_html=body_html,
+            sender_email=fe,
+            sender_name=fn,
+            bcc=bcc,
+        )
     if not smtp_config or not smtp_config.get('host'):
         return (False, 'SMTP config missing')
     try:
