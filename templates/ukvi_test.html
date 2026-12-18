@@ -420,17 +420,11 @@
         #caption-overlay .text { font-size: 13px !important; padding: 8px 12px !important; min-height: 2.2em !important; }
     }
 
-    body.b2b-test-mode #panel {
-        width: 460px !important;
-        grid-column: auto !important;
-        border-left: 1px solid rgba(108,99,255,0.12) !important;
-    }
-
-    /* On mobile — stack vertically */
-    @media (max-width: 900px) {
-        body.b2b-test-mode #app {
-            grid-template-columns: 1fr !important;
-            grid-template-rows: 1fr 1fr !important;
+    @media (min-width: 901px) {
+        body.b2b-test-mode #panel {
+            width: 460px !important;
+            grid-column: auto !important;
+            border-left: 1px solid rgba(108,99,255,0.12) !important;
         }
     }
 </style>
