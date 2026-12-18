@@ -1705,6 +1705,35 @@ def index():
     return render_template('index.html')
 
 
+
+@app.route('/clear-cache')
+def clear_browser_cache():
+    session.clear()
+    try:
+        logout_user()
+    except Exception:
+        pass
+    html = '''<!doctype html><html><body style="font-family:sans-serif;padding:40px;text-align:center;">
+    <h2>🧹 Clearing old browser cache &amp; Service Worker...</h2>
+    <script>
+    (async function(){
+        try { sessionStorage.clear(); localStorage.clear(); } catch(e){}
+        if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            for (const r of regs) await r.unregister();
+        }
+        if ('caches' in window) {
+            const keys = await caches.keys();
+            for (const k of keys) await caches.delete(k);
+        }
+        window.location.replace('https://seltaiprep.com' + Date.now());
+    })();
+    </script></body></html>'''
+    resp = make_response(html)
+    resp.headers['Clear-Site-Data'] = '"cache", "cookies", "storage"'
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+
 @app.route('/health')
 def health():
     return {"status": "ok"}, 200
