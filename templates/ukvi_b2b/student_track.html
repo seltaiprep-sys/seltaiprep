@@ -240,10 +240,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   try {
     var pUrl = "{{ b2b_portal_url or (('/ukvi/track/' + (student.public_track_token or student.test_token)) if student is defined and student and (student.public_track_token or student.test_token) else '') }}";
     if (pUrl) sessionStorage.setItem('b2b_portal_url', pUrl);
-    var saved = sessionStorage.getItem('b2b_portal_url');
-    if (saved && window.location.pathname === '/') {
-      window.location.replace(saved);
-    }
   } catch (e) {}
 })();
 </script>
