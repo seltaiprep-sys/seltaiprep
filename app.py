@@ -343,26 +343,33 @@ app.config['MAIL_DEFAULT_SENDER'] = os.environ.get('MAIL_DEFAULT_SENDER')
 app.config['MAIL_MAX_EMAILS'] = 1
 _raw_mail = Mail(app)
 
-def _send_brevo_https(to_emails, subject, body_text='', body_html=None, sender_email=None, sender_name='SeltaPrep', bcc=None):
+def _send_brevo_https(to_emails, subject, body_text='', body_html=None, sender_email=None, sender_name='SeltaPrep', bcc=None, reply_to=None):
     import requests as _req
     api_key = (os.environ.get('BREVO_API_KEY') or '').strip()
     if not api_key:
         return False, 'BREVO_API_KEY not set'
-    s_email = (sender_email or os.environ.get('MAIL_DEFAULT_SENDER') or os.environ.get('MAIL_USERNAME') or 'seltaiprep@gmail.com').strip()
-    if '<' in s_email and '>' in s_email:
-        s_name_part, s_addr_part = s_email.split('<', 1)
+    verified_sender = (os.environ.get('MAIL_DEFAULT_SENDER') or os.environ.get('MAIL_USERNAME') or 'seltaiprep@gmail.com').strip()
+    raw_sender = (sender_email or verified_sender).strip()
+    if '<' in raw_sender and '>' in raw_sender:
+        s_name_part, s_addr_part = raw_sender.split('<', 1)
         if s_name_part.strip():
             sender_name = s_name_part.strip().strip('"')
-        s_email = s_addr_part.rstrip('>').strip()
+        raw_sender = s_addr_part.rstrip('>').strip()
+    # Always send from Brevo-verified sender so Gmail/Outlook never drops unverified From addresses,
+    # while displaying the Institute's name and routing all replies to the Institute's email via replyTo.
+    if not reply_to and raw_sender and raw_sender.lower() != verified_sender.lower() and '@' in raw_sender:
+        reply_to = raw_sender
     recips = [to_emails] if isinstance(to_emails, str) else list(to_emails or [])
     to_list = [{'email': e.strip()} for e in recips if e and '@' in str(e)]
     if not to_list:
         return False, 'No valid recipient'
     payload = {
-        'sender': {'name': sender_name or 'SeltaPrep', 'email': s_email},
+        'sender': {'name': sender_name or 'SeltaPrep', 'email': verified_sender},
         'to': to_list,
         'subject': str(subject or 'SeltaPrep Notification'),
     }
+    if reply_to and '@' in str(reply_to):
+        payload['replyTo'] = {'email': str(reply_to).strip(), 'name': sender_name or 'Institute'}
     if body_html:
         payload['htmlContent'] = str(body_html)
     if body_text:
@@ -9423,7 +9430,7 @@ if _B2B_AVAILABLE:
                             _ok_inst, _err_inst = _send_smtp_html(
                                 _inst_cfg,
                                 student.email,
-                                f"Your UKVI Mock Test Link ? {partner.name}",
+                                f"Your UKVI Student Portal & Mock Test — {partner.name}",
                                 _html_body,
                                 bcc=partner.email if getattr(partner, 'email', None) else None,
                             )
@@ -9436,7 +9443,7 @@ if _B2B_AVAILABLE:
                             logger.warning("Institute SMTP exception, falling back: %s", _ie)
                     if not _sent_via_inst:
                         _msg = Message(
-                            subject=f"Your UKVI Mock Test Link ? {partner.name}",
+                            subject=f"Your UKVI Student Portal & Mock Test — {partner.name}",
                             recipients=[student.email],
                             bcc=[partner.email] if partner and getattr(partner, 'email', None) else None,
                             body=_plain_body,
