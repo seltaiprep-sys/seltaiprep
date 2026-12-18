@@ -10275,25 +10275,35 @@ if _B2B_AVAILABLE:
                 error='Expired',
                 message='Your 24-hour window has passed.'), 403
         
+        # Ignore browser link prefetch / HEAD probes so they never burn student attempts
+        _sec_purpose = (request.headers.get('Sec-Purpose') or request.headers.get('Purpose') or request.headers.get('X-Purpose') or '').lower()
+        if request.method == 'HEAD' or 'prefetch' in _sec_purpose or 'preview' in _sec_purpose:
+            return ('', 204)
+
         _max_att = student.max_attempts or 5
         _curr_att = student.attempt_count or 0
-        if student.token_revoked or student.token_used or _curr_att >= _max_att:
-            if not student.token_revoked:
-                student.token_revoked = True
-                student.token_used = True
-                db.session.commit()
-            return render_template('ukvi_b2b/test_error.html', student=student,
-                error='Test Cancelled',
-                message=f'Maximum {_max_att} attempts reached. This test link has been cancelled — please contact your consultancy.'), 403
+        _active_key = f'_b2b_active_att_{student.id}'
+        _last_ts_key = f'_b2b_last_att_ts_{student.id}'
+        _now_ts = datetime.now(timezone.utc).timestamp()
+        _is_same_active = bool(session.get(_active_key)) and ((_now_ts - float(session.get(_last_ts_key) or 0)) < 1800)
 
-        # ── Increment attempt count on every test entry ──
-        student.test_started_at = datetime.now(timezone.utc)
-        student.attempt_count = _curr_att + 1
-        logger.info(f'B2B attempt {student.attempt_count}/{_max_att} for student #{student.id}')
-        if student.attempt_count >= _max_att:
-            student.token_used = True
-            logger.info(f'Student #{student.id} reached final attempt ({student.attempt_count}/{_max_att})')
-        db.session.commit()
+        if not _is_same_active:
+            if student.token_revoked or student.token_used or _curr_att >= _max_att:
+                if not student.token_revoked:
+                    student.token_revoked = True
+                    student.token_used = True
+                    db.session.commit()
+                return render_template('ukvi_b2b/test_error.html', student=student,
+                    error='Test Cancelled',
+                    message=f'Maximum {_max_att} attempts reached. This test link has been cancelled — please contact your consultancy.'), 403
+
+            # Count exactly 1 attempt for this new test entry
+            student.test_started_at = datetime.now(timezone.utc)
+            student.attempt_count = _curr_att + 1
+            session[_active_key] = True
+            session[_last_ts_key] = _now_ts
+            logger.info(f'B2B attempt {student.attempt_count}/{_max_att} for student #{student.id}')
+            db.session.commit()
         
         ukvi_user = db.session.get(UKVIUser, student.ukvi_user_id) if student.ukvi_user_id else None
         if ukvi_user:
@@ -10876,6 +10886,7 @@ def ukvi_student_track(token):
 
     # ─── VERIFIED: SHOW TRACK PORTAL ───
     session['b2b_verified_' + str(student.id)] = True
+    session.pop(f'_b2b_active_att_{student.id}', None)
     docs = UKVIB2BDocument.query.filter_by(student_id=student.id).order_by(
         UKVIB2BDocument.uploaded_at.desc()).all()
     events = UKVIB2BTimelineEvent.query.filter_by(student_id=student.id).order_by(
