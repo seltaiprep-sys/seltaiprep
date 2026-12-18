@@ -178,7 +178,7 @@
             🏠 Home (Student Portal)
         </a>
         {% else %}
-        <a href="/" class="btn btn-primary">
+        <a href="{{ b2b_portal_url or (('/ukvi/track/' + (student.public_track_token or student.test_token)) if student and (student.public_track_token or student.test_token) else '/ukvi/b2b/login') }}" onclick="try{var u=sessionStorage.getItem('b2b_portal_url');if(u){this.href=u;}}catch(e){}" class="btn btn-primary">
             🏠 Home
         </a>
         {% endif %}
