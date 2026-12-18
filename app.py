@@ -587,12 +587,14 @@ def enforce_b2b_student_sandbox():
         return None
     if getattr(current_user, 'is_authenticated', False):
         _active_mod = session.get('selected_module', 'ielts')
-        if _active_mod == 'ukvi' or session.get('_b2b_student_id'):
+        if _active_mod in ('ielts', 'pte'):
+            session.pop('_b2b_student_id', None)
+        elif _active_mod == 'ukvi':
             from modules.ukvi.models import UKVIB2BStudent as _B2BSandboxStu
             _s = None
             if session.get('_b2b_student_id'):
                 _s = db.session.get(_B2BSandboxStu, session.get('_b2b_student_id'))
-            if not _s and _active_mod == 'ukvi' and getattr(current_user, 'id', None):
+            if not _s and getattr(current_user, 'id', None):
                 _s = _B2BSandboxStu.query.filter_by(ukvi_user_id=current_user.id).order_by(_B2BSandboxStu.id.desc()).first()
             if _s:
                 _ptok = getattr(_s, 'public_track_token', None) or getattr(_s, 'test_token', None)
@@ -2369,6 +2371,8 @@ def login():
     module = request.args.get('module') or request.form.get('module') or session.get('selected_module', 'ielts')
     if module not in ['ielts', 'pte', 'ukvi']:
         module = 'ielts'
+    if module != 'ukvi':
+        session.pop('_b2b_student_id', None)
     session['selected_module'] = module
     User = get_user_model(module)
     if request.method == 'POST':
