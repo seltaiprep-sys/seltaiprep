@@ -620,7 +620,8 @@ def inject_b2b_portal_url():
 
 @app.after_request
 def _clear_legacy_sw(resp):
-    if request.path in ('/admin/login', '/ukvi/b2b/login', '/ukvi/institute/login'):
+    if request.path in ('/', '/admin/login', '/ukvi/b2b/login', '/ukvi/institute/login'):
+        resp.headers['Clear-Site-Data'] = '"cache"'
         resp.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return resp
 
