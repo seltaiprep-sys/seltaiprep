@@ -7957,58 +7957,64 @@ def submit_writing():
             ft_state = session.get('full_ielts_test')
             if not ft_state:
                 return jsonify({'error': 'No full test session in progress'}), 404
-        task1_prompt = session.get('current_writing_prompt', '')
-        task2_prompt = session.get('current_writing_prompt2', '')
-        task1_chart = session.get('current_writing_chart', {})
-        task1_features = session.get('current_writing_features', [])
+        task1_prompt = (data.get('task1_prompt') or session.get('current_writing_prompt') or '').strip()
+        task2_prompt = (data.get('task2_prompt') or session.get('current_writing_prompt2') or '').strip()
+        task1_chart = data.get('task1_chart_data') or session.get('current_writing_chart') or {}
+        task1_features = data.get('task1_expected_features') or session.get('current_writing_features') or []
+        _pool_id_req = data.get('_pool_id')
+        if _pool_id_req and (not task1_prompt or not task2_prompt):
+            try:
+                _prow = db.session.execute(
+                    db.text("SELECT test_data FROM ielts_test_pool WHERE id=:pid"),
+                    {'pid': int(_pool_id_req)},
+                ).fetchone()
+                if _prow and _prow[0]:
+                    _ptd = json.loads(_prow[0]) if isinstance(_prow[0], str) else (_prow[0] or {})
+                    _t1p = _ptd.get('task1') or {}
+                    _t2p = _ptd.get('task2') or {}
+                    if not task1_prompt:
+                        task1_prompt = (_t1p.get('prompt') or _t1p.get('question') or _ptd.get('task1_prompt') or '').strip()
+                    if not task2_prompt:
+                        task2_prompt = (_t2p.get('prompt') or _t2p.get('question') or _ptd.get('task2_prompt') or '').strip()
+                    if not task1_chart and isinstance(_t1p, dict):
+                        task1_chart = _t1p.get('chart_data') or _t1p
+            except Exception as _pe:
+                logger.warning(f"Could not hydrate writing prompts from pool {_pool_id_req}: {_pe}")
+
         t1_words = len(task1_essay.split()) if task1_essay else 0
         t2_words = len(task2_essay.split()) if task2_essay else 0
         if not ai_engine:
             eval1 = {
-                'overall_band': 0.0 if t1_words < MIN_TASK1_WORDS else 5.0,
-                'feedback': (
-                    'AI not available. Empty/under-length Task 1.'
-                    if t1_words < MIN_TASK1_WORDS
-                    else 'AI not available — band 5.0 default for a full-length Task 1.'
-                ),
+                'overall_band': 0.0 if t1_words < 5 else (3.5 if t1_words < MIN_TASK1_WORDS else 5.0),
+                'feedback': 'BAND 0 — Task 1 empty.' if t1_words < 5 else f'Provisional band for {t1_words}/{MIN_TASK1_WORDS} words.',
                 'evaluator': 'no_ai',
             }
             eval2 = {
-                'overall_band': 0.0 if t2_words < MIN_TASK2_WORDS else 5.0,
-                'feedback': (
-                    'AI not available. Empty/under-length Task 2.'
-                    if t2_words < MIN_TASK2_WORDS
-                    else 'AI not available — band 5.0 default for a full-length Task 2.'
-                ),
+                'overall_band': 0.0 if t2_words < 5 else (3.5 if t2_words < MIN_TASK2_WORDS else 5.0),
+                'feedback': 'BAND 0 — Task 2 empty.' if t2_words < 5 else f'Provisional band for {t2_words}/{MIN_TASK2_WORDS} words.',
                 'evaluator': 'no_ai',
             }
         else:
             evaluator = create_essay_evaluator(ai_engine)
-            if t1_words >= MIN_TASK1_WORDS:
-                eval1 = evaluator.evaluate(
-                    task1_essay, 'task1', task1_prompt,
-                    task1_chart, task1_features
-                )
+            if t1_words >= 5:
+                eval1 = evaluator.evaluate(task1_essay, 'task1', task1_prompt, task1_chart, task1_features)
             else:
                 eval1 = {
-                    'overall_band': 0.0,
-                    'word_count': t1_words,
-                    'feedback': (
-                        f'BAND 0 — Task 1 response is empty or under-length '
-                        f'({t1_words}/{MIN_TASK1_WORDS} words). '
-                        f'Please write at least {MIN_TASK1_WORDS} words.'
-                    ),
-                    'weaknesses': [
-                        f'Short/empty Task 1: {t1_words}/{MIN_TASK1_WORDS} words'
-                    ],
-                    'strengths': [],
-                    'criteria': {
-                        'task_achievement': 0.0,
-                        'coherence_cohesion': 0.0,
-                        'lexical_resource': 0.0,
-                        'grammar_accuracy': 0.0,
-                    },
-                    'evaluator': 'length_filter',
+                    'overall_band': 0.0, 'word_count': t1_words,
+                    'feedback': f'BAND 0 — Task 1 response is empty ({t1_words}/{MIN_TASK1_WORDS} words).',
+                    'weaknesses': [f'Empty Task 1: {t1_words}/{MIN_TASK1_WORDS} words'], 'strengths': [],
+                    'criteria': {'task_achievement': 0.0, 'coherence_cohesion': 0.0, 'lexical_resource': 0.0, 'grammar_accuracy': 0.0},
+                    'evaluator': 'empty_filter',
+                }
+            if t2_words >= 5:
+                eval2 = evaluator.evaluate(task2_essay, 'task2', task2_prompt)
+            else:
+                eval2 = {
+                    'overall_band': 0.0, 'word_count': t2_words,
+                    'feedback': f'BAND 0 — Task 2 response is empty ({t2_words}/{MIN_TASK2_WORDS} words).',
+                    'weaknesses': [f'Empty Task 2: {t2_words}/{MIN_TASK2_WORDS} words'], 'strengths': [],
+                    'criteria': {'task_response': 0.0, 'coherence_cohesion': 0.0, 'lexical_resource': 0.0, 'grammar_accuracy': 0.0},
+                    'evaluator': 'empty_filter',
                 }
             if t2_words >= MIN_TASK2_WORDS:
                 eval2 = evaluator.evaluate(
@@ -8044,11 +8050,15 @@ def submit_writing():
         if ai_engine and not is_full_test:
             try:
                 upgrader = create_essay_upgrader(ai_engine)
+                _t1_chart_type = (
+                    (task1_chart.get('chart_type') or task1_chart.get('type'))
+                    if isinstance(task1_chart, dict) else None
+                ) or 'bar_chart'
                 if t1_words >= MIN_TASK1_WORDS:
                     upgraded1 = upgrader.upgrade_task1(
                         essay=task1_essay,
                         prompt=task1_prompt,
-                        chart_type='bar_chart',
+                        chart_type=_t1_chart_type,
                         current_scores=eval1,
                         target_band=min(9.0, task1_band + 0.5),
                         chart_data=task1_chart,
@@ -8059,9 +8069,9 @@ def submit_writing():
                     upgraded1 = upgrader.upgrade_task1(
                         essay=task1_essay,
                         prompt=task1_prompt,
-                        chart_type='bar_chart',
-                        current_scores={'overall_band': 0.0},
-                        target_band=6.0,
+                        chart_type=_t1_chart_type,
+                        current_scores=eval1,
+                        target_band=max(6.5, min(9.0, task1_band + 1.5)),
                         chart_data=task1_chart,
                         auto_generate=True,
                         preserve_user_essay=False,
@@ -8078,8 +8088,8 @@ def submit_writing():
                     upgraded2 = upgrader.upgrade_task2(
                         essay=task2_essay,
                         prompt=task2_prompt,
-                        current_scores={'overall_band': 0.0},
-                        target_band=6.0,
+                        current_scores=eval2,
+                        target_band=max(6.5, min(9.0, task2_band + 1.5)),
                         preserve_user_essay=False,
                     )
             except Exception as e:
