@@ -384,32 +384,52 @@ class UKVIInterviewGenerator:
     # BUILD: Real UKVI questions from 7-phase structure
     # ═══════════════════════════════════════════════════════════════
     def _build_real_ukvi_questions(self, profile: Dict, difficulty: str) -> List[Dict]:
-        """Build questions using 7-phase real UKVI pattern."""
+        """Build a realistic 14-question UKVI Credibility Interview across all 7 phases (~12-15 mins + dynamic follow-ups)."""
+        import random as _rnd
         tokens = self._build_tokens(profile)
         all_questions = []
         q_index = 0
 
-        for phase_data in REAL_UKVI_PHASES:
-            for q in phase_data['questions']:
-                # Skip trick questions on easy difficulty
-                if difficulty == 'easy' and q.get('trick'):
-                    continue
-                # Skip credibility phase questions on easy
-                if difficulty == 'easy' and phase_data['phase'] == 7:
-                    if not q.get('type') == 'open_ended':
-                        continue
+        phase_quotas = {
+            1: 2,  # ID & Introduction
+            2: 2,  # Purpose of Visit
+            3: 3,  # Course & University
+            4: 3,  # Financial
+            5: 2,  # Ties to Home Country
+            6: 1,  # Post-Study Plans
+            7: 1,  # Credibility Challenge
+        }
 
+        for phase_data in REAL_UKVI_PHASES:
+            ph_num = phase_data['phase']
+            quota = phase_quotas.get(ph_num, 2)
+            candidates = []
+            for q in phase_data['questions']:
+                if difficulty == 'easy' and (q.get('trick') or ph_num == 7):
+                    continue
+                candidates.append(q)
+
+            if not candidates:
+                continue
+
+            priority = [q for q in candidates if q.get('mandatory') or q.get('critical')]
+            others = [q for q in candidates if q not in priority]
+            _rnd.shuffle(others)
+            selected = (priority + others)[:quota]
+            order_map = {id(q): i for i, q in enumerate(phase_data['questions'])}
+            selected.sort(key=lambda item: order_map.get(id(item), 0))
+
+            for q in selected:
                 text = q['q']
-                # Fill tokens
                 for key, val in tokens.items():
                     text = text.replace('{' + key + '}', str(val))
 
                 q_index += 1
                 all_questions.append({
                     'index': q_index,
-                    'phase': phase_data['phase'],
+                    'phase': ph_num,
                     'phase_name': phase_data['name'],
-                    'phase_question_num': len([x for x in all_questions if x['phase'] == phase_data['phase']]) + 1,
+                    'phase_question_num': len([x for x in all_questions if x['phase'] == ph_num]) + 1,
                     'question': text,
                     'time_seconds': q['time_seconds'],
                     'mandatory': q.get('mandatory', False),
@@ -418,9 +438,6 @@ class UKVIInterviewGenerator:
                     'sensitive': q.get('sensitive', False),
                     'critical': q.get('critical', False),
                     'requires_number': q.get('requires_number', False),
-                    'requires_evidence': q.get('requires_evidence', False),
-                    'type': q.get('type', 'general'),
-                    'difficulty': difficulty,
                 })
 
         return all_questions
