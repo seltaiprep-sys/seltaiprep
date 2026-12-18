@@ -1668,9 +1668,13 @@ def splash():
 
 @app.route('/')
 def index():
-    """Homepage — always render module selection when B2B student or unauthenticated."""
+    """Homepage — always render module selection when B2B/UKVI session or unauthenticated."""
     if current_user.is_authenticated:
-        if session.get('_b2b_student_id') or session.get('selected_module') == 'ukvi':
+        _has_track_cookie = any(k.startswith('_track_verified_') for k in session.keys())
+        _mod = session.get('selected_module', 'ielts')
+        _U = get_user_model(_mod)
+        _u_exists = db.session.get(_U, current_user.id) if _U else None
+        if _has_track_cookie or session.get('_b2b_student_id') or _mod == 'ukvi' or not _u_exists:
             return render_template('index.html')
         # Defensive: clear stale B2B session on root entry
         _b2b_sid = session.get('_b2b_student_id')
