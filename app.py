@@ -599,12 +599,27 @@ def enforce_b2b_student_sandbox():
             if not _is_done and getattr(_s, 'test_url', None):
                 return redirect(_s.test_url)
             _ptok = getattr(_s, 'public_track_token', None) or getattr(_s, 'test_token', None)
-            if p == '/' and _ptok:
+            if _ptok and p in ('/', '/dashboard', '/ukvi', '/ukvi/dashboard', '/login'):
                 return redirect('/ukvi/track/' + _ptok)
             session.pop('_b2b_student_id', None)
             logout_user()
             return None
     return None
+
+
+@app.context_processor
+def inject_b2b_portal_url():
+    _url = None
+    _sid = session.get('_b2b_student_id')
+    if _sid:
+        try:
+            from modules.ukvi.models import UKVIB2BStudent as _B2BPStu
+            _ps = db.session.get(_B2BPStu, _sid)
+            if _ps and (getattr(_ps, 'public_track_token', None) or getattr(_ps, 'test_token', None)):
+                _url = '/ukvi/track/' + (_ps.public_track_token or _ps.test_token)
+        except Exception:
+            pass
+    return {'b2b_portal_url': _url}
 
 
 @app.after_request

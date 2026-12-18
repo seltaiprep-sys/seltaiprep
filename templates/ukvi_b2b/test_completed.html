@@ -48,7 +48,13 @@
                 <div class="row"><span>Credibility</span><strong>{{ '%.0f%%'|format(student.credibility_score) if student.credibility_score is not none else 'Completed' }}</strong></div>
                 <div class="row"><span>Grade</span><strong>{{ student.result_grade or 'Recorded' }}</strong></div>
             </div>
-            <p style="font-size: 12px; color: #6b7280;">After timer ends, contact your institute for your next test link.</p>
+            <p style="font-size: 12px; color: #6b7280;">You can return to your Student Portal anytime to upload documents and track your visa.</p>
+            {% if student and (student.public_track_token or student.test_token) %}
+            <a href="/ukvi/track/{{ student.public_track_token or student.test_token }}"
+               style="display:inline-block;margin-top:16px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:14px;">
+                🏠 Back to Student Portal
+            </a>
+            {% endif %}
             <script>
                 let rem = {{ remaining_seconds|int }};
                 const cd = document.getElementById('countdown');
@@ -70,8 +76,14 @@
             <h1 style="color: #991b1b; font-size: 22px;">Link Expired</h1>
             <div class="expired-box">
                 Your test is completed and the 5-minute result viewing window has expired.<br><br>
-                <strong>Please contact with your institute for the next link.</strong>
+                <strong>Please contact your institute if you need another test attempt.</strong>
             </div>
+            {% if student and (student.public_track_token or student.test_token) %}
+            <a href="/ukvi/track/{{ student.public_track_token or student.test_token }}"
+               style="display:inline-block;margin-top:16px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:14px;">
+                🏠 Back to Student Portal
+            </a>
+            {% endif %}
         {% endif %}
     </div>
 <script src="/static/js/ui-haptics.js?v=1796973106" defer></script>

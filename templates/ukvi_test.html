@@ -505,8 +505,12 @@
                 <p>AI Examiner · 3D Avatar</p>
             </div>
             <div class="nav">
+                {% if b2b_portal_url %}
+                <a href="{{ b2b_portal_url }}">🏠 Student Portal</a>
+                {% else %}
                 <a href="/ukvi/dashboard">UKVI Dashboard</a>
                 <a href="/logout">Logout</a>
+                {% endif %}
             </div>
         </div>
 
@@ -2021,7 +2025,7 @@ function exitTest() {
     if (isListening && recognition) recognition.abort();
     if (timerInterval) clearInterval(timerInterval);
     if (prepTimerInterval) clearInterval(prepTimerInterval);
-    if (confirm('Are you sure you want to exit?')) window.location.href = '{{ (b2b_exit_url + "?exited=1") if (b2b_exit_url and "/ukvi/b2b/test/" in b2b_exit_url) else "/ukvi" }}';
+    if (confirm('Are you sure you want to exit?')) window.location.href = '{{ b2b_portal_url or ((b2b_exit_url + "?exited=1") if (b2b_exit_url and "/ukvi/b2b/test/" in b2b_exit_url) else "/ukvi") }}';
 }
 
 function restart() {
