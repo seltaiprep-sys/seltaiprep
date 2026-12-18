@@ -9909,12 +9909,7 @@ if _B2B_AVAILABLE:
         if not student or student.partner_id != partner.id:
             abort(403)
 
-        # ── Check attempt limit ──
-        _max = student.max_attempts or 5
-        _curr = student.attempt_count or 0
-        if _curr >= _max:
-            flash(f'Maximum attempts ({_max}) reached — cannot re-enable. Student must contact support.', 'error')
-            return redirect(url_for('ukvi_b2b_student_detail', student_id=student.id))
+        # Allow institute to generate a brand-new link (1 credit) even after 5 attempts on the old link
 
         # Must be either revoked or completed (test already used)
         can_schedule = (
@@ -9964,6 +9959,7 @@ if _B2B_AVAILABLE:
         student.token_created_at = datetime.now(timezone.utc)
         student.token_used = False
         student.token_revoked = False
+        student.attempt_count = 0
         student.credit_refunded = False
         student.is_active = True
         student.scheduled_date = new_date
