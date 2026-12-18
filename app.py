@@ -2503,20 +2503,8 @@ def select_module():
 @app.route('/dashboard')
 @login_required
 def dashboard():
-    if session.get('ukvi_b2b_partner_id') and request.args.get('exit_b2b') != '1':
+    if session.get('ukvi_b2b_partner_id') and session.get('selected_module') not in ('ielts', 'pte') and request.args.get('exit_b2b') != '1':
         return redirect(url_for('ukvi_b2b_dashboard'))
-    from modules.ukvi.models import UKVIB2BStudent as _B2BStuGuard
-    _g_stu = None
-    if session.get('_b2b_student_id'):
-        _g_stu = db.session.get(_B2BStuGuard, session.get('_b2b_student_id'))
-    if not _g_stu and getattr(current_user, 'id', None):
-        _g_stu = _B2BStuGuard.query.filter_by(ukvi_user_id=current_user.id).order_by(_B2BStuGuard.id.desc()).first()
-    if _g_stu:
-        if getattr(_g_stu, 'test_url', None):
-            return redirect(_g_stu.test_url)
-        session.pop('_b2b_student_id', None)
-        logout_user()
-        return redirect(url_for('login'))
     # ── B2B session check: show NOTICE, don't auto-redirect ──
     # Fixes: IELTS dashboard tab changing to UKVI on refresh
     # when user has active B2B test in another tab.
