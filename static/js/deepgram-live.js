@@ -30,9 +30,20 @@
     let finalText = opts.initialText || '';
 
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-      });
+      const extStream = (opts.stream && opts.stream.getAudioTracks().some(t => t.readyState === 'live'))
+        ? opts.stream
+        : ((typeof window.getRecordingStream === 'function') ? window.getRecordingStream() : null);
+      if (extStream && extStream.getAudioTracks().some(t => t.readyState === 'live')) {
+        stream = extStream.clone();
+      } else {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          });
+        } catch (_e) {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+      }
       const lang = opts.lang || 'en';
       const url = 'wss://api.deepgram.com/v1/listen?model=nova-2&language=' + encodeURIComponent(lang) +
                   '&smart_format=true&punctuate=true&interim_results=true&endpointing=300';

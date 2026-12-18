@@ -1484,8 +1484,7 @@ function startPhaseQuestionTimer(question, attempt) {
         return;
     }
 
-    startRecording();
-    startListeningForPhase(attempt);
+    startRecording().finally(() => { startListeningForPhase(attempt); });
 
     let remaining = answerTimeSec;
     updatePhaseTimerDisplay(remaining);
@@ -1674,12 +1673,17 @@ async function startIOSStreamingSTT() {
 
     ws.onopen = async () => {
         try {
-            try {
-                ctx.stream = await navigator.mediaDevices.getUserMedia({
-                    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-                });
-            } catch (_cErr) {
-                ctx.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const sharedRec = (typeof window.getRecordingStream === 'function') ? window.getRecordingStream() : null;
+            if (sharedRec && sharedRec.getAudioTracks().some(t => t.readyState === 'live')) {
+                ctx.stream = sharedRec.clone();
+            } else {
+                try {
+                    ctx.stream = await navigator.mediaDevices.getUserMedia({
+                        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+                    });
+                } catch (_cErr) {
+                    ctx.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                }
             }
             ctx.audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: actualRate });
             if (ctx.audioCtx.state === 'suspended') await ctx.audioCtx.resume();
@@ -2949,6 +2953,6 @@ body.typing-mode #status-text {
 </script>
 
 <script src="/static/js/ui-haptics.js?v=1796973106" defer></script>
-<script src="/static/js/deepgram-live.js?v=20261218"></script>
+<script src="/static/js/deepgram-live.js?v=20261218b"></script>
 </body>
 </html>
