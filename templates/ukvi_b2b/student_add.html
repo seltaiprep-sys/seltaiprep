@@ -5,7 +5,6 @@
 
 {% block content %}
 <style>
-<style>
 :root {
     --primary: #4f46e5;
     --primary-hover: #4338ca;
@@ -572,11 +571,11 @@ textarea.form-control {
                            placeholder="e.g., Ram Bahadur Thapa" autocomplete="off">
                 </div>
                 <div class="form-group">
-                    <label>Email <span class="hint">optional</span></label>
+                    <label>Email <span class="required">*</span></label>
                     <input type="email" name="email" class="form-control"
                            placeholder="student@example.com" required>
-                
-                    <small style="color:#dc2626;font-size:11px;display:block;margin-top:2px;" class="email-required-badge">📧 Required for automated notifications (doc verify, CAS, payment)</small></div>
+                    <div class="form-hint">Receives Student Portal link, password &amp; visa updates</div>
+                </div>
                 <div class="form-group">
                     <label>Phone <span class="hint">optional</span></label>
                     <input type="tel" name="phone" class="form-control"
@@ -848,25 +847,24 @@ textarea.form-control {
 
         </div>
 
-        <!-- Sticky footer -->
-        <div class="sticky-footer">
-            <div class="footer-info">
-                Balance: <strong>{{ partner.credits_balance }}</strong> → <strong>{{ partner.credits_balance - 1 }}</strong> after creation
+        <!-- ═══ FORM PREVIEW (hidden until toggle) ═══ -->
+        <div id="form-preview" class="form-preview">
+            <h3>📋 Preview (before saving)</h3>
+            <div id="preview-content" class="preview-grid"></div>
+        </div>
+
+        <!-- ═══ SAVE FEEDBACK ═══ -->
+        <div id="save-feedback" class="save-feedback"></div>
+
+        <!-- Clean Integrated Action Card -->
+        <div class="form-card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;background:#f8fafc;border:1.5px solid #e2e8f0;">
+            <div class="footer-info" style="font-size:13.5px;color:#475569;">
+                💳 Credit Balance: <strong>{{ partner.credits_balance }}</strong> → <strong style="color:#4f46e5;">{{ partner.credits_balance - 1 }}</strong> after adding student
             </div>
-            <div class="footer-actions">
+            <div class="footer-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
                 <a href="{{ url_for('ukvi_b2b_students') }}" class="btn btn-cancel">Cancel</a>
-                
-            <!-- ═══ FORM PREVIEW (hidden until toggle) ═══ -->
-            <div id="form-preview" class="form-preview">
-                <h3>📋 Preview (before saving)</h3>
-                <div id="preview-content" class="preview-grid"></div>
-            </div>
-
-            <!-- ═══ SAVE FEEDBACK ═══ -->
-            <div id="save-feedback" class="save-feedback"></div>
-
-            <button type="submit" class="btn btn-primary">
-                    ✅ Add Student &amp; Generate Link
+                <button type="submit" class="btn btn-primary" style="padding:12px 24px;font-size:14.5px;">
+                    ✅ Add Student &amp; Send Portal Link
                 </button>
             </div>
         </div>
@@ -874,6 +872,30 @@ textarea.form-control {
 </div>
 
 <script>
+(function(){
+    const fnInp = document.querySelector('input[name="full_name"]');
+    const unInp = document.querySelector('input[name="username"]');
+    let userEdited = false;
+    if (unInp) unInp.addEventListener('input', () => { userEdited = true; });
+    if (fnInp && unInp) {
+        fnInp.addEventListener('input', () => {
+            if (userEdited) return;
+            const slug = fnInp.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+            unInp.value = slug ? (slug + '_' + Math.floor(100 + Math.random() * 900)) : '';
+        });
+    }
+    const dtInp = document.querySelector('input[name="scheduled_date"]');
+    const tmInp = document.querySelector('input[name="scheduled_time"]');
+    if (dtInp && !dtInp.value) {
+        const now = new Date();
+        dtInp.value = now.toISOString().slice(0, 10);
+    }
+    if (tmInp && !tmInp.value) {
+        const now = new Date();
+        tmInp.value = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    }
+})();
+
 function autoGenPassword() {
     const chars = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let pw = '';
