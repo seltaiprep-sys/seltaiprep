@@ -34,7 +34,7 @@
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
       });
       const lang = opts.lang || 'en';
-      const url = 'wss://://deepgram.com?model=nova-2&language=' + encodeURIComponent(lang) +
+      const url = 'wss://api.deepgram.com/v1/listen?model=nova-2&language=' + encodeURIComponent(lang) +
                   '&smart_format=true&punctuate=true&interim_results=true&endpointing=300';
       ws = new WebSocket(url, ['token', key]);
 
