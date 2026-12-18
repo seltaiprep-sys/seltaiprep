@@ -1875,8 +1875,12 @@
                 `;
 
                 const detailedMap = {};
-                (data.detailed_results || []).forEach(item => {
-                    detailedMap[item.question_id] = item;
+                (data.detailed_results || []).forEach((item, idx) => {
+                    if (!item) return;
+                    if (item.question_id !== undefined) detailedMap[String(item.question_id)] = item;
+                    if (item.number !== undefined) detailedMap[String(item.number)] = item;
+                    detailedMap['q_' + (idx + 1)] = item;
+                    detailedMap[String(idx + 1)] = item;
                 });
 
                 const passageRanges = {};
@@ -1897,7 +1901,7 @@
                         const range = passageRanges[currentPassage] || { start: 1, end: this.allQuestions.length };
                         html += `<div class="passage-section-header">📄 Passage ${currentPassage + 1} (Questions ${range.start}–${range.end})</div>`;
                     }
-                    const detail = detailedMap[q.id] || {};
+                    const detail = detailedMap[String(q.id)] || detailedMap[String(q.number)] || detailedMap['q_' + q.number] || {};
                     const userAns = detail.user_answer || '(not answered)';
                     const correctAns = detail.correct_answer || q.correctAnswer || '';
                     const isCorrect = detail.is_correct;
