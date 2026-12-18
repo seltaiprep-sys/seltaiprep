@@ -1969,16 +1969,49 @@ def api_speaking_pooled_submit():
     api = create_speaking_api(ai_engine=ai_engine, db=db)
     per_part = {1: [], 2: [], 3: []}
     feedbacks = []
-    for r in responses:
+    question_reviews = []
+    for idx, r in enumerate(responses, start=1):
         part = int(r.get('part') or 1)
+        q_txt = (r.get('question') or '').strip()
+        u_ans = (r.get('response') or r.get('answer') or '').strip()
         ev = api.evaluate_response(
-            question=r.get('question', ''),
-            response=r.get('response', ''),
+            question=q_txt,
+            response=u_ans,
             part=part, user_id=user_id,
         )
-        per_part.setdefault(part, []).append(float(ev.get('overall') or 0.0))
-        if ev.get('feedback'):
-            feedbacks.append(f"Part {part}: {ev['feedback']}")
+        q_band = float(ev.get('overall') or 0.0)
+        per_part.setdefault(part, []).append(q_band)
+        q_fb = (ev.get('feedback') or '').strip()
+        if q_fb:
+            feedbacks.append(f"Part {part}: {q_fb}")
+
+        improved = (ev.get('improved_answer') or ev.get('sample_answer') or '').strip()
+        if not improved and ai_engine and q_txt:
+            try:
+                imp_prompt = (
+                    f"You are an IELTS Speaking examiner (Band 9). Write a natural, high-scoring (Band 8.5) "
+                    f"first-person spoken response for IELTS Speaking Part {part} ({'2-3 sentences' if part != 2 else '6-8 sentences'}).\n"
+                    f"Question: {q_txt}\n"
+                    f"Candidate's answer: {u_ans or '(no answer provided)'}\n"
+                    "Return ONLY the improved spoken answer text, no labels or quotes."
+                )
+                imp_res = ai_engine.generate(imp_prompt, max_tokens=220 if part == 2 else 140)
+                if isinstance(imp_res, dict):
+                    improved = (imp_res.get('text') or imp_res.get('content') or '').strip()
+                elif isinstance(imp_res, str):
+                    improved = imp_res.strip()
+            except Exception:
+                pass
+
+        question_reviews.append({
+            'number': idx,
+            'part': part,
+            'question': q_txt,
+            'user_answer': u_ans or '(Not answered)',
+            'score': round(q_band, 1),
+            'feedback': q_fb,
+            'improved_answer': improved,
+        })
 
     all_scores = [s for lst in per_part.values() for s in lst]
     raw_band = round(sum(all_scores) / len(all_scores), 1) if all_scores else 0.0
@@ -2105,7 +2138,39 @@ def api_speaking_pooled_submit():
         'dont_know_count': dont_know_count,
         'part_averages': part_avgs,
         'feedback': ' | '.join(feedbacks[:6]),
+        'question_reviews': question_reviews,
     })
+
+
+@app.route('/api/speaking/followup', methods=['POST'])
+@login_required
+def api_speaking_followup():
+    data = request.json or {}
+    part = int(data.get('part') or 1)
+    question = (data.get('question') or '').strip()
+    answer = (data.get('answer') or '').strip()
+    words = len(answer.split())
+    if part not in (1, 3) or not question or not answer or words >= 28:
+        return jsonify({'success': True, 'needs_followup': False})
+    fq = ''
+    if ai_engine:
+        try:
+            p_txt = (
+                f"You are an IELTS Speaking examiner in Part {part}. The candidate gave a brief answer ({words} words). "
+                "Ask ONE natural, short follow-up question (max 15 words, like 'Why do you say that?' or 'Could you give an example?') "
+                "based directly on their reply.\n"
+                f"Examiner question: {question}\n"
+                f"Candidate reply: {answer}\n"
+                "Return ONLY the follow-up question."
+            )
+            res = ai_engine.generate(p_txt, max_tokens=50)
+            fq = (res.get('text') or res.get('content') or '').strip() if isinstance(res, dict) else str(res or '').strip()
+            fq = fq.strip('"').strip()
+        except Exception:
+            fq = ''
+    if not fq:
+        fq = "Why do you feel that way? Could you explain a bit more?" if part == 1 else "Can you give a concrete example to support that point?"
+    return jsonify({'success': True, 'needs_followup': True, 'followup_question': fq})
 
 
 # ============================================================

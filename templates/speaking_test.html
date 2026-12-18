@@ -3352,6 +3352,34 @@ function commitAnswer(transcript) {
         setStatus(`✓ Answer recorded (${wc} words)`, 'live');
         state.isAwaitingResponse = false;
 
+        if ((state.currentPart === 1 || state.currentPart === 3) && state.currentQuestion && !state.currentQuestion.isFollowup && wc > 0 && wc < 28) {
+            fetch('/api/speaking/followup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrfToken() },
+                body: JSON.stringify({
+                    part: state.currentPart,
+                    question: state.currentQuestion.text,
+                    answer: transcript
+                })
+            })
+            .then(r => r.json())
+            .then(fd => {
+                if (fd && fd.needs_followup && fd.followup_question && Array.isArray(state.questionQueue)) {
+                    const insertAt = (typeof state.currentIndex === 'number' ? state.currentIndex : 0) + 1;
+                    state.questionQueue.splice(insertAt, 0, {
+                        id: 'fu_' + Date.now(),
+                        part: state.currentPart,
+                        type: 'follow_up',
+                        text: fd.followup_question,
+                        expectsResponse: true,
+                        isFollowup: true
+                    });
+                    state.totalQuestions = state.questionQueue.length;
+                }
+            })
+            .catch(() => {});
+        }
+
         setAvatarState('thinking');
         hideOverlay();
         setTimeout(nextQuestion, 700);
@@ -3633,7 +3661,7 @@ function commitAnswer(transcript) {
 
             if (data && data.success) {
                 const band = data.user_overall_band ?? data.band_score ?? 0;
-                showResults(band, data.feedback);
+                showResults(band, data.feedback, data.question_reviews || []);
             } else {
                 throw new Error((data && data.error) || 'Submission failed');
             }
@@ -3696,7 +3724,7 @@ function commitAnswer(transcript) {
         }
     }
 
-    function showResults(band, feedback) {
+    function showResults(band, feedback, questionReviews = []) {
         resultsScreen.classList.add('show');
         
         // [REAL IELTS] Hide panel on results
@@ -3742,7 +3770,29 @@ function commitAnswer(transcript) {
             }
         }
         
-        feedbackTextEl.innerHTML = '<p>' + enhancedFeedback.replace(/\|/g, '<br>') + '</p>';
+        let reviewHtml = '<p>' + enhancedFeedback.replace(/\|/g, '<br>') + '</p>';
+        if (Array.isArray(questionReviews) && questionReviews.length > 0) {
+            const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+            reviewHtml += '<div style="margin-top:18px;text-align:left;"><h4 style="margin-bottom:10px;color:#0f172a;font-size:15px;">📝 Questions, Your Answers &amp; Improved Sample Answers</h4>';
+            reviewHtml += questionReviews.map(item => `
+                <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:10px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                        <span style="font-weight:700;color:#1d4ed8;font-size:12.5px;">Part ${item.part || 1} · Q${item.number}</span>
+                        <span style="background:#dbeafe;color:#1e40af;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;">Band: ${Number(item.score || 0).toFixed(1)}</span>
+                    </div>
+                    <div style="font-weight:600;color:#0f172a;font-size:13.5px;margin-bottom:6px;">${esc(item.question)}</div>
+                    <div style="font-size:12.5px;color:#334155;background:#ffffff;border:1px solid #e2e8f0;padding:8px 10px;border-radius:8px;margin-bottom:6px;">
+                        <strong>Your Answer:</strong> ${esc(item.user_answer)}
+                    </div>
+                    ${item.feedback ? `<div style="font-size:12px;color:#92400e;margin-bottom:6px;">💡 <strong>AI Feedback:</strong> ${esc(item.feedback)}</div>` : ''}
+                    ${item.improved_answer ? `<div style="font-size:12.5px;color:#065f46;background:#ecfdf5;border-left:3px solid #10b981;padding:8px 10px;border-radius:8px;">
+                        <strong>✨ Improved Sample Answer (Band 8.5):</strong> ${esc(item.improved_answer)}
+                    </div>` : ''}
+                </div>
+            `).join('');
+            reviewHtml += '</div>';
+        }
+        feedbackTextEl.innerHTML = reviewHtml;
     }
 
     function exitTest() {
