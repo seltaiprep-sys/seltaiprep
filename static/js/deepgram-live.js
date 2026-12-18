@@ -44,9 +44,12 @@
         ws.onerror = (err) => { clearTimeout(t); reject(err); };
       });
 
-      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' :
-                   (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
-      recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      const mime = (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported)
+        ? (MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+          : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : ''))
+        : '';
+      if (!mime) throw new Error('WebM unsupported — use linear16 WS fallback');
+      recorder = new MediaRecorder(stream, { mimeType: mime });
 
       recorder.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0 && ws && ws.readyState === WebSocket.OPEN) {
