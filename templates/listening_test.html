@@ -2569,7 +2569,7 @@
 
                 const correctAnswers = data.correct_answers || data.answers || {};
                 const qResults = Array.isArray(data.question_results) ? data.question_results : (Array.isArray(data.results) ? data.results : []);
-                const qResMap = {};
+                const qResMap = Object.assign({}, data.answer_results || {});
                 qResults.forEach(r => {
                     if (!r) return;
                     if (r.id !== undefined) qResMap[String(r.id)] = r;

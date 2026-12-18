@@ -7403,22 +7403,35 @@ def submit_listening():
             logger.error(f" No test_data. session keys: {list(session.keys())}, test_id: {test_id_from_req}")
             return jsonify({'error': 'Test data not found. Please start a new test.'}), 400
         correct_answers = {}
+        correct_answers_all_keys = {}
         total_questions = 0
         sections = test_data.get('sections', [])
-        for section in sections:
-            for q in section.get('questions', []):
-                q_id = str(q.get('id') or q.get('number') or q.get('question_number') or '')
-                # Prefer correct_answer, fallback to answer / correct
-                answer = (q.get('correct_answer') 
-                          or q.get('answer') 
-                          or q.get('correct') 
+        global_q_num = 0
+        for s_idx, section in enumerate(sections, start=1):
+            sec_num = section.get('section_number') or section.get('number') or s_idx
+            sec_qs = list(section.get('questions') or [])
+            if not sec_qs:
+                for qset in (section.get('question_sets') or []):
+                    sec_qs.extend(qset.get('questions') or qset.get('items') or [])
+            if not sec_qs and section.get('items'):
+                sec_qs = list(section.get('items') or [])
+            for q_idx, q in enumerate(sec_qs):
+                global_q_num += 1
+                q_id = str(q.get('id') or q.get('number') or q.get('question_number') or f'q_{sec_num}_{q_idx}')
+                answer = (q.get('correct_answer')
+                          or q.get('answer')
+                          or q.get('correct')
                           or q.get('solution')
                           or '')
-                # Normalize: also store in question dict for frontend
                 if not q.get('correct_answer') and answer:
                     q['correct_answer'] = answer
                 if q_id and answer:
                     correct_answers[q_id] = answer
+                    correct_answers_all_keys[q_id] = answer
+                    correct_answers_all_keys[f'q_{sec_num}_{q_idx}'] = answer
+                    correct_answers_all_keys[str(global_q_num)] = answer
+                    if q.get('number') is not None:
+                        correct_answers_all_keys[str(q.get('number'))] = answer
                     total_questions += 1
         if not correct_answers:
             logger.error(f" No correct answers. sections_len={len(sections)}")
@@ -7590,7 +7603,7 @@ def submit_listening():
             'answered': total_answered,
             'result_id': db_result.id,
             'answer_results': answer_results,
-            'correct_answers': correct_answers,
+            'correct_answers': correct_answers_all_keys,
             'feedback': feedback,
             'tests_remaining': (
                 subscription.tests_remaining if has_active_subscription else None
