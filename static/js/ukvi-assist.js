@@ -190,16 +190,17 @@
             console.log('[UKVI Assist] Silence → auto-advance');
 
             // FIX: trigger auto-advance via template hook
+            S.autoAdvanceCooldown = Date.now() + 3000;
+            S.silenceStart = null;
+            S.silenceWarned = false;
             if (typeof window.skipSilentQuestion === "function") {
                 try {
                     window.skipSilentQuestion();
+                    return;
                 } catch (e) {
                     console.error("[UKVI Assist] skipSilentQuestion failed:", e);
                 }
             }
-            S.autoAdvanceCooldown = Date.now() + 3000;
-            S.silenceStart = null;
-            S.silenceWarned = false;
             autoAdvance();
         }
     }
