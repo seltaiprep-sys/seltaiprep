@@ -998,8 +998,9 @@ window.skipSilentQuestion = function () {
         }
     }
 
-    // No answer → advance to next question
-    console.log('[UKVI] skipSilentQuestion: no answer → advancing');
+    // If student hasn't spoken yet, keep listening until the question timer ends (do NOT skip questions after 6s)
+    console.log('[UKVI] skipSilentQuestion: waiting for student to speak (question timer handles timeout)');
+    return;
     if (timerInterval) clearInterval(timerInterval);
     if (prepTimerInterval) clearInterval(prepTimerInterval);
     try { stopLiveTranscription(); } catch (e) {}

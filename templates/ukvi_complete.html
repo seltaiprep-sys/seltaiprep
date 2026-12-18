@@ -131,9 +131,26 @@
             This session is now closed.
         </p>
 
-        <a href="/logout" class="btn">
-            🚪 Exit Session
+        <a id="ukvi-complete-exit"
+           href="{{ b2b_portal_url or '/ukvi/dashboard' }}"
+           onclick="try{var u=sessionStorage.getItem('b2b_portal_url');if(u){this.href=u;}}catch(e){}"
+           class="btn">
+            🏠 Exit Session &amp; Return to Student Portal
         </a>
+        <script>
+        (function(){
+            try {
+                var u = "{{ b2b_portal_url or '' }}" || sessionStorage.getItem('b2b_portal_url');
+                var el = document.getElementById('ukvi-complete-exit');
+                if (u && el) {
+                    el.href = u;
+                    el.textContent = '🏠 Exit Session & Return to Student Portal';
+                } else if (el && !u) {
+                    el.href = '/ukvi/dashboard';
+                }
+            } catch (e) {}
+        })();
+        </script>
     </div>
 
 <script>
