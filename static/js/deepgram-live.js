@@ -44,9 +44,12 @@
           stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         }
       }
-      const lang = opts.lang || 'en';
+      const rawLang = (opts.lang || 'en').trim();
+      const lang = (rawLang.toLowerCase() === 'en-gb') ? 'en' : rawLang;
+      const kwList = ['UKVI:2', 'CAS:2', 'IELTS:2', 'sponsor:1.5', 'tuition:1.5', 'Kathmandu:2', 'Nepal:2', 'visa:1.5', 'university:1.5', 'bachelor:1.5', 'masters:1.5'];
+      const kwParams = kwList.map(k => '&keywords=' + encodeURIComponent(k)).join('');
       const url = 'wss://api.deepgram.com/v1/listen?model=nova-2&language=' + encodeURIComponent(lang) +
-                  '&smart_format=true&punctuate=true&interim_results=true&endpointing=300';
+                  '&smart_format=true&punctuate=true&interim_results=true&endpointing=700&utterance_end_ms=1200&vad_events=true&numerals=true' + kwParams;
       ws = new WebSocket(url, ['token', key]);
 
       await new Promise((resolve, reject) => {
@@ -60,7 +63,7 @@
           : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : ''))
         : '';
       if (!mime) throw new Error('WebM unsupported — use linear16 WS fallback');
-      recorder = new MediaRecorder(stream, { mimeType: mime });
+      recorder = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 128000 });
 
       recorder.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0 && ws && ws.readyState === WebSocket.OPEN) {

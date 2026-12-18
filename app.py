@@ -5388,7 +5388,7 @@ def ws_transcribe(ws):
     # UKVI-optimized streaming params (linear16 PCM)
     params = {
         "model": "nova-2",
-        "language": "en-GB",
+        "language": "en",
         "encoding": "linear16",
         "sample_rate": "16000",
         "channels": "1",
@@ -5397,7 +5397,7 @@ def ws_transcribe(ws):
         "interim_results": "true",
         "utterance_end_ms": "1000",
         "vad_events": "true",
-        "endpointing": "200",
+        "endpointing": "700",
         "filler_words": "true",
     }
     # Client may override model/language
