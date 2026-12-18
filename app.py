@@ -598,6 +598,9 @@ def enforce_b2b_student_sandbox():
             )
             if not _is_done and getattr(_s, 'test_url', None):
                 return redirect(_s.test_url)
+            _ptok = getattr(_s, 'public_track_token', None) or getattr(_s, 'test_token', None)
+            if p == '/' and _ptok:
+                return redirect('/ukvi/track/' + _ptok)
             session.pop('_b2b_student_id', None)
             logout_user()
             return None
@@ -10203,11 +10206,11 @@ if _B2B_AVAILABLE:
     def ukvi_b2b_test_entry(token):
         student = UKVIB2BStudent.query.filter_by(test_token=token).first()
         if not student:
-            return render_template('ukvi_b2b/test_error.html',
+            return render_template('ukvi_b2b/test_error.html', student=locals().get('student'),
                 error='Invalid Link',
                 message='This test link is invalid or does not exist. Please contact your institute.'), 404
         if getattr(student, 'is_revoked', False) or student.window_status == 'revoked':
-            return render_template('ukvi_b2b/test_error.html',
+            return render_template('ukvi_b2b/test_error.html', student=locals().get('student'),
                 error='Cancelled',
                 message='This test link was cancelled by your institute.'), 403
         # 5-MINUTE RESULT & AUTO-EXPIRE WINDOW AFTER COMPLETION
@@ -10227,7 +10230,7 @@ if _B2B_AVAILABLE:
         if student.token_used:
 
         
-            return render_template('ukvi_b2b/test_error.html',
+            return render_template('ukvi_b2b/test_error.html', student=locals().get('student'),
 
         
                 error='Already used',
@@ -10769,7 +10772,7 @@ def ukvi_student_track(token):
     )
 
     if not token or len(token) < 10:
-        return render_template('ukvi_b2b/test_error.html',
+        return render_template('ukvi_b2b/test_error.html', student=locals().get('student'),
             error='Invalid link',
             message='This tracking link is invalid.'), 404
 
@@ -10777,7 +10780,7 @@ def ukvi_student_track(token):
     if not student:
         student = UKVIB2BStudent.query.filter_by(test_token=token).first()
     if not student:
-        return render_template('ukvi_b2b/test_error.html',
+        return render_template('ukvi_b2b/test_error.html', student=locals().get('student'),
             error='Link not found',
             message='This link does not exist. Contact your institute.'), 404
 
