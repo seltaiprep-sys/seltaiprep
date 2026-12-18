@@ -660,13 +660,22 @@
                 </div>
                 <div class="section-label">💡 Recommendations</div>
                 <div class="rec-list" id="rec-list"></div>
-                <div style="display:flex; gap:10px; margin-top:20px;">
+                <div class="section-label" style="margin-top:18px;">📝 Questions, Your Answers &amp; Improved Sample Answers</div>
+                <div id="qa-review-list" style="display:flex;flex-direction:column;gap:12px;margin-top:8px;"></div>
+                <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;">
+                    {% if b2b_portal_url %}
+                    <button class="btn btn-primary" id="restart-btn" style="display:none;"></button>
+                    <a href="{{ b2b_portal_url }}" class="btn btn-primary" style="flex:1; text-decoration:none; justify-content:center;">
+                        🏠 Exit Session &amp; Return to Student Portal
+                    </a>
+                    {% else %}
                     <button class="btn btn-primary" id="restart-btn" style="flex:1;">
                         🔄 Another Interview
                     </button>
                     <a href="/ukvi/dashboard" class="btn btn-ghost" style="flex:1; text-decoration:none;">
                         📜 Dashboard
                     </a>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -1792,19 +1801,28 @@ function finishPhaseInterview() {
     setChipStatus('Completed', false);
     setChipProgress('');
 
+    const qaItems = (questions || []).map((qObj, idx) => ({
+        question: qObj.question || '',
+        answer: (responses[idx] && responses[idx].response) || '',
+        evaluation: (responses[idx] && responses[idx].evaluation) || {},
+    }));
+    const qaListEl = document.getElementById('qa-review-list');
+    if (qaListEl) {
+        qaListEl.innerHTML = '<div style="padding:14px;border-radius:10px;background:rgba(255,255,255,0.05);font-size:13px;color:#cbd5e1;">⏳ Generating your detailed question review &amp; improved answers...</div>';
+    }
+
     fetch('/api/ukvi/finish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: parseInt(getUserId()), session_id: sessionId }),
+        body: JSON.stringify({ user_id: parseInt(getUserId()), session_id: sessionId, qa_items: qaItems }),
     })
         .then(r => r.json())
         .then(data => {
             if (data.error) { alert('Finish error: ' + data.error); return; }
             const ev = data.evaluation || {};
             resultPrediction.textContent = ev.prediction || 'Completed';
-            resultScore.textContent = ev.overall_score ? ev.overall_score.toFixed(1) : '--';
-            resultCredibility.textContent = ev.credibility_avg ? ev.credibility_avg.toFixed(0) + '%' : '--';
-            if ('{{ b2b_exit_url or "" }}'.includes('/ukvi/b2b/test/')) { setTimeout(() => { window.location.href = '{{ b2b_exit_url }}'; }, 1200); }
+            resultScore.textContent = (ev.overall_score !== undefined && ev.overall_score !== null) ? Number(ev.overall_score).toFixed(1) + '/9' : '--';
+            resultCredibility.textContent = (ev.credibility_avg !== undefined && ev.credibility_avg !== null) ? Number(ev.credibility_avg).toFixed(0) + '%' : '--';
             recList.innerHTML = '';
             (ev.recommendations || []).forEach(r => {
                 const div = document.createElement('div');
@@ -1812,6 +1830,30 @@ function finishPhaseInterview() {
                 div.textContent = '• ' + r;
                 recList.appendChild(div);
             });
+            if (qaListEl) {
+                const reviews = Array.isArray(ev.question_reviews) ? ev.question_reviews : [];
+                if (!reviews.length) {
+                    qaListEl.innerHTML = '<div style="font-size:13px;color:#94a3b8;">No question breakdown available.</div>';
+                } else {
+                    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                    qaListEl.innerHTML = reviews.map(item => `
+                        <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:14px;text-align:left;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                                <span style="font-weight:700;color:#a5b4fc;font-size:13px;">Q${item.number}</span>
+                                <span style="background:rgba(139,125,255,0.2);color:#c4b5fd;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;">Score: ${Number(item.score || 0).toFixed(1)}/9</span>
+                            </div>
+                            <div style="font-weight:600;color:#f8fafc;font-size:13.5px;margin-bottom:8px;">${esc(item.question)}</div>
+                            <div style="font-size:12.5px;color:#cbd5e1;background:rgba(15,23,42,0.45);padding:8px 10px;border-radius:8px;margin-bottom:8px;">
+                                <strong style="color:#94a3b8;">Your Answer:</strong> ${esc(item.user_answer)}
+                            </div>
+                            ${item.feedback ? `<div style="font-size:12px;color:#fde68a;margin-bottom:8px;">💡 ${esc(item.feedback)}</div>` : ''}
+                            ${item.improved_answer ? `<div style="font-size:12.5px;color:#d1fae5;background:rgba(16,185,129,0.12);border-left:3px solid #10b981;padding:8px 10px;border-radius:8px;">
+                                <strong style="color:#34d399;">✨ Improved Sample Answer:</strong> ${esc(item.improved_answer)}
+                            </div>` : ''}
+                        </div>
+                    `).join('');
+                }
+            }
 
             fetch('/api/ukvi/cleanup-recordings', {
                 method: 'POST',

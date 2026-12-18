@@ -339,15 +339,66 @@ def get_blueprint():
         return jsonify({'error': 'TTS generation failed'}), 500
     @bp.route('/finish', methods=['POST'])
     def finish():
-        """Complete the interview and get evaluation."""
+        """Complete the interview and get evaluation + per-question improved answers."""
         data = request.json or {}
         user_id = data.get('user_id')
         session_id = data.get('session_id')
+        client_qa = data.get('qa_items') or []
         if not all([user_id, session_id]):
             return jsonify({'error': 'Missing fields'}), 400
-        result = test_manager.complete_interview(
-            int(user_id), _safe_session_id(session_id, int(user_id))[0]
-        )
+        resolved_sid, _ = _safe_session_id(session_id, int(user_id))
+        result = test_manager.complete_interview(int(user_id), resolved_sid)
+        if isinstance(result, dict) and not result.get('error'):
+            reviews = []
+            try:
+                sess_info = test_manager._get_session(int(user_id), resolved_sid)
+                td = sess_info['session'].get_test_data() if not sess_info.get('error') else {}
+                qs = td.get('questions') or []
+                ans_map = td.get('answers') or {}
+                total_items = max(len(qs), len(client_qa))
+                for idx in range(total_items):
+                    c_item = client_qa[idx] if idx < len(client_qa) else {}
+                    q_obj = qs[idx] if idx < len(qs) else {}
+                    a_obj = ans_map.get(str(idx)) or ans_map.get(idx) or {}
+                    q_text = (c_item.get('question') or q_obj.get('question') or '').strip()
+                    u_ans = (c_item.get('answer') or a_obj.get('answer') or '').strip()
+                    ev_obj = c_item.get('evaluation') or a_obj.get('evaluation') or {}
+                    if not q_text and not u_ans:
+                        continue
+                    improved = (
+                        ev_obj.get('improved_answer')
+                        or ev_obj.get('sample_answer')
+                        or ev_obj.get('model_answer')
+                        or ''
+                    ).strip()
+                    if not improved and getattr(test_manager.service, 'ai_engine', None) and q_text:
+                        try:
+                            imp_prompt = (
+                                "You are a UKVI Credibility Interview coach. Write a concise, natural, high-scoring (Band 8.5) "
+                                "first-person spoken response (3-4 sentences) for a genuine UK student visa applicant answering this question.\n"
+                                f"Question: {q_text}\n"
+                                f"Applicant's answer: {u_ans or '(no answer provided)'}\n"
+                                "Return ONLY the improved spoken answer text, no labels or quotes."
+                            )
+                            imp_res = test_manager.service.ai_engine.generate(imp_prompt, max_tokens=180)
+                            if isinstance(imp_res, dict):
+                                improved = (imp_res.get('text') or imp_res.get('content') or '').strip()
+                            elif isinstance(imp_res, str):
+                                improved = imp_res.strip()
+                        except Exception:
+                            pass
+                    reviews.append({
+                        'number': idx + 1,
+                        'question': q_text,
+                        'user_answer': u_ans or '(Not answered)',
+                        'score': round(float(ev_obj.get('overall_score') or 0), 1),
+                        'feedback': (ev_obj.get('feedback') or '').strip(),
+                        'improved_answer': improved,
+                    })
+            except Exception as _rev_err:
+                logger.warning('Could not build UKVI question reviews: %s', _rev_err)
+            ev_dict = result.get('evaluation') if isinstance(result.get('evaluation'), dict) else result
+            ev_dict['question_reviews'] = reviews
         return jsonify(result)
 
     @bp.route('/history/<int:user_id>', methods=['GET'])
