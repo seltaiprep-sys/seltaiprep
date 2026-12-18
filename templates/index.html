@@ -687,7 +687,7 @@
             <!-- ─── Login Form ─── -->
             <form class="auth-form active" id="login-form" method="POST" action="{{ url_for('login') }}" novalidate>
                 <input type="hidden" name="module" id="login-module-input" value="ielts">
-                <a href="/login/google?module={{ module|default('ielts') }}" class="btn btn-google">
+                <a id="google-login-btn" href="/login/google?module={{ module|default('ielts') }}" onclick="var m=(document.getElementById('login-module-input')||{}).value||'ielts';this.href='/login/google?module='+encodeURIComponent(m);" class="btn btn-google">
                     <i class="fab fa-google"></i> Sign in with Google
                 </a>
                 
