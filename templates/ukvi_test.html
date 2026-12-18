@@ -960,16 +960,14 @@ window.skipSilentQuestion = function () {
     if (window._ukviSkipLock && Date.now() < window._ukviSkipLock) return;
     window._ukviSkipLock = Date.now() + 1800;
 
-    // If user typed an answer → SUBMIT it (don't discard)
+    if (answerInput && !answerInput.value.trim() && typeof liveFinalText !== 'undefined' && liveFinalText.trim()) {
+        answerInput.value = liveFinalText.trim();
+    }
     var typed = (answerInput && answerInput.value) ? answerInput.value.trim() : '';
     if (typed) {
-        console.log('[UKVI] skipSilentQuestion: answer exists → submitting');
+        console.log('[UKVI] skipSilentQuestion: answer exists → submitting directly');
         if (timerInterval) clearInterval(timerInterval);
         if (prepTimerInterval) clearInterval(prepTimerInterval);
-        try { stopLiveTranscription(); } catch (e) {}
-        if (audioRecorder && audioRecorder.state === 'recording') {
-            try { audioRecorder.stop(); } catch (e) {}
-        }
         if (typeof submitManualText === 'function') {
             submitManualText();
             return;
@@ -980,13 +978,18 @@ window.skipSilentQuestion = function () {
     console.log('[UKVI] skipSilentQuestion: no answer → advancing');
     if (timerInterval) clearInterval(timerInterval);
     if (prepTimerInterval) clearInterval(prepTimerInterval);
-    if (isListening && recognition) { recognition.abort(); isListening = false; }
+    try { stopLiveTranscription(); } catch (e) {}
+    if (isListening && recognition) { try { recognition.abort(); } catch (e) {} isListening = false; }
     if (audioRecorder && audioRecorder.state === 'recording') {
         try { audioRecorder.stop(); } catch (e) {}
     }
     if (answerInput) answerInput.value = '';
     currentQ++;
-    showPhaseQuestion();
+    if (typeof questions !== 'undefined' && currentQ >= questions.length && typeof finishInterview === 'function') {
+        finishInterview();
+    } else {
+        showPhaseQuestion();
+    }
 };
 
 const $ = (id) => document.getElementById(id);
