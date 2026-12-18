@@ -2961,5 +2961,17 @@ body.typing-mode #status-text {
 
 <script src="/static/js/ui-haptics.js?v=1796973106" defer></script>
 <script src="/static/js/deepgram-live.js?v=20261218d"></script>
+<script>
+(function(){
+  try {
+    var pUrl = "{{ b2b_portal_url or (('/ukvi/track/' + (student.public_track_token or student.test_token)) if student is defined and student and (student.public_track_token or student.test_token) else '') }}";
+    if (pUrl) sessionStorage.setItem('b2b_portal_url', pUrl);
+    var saved = sessionStorage.getItem('b2b_portal_url');
+    if (saved && window.location.pathname === '/') {
+      window.location.replace(saved);
+    }
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>

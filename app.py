@@ -582,27 +582,20 @@ def enforce_b2b_student_sandbox():
             or p in ('/ukvi/test', '/ukvi/audio/submit', '/ukvi/subscription/status', '/api/deepgram/token', '/ws/transcribe', '/logout', '/ukvi/b2b/login', '/ukvi/institute/login', '/admin/login', '/health', '/favicon.ico')
             or p.startswith('/api/ukvi/')):
         return None
-    _track_sid = session.get('_b2b_student_id')
-    if not _track_sid:
-        for _sk, _sv in list(session.items()):
-            if _sk.startswith('_track_verified_') and _sv is True:
-                try:
-                    _track_sid = int(_sk.split('_track_verified_', 1)[1])
-                    break
-                except Exception:
-                    pass
-    if _track_sid or getattr(current_user, 'is_authenticated', False):
+    # Allow opening public '/' or new tabs freely; only keep active exam session clean
+    if p == '/':
+        return None
+    if getattr(current_user, 'is_authenticated', False):
         from modules.ukvi.models import UKVIB2BStudent as _B2BSandboxStu
-        _s = db.session.get(_B2BSandboxStu, _track_sid) if _track_sid else None
+        _s = None
+        if session.get('_b2b_student_id'):
+            _s = db.session.get(_B2BSandboxStu, session.get('_b2b_student_id'))
         if not _s and getattr(current_user, 'id', None):
             _s = _B2BSandboxStu.query.filter_by(ukvi_user_id=current_user.id).order_by(_B2BSandboxStu.id.desc()).first()
         if _s:
             _ptok = getattr(_s, 'public_track_token', None) or getattr(_s, 'test_token', None)
-            if _ptok:
+            if _ptok and p in ('/dashboard', '/ukvi', '/ukvi/dashboard'):
                 return redirect('/ukvi/track/' + _ptok)
-            session.pop('_b2b_student_id', None)
-            logout_user()
-            return None
     return None
 
 
