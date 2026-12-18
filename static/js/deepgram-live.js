@@ -25,7 +25,9 @@
 
     let stream = null;
     let ws = null;
-    let recorder = null;
+    let audioCtx = null;
+    let source = null;
+    let processor = null;
     let closed = false;
     let finalText = opts.initialText || '';
 
@@ -38,38 +40,51 @@
       } else {
         try {
           stream = await navigator.mediaDevices.getUserMedia({
-            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+            audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true, channelCount: 1 }
           });
         } catch (_e) {
           stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         }
       }
+
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      if (audioCtx.state === 'suspended') {
+        try { await audioCtx.resume(); } catch (e) {}
+      }
+      const sampleRate = Math.round(audioCtx.sampleRate || 48000);
+
       const rawLang = (opts.lang || 'en').trim();
       const lang = (rawLang.toLowerCase() === 'en-gb') ? 'en' : rawLang;
       const kwList = ['UKVI:2', 'CAS:2', 'IELTS:2', 'sponsor:1.5', 'tuition:1.5', 'Kathmandu:2', 'Nepal:2', 'visa:1.5', 'university:1.5', 'bachelor:1.5', 'masters:1.5'];
-      const kwParams = kwList.map(k => '&keywords=' + encodeURIComponent(k)).join('');
-      const url = 'wss://api.deepgram.com/v1/listen?model=nova-2&language=' + encodeURIComponent(lang) +
-                  '&smart_format=true&punctuate=true&interim_results=true&endpointing=700&utterance_end_ms=1200&vad_events=true&numerals=true' + kwParams;
+      const kwParams = kwList.map(k => '&keyterm=' + encodeURIComponent(k.split(':')[0])).join('');
+      const url = 'wss://api.deepgram.com/v1/listen?model=nova-3&language=' + encodeURIComponent(lang) +
+                  '&encoding=linear16&sample_rate=' + sampleRate + '&channels=1' +
+                  '&smart_format=true&punctuate=true&interim_results=true&endpointing=800&utterance_end_ms=1300&vad_events=true&numerals=true' + kwParams;
+
       ws = new WebSocket(url, ['token', key]);
+      ws.binaryType = 'arraybuffer';
 
       await new Promise((resolve, reject) => {
-        const t = setTimeout(() => reject(new Error('DG timeout')), 3500);
+        const t = setTimeout(() => reject(new Error('DG timeout')), 4000);
         ws.onopen = () => { clearTimeout(t); resolve(); };
         ws.onerror = (err) => { clearTimeout(t); reject(err); };
       });
 
-      const mime = (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported)
-        ? (MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
-          : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : ''))
-        : '';
-      if (!mime) throw new Error('WebM unsupported — use linear16 WS fallback');
-      recorder = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 128000 });
-
-      recorder.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0 && ws && ws.readyState === WebSocket.OPEN) {
-          ws.send(ev.data);
+      source = audioCtx.createMediaStreamSource(stream);
+      processor = audioCtx.createScriptProcessor(4096, 1, 1);
+      processor.onaudioprocess = (ev) => {
+        if (closed || !ws || ws.readyState !== WebSocket.OPEN) return;
+        const f32 = ev.inputBuffer.getChannelData(0);
+        const i16 = new Int16Array(f32.length);
+        for (let i = 0; i < f32.length; i++) {
+          const s = Math.max(-1, Math.min(1, f32[i]));
+          i16[i] = s < 0 ? (s * 0x8000) : (s * 0x7FFF);
         }
+        ws.send(i16.buffer);
       };
+      source.connect(processor);
+      processor.connect(audioCtx.destination);
 
       ws.onmessage = (msg) => {
         try {
@@ -92,13 +107,14 @@
         if (!closed && opts.onEnd) opts.onEnd();
       };
 
-      recorder.start(250);
       if (opts.onStart) opts.onStart();
 
       return {
         stop: function() {
           closed = true;
-          try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
+          try { if (processor) processor.disconnect(); } catch (e) {}
+          try { if (source) source.disconnect(); } catch (e) {}
+          try { if (audioCtx && audioCtx.state !== 'closed') audioCtx.close(); } catch (e) {}
           try { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'CloseStream' })); } catch (e) {}
           try { if (ws) ws.close(); } catch (e) {}
           try { if (stream) stream.getTracks().forEach(tr => tr.stop()); } catch (e) {}
@@ -106,6 +122,9 @@
         }
       };
     } catch (err) {
+      try { if (processor) processor.disconnect(); } catch (e) {}
+      try { if (source) source.disconnect(); } catch (e) {}
+      try { if (audioCtx && audioCtx.state !== 'closed') audioCtx.close(); } catch (e) {}
       try { if (ws) ws.close(); } catch (e) {}
       try { if (stream) stream.getTracks().forEach(tr => tr.stop()); } catch (e) {}
       return null;
