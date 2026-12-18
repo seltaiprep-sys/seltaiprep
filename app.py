@@ -1686,16 +1686,14 @@ def index():
                     logger.info(f'[Root] Cleared stale B2B session for user {current_user.id}')
             except Exception:
                 pass
-        from modules.ukvi.models import UKVIB2BStudent as _B2BRootStu
-        _r_stu = db.session.get(_B2BRootStu, session.get('_b2b_student_id')) if session.get('_b2b_student_id') else None
-        if not _r_stu and getattr(current_user, 'id', None):
-            _r_stu = _B2BRootStu.query.filter_by(ukvi_user_id=current_user.id).order_by(_B2BRootStu.id.desc()).first()
-        if _r_stu:
-            if getattr(_r_stu, 'test_url', None):
-                return redirect(_r_stu.test_url)
-            session.pop('_b2b_student_id', None)
-            logout_user()
-            return render_template('index.html')
+        # Only redirect to B2B student portal if explicitly inside an active UKVI B2B session
+        if session.get('selected_module') == 'ukvi' and session.get('_b2b_student_id'):
+            from modules.ukvi.models import UKVIB2BStudent as _B2BRootStu
+            _r_stu = db.session.get(_B2BRootStu, session.get('_b2b_student_id'))
+            if _r_stu:
+                _ptok = getattr(_r_stu, 'public_track_token', None) or getattr(_r_stu, 'test_token', None)
+                if _ptok:
+                    return redirect('/ukvi/track/' + _ptok)
         return redirect(url_for('dashboard'))
     return render_template('index.html')
 
