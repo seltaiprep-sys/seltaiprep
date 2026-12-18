@@ -149,6 +149,53 @@
     </form>
 </div>
 
+{% if not student.token_revoked and not student.token_used and not student.test_completed_at %}
+<div class="card" style="border: 1.5px solid #cbd5e1; background: #f8fafc;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h3 style="margin:0;color:#1e293b;font-size:16px;">📅 Change / Reschedule Test Date &amp; Time</h3>
+        <span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;">Free · Same Link · 0 Credits</span>
+    </div>
+    <p style="color:#64748b;font-size:12.5px;margin-bottom:14px;">
+        Need to move the interview time? Update the schedule below — the student's existing Portal link &amp; password stay unchanged.
+    </p>
+    <form method="POST" action="{{ url_for('ukvi_b2b_reschedule_student', student_id=student.id) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;">
+            <div>
+                <label style="display:block;font-size:11.5px;font-weight:600;color:#475569;margin-bottom:4px;">New Date *</label>
+                <input type="date" name="reschedule_date" required min="{{ today_date }}"
+                       style="width:100%;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff;">
+            </div>
+            <div>
+                <label style="display:block;font-size:11.5px;font-weight:600;color:#475569;margin-bottom:4px;">New Time *</label>
+                <input type="time" name="reschedule_time" required
+                       style="width:100%;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff;">
+            </div>
+            <div>
+                <label style="display:block;font-size:11.5px;font-weight:600;color:#475569;margin-bottom:4px;">Timezone *</label>
+                <select name="timezone" style="width:100%;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff;">
+                    <option value="NPT" selected>🇳🇵 Nepal (NPT, UTC+5:45)</option>
+                    <option value="IST">🇮🇳 India (IST, UTC+5:30)</option>
+                    <option value="GST">🇦🇪 Dubai (GST, UTC+4)</option>
+                    <option value="BST">🇬🇧 UK Summer (BST, UTC+1)</option>
+                    <option value="GMT">🇬🇧 UK Winter (GMT, UTC+0)</option>
+                    <option value="UTC">🌐 UTC</option>
+                </select>
+            </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#334155;cursor:pointer;">
+                <input type="checkbox" name="notify_student" value="1" checked style="width:16px;height:16px;">
+                📧 Send updated schedule email to student
+            </label>
+            <button type="submit" class="btn btn-primary btn-sm" style="padding:9px 18px;font-weight:700;">
+                📅 Update Date &amp; Time
+            </button>
+        </div>
+    </form>
+</div>
+{% endif %}
+
 {% if student.token_revoked or student.credit_refunded or student.token_used or student.test_completed_at %}
 <!-- ═══ REVOKED or COMPLETED — Schedule New Test ═══ -->
 <div class="card" style="background: {% if student.test_completed_at %}#f0fdf4{% else %}#fef2f2{% endif %}; border: 2px solid {% if student.test_completed_at %}#16a34a{% else %}#dc2626{% endif %};">

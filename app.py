@@ -9812,6 +9812,78 @@ if _B2B_AVAILABLE:
         return redirect(url_for('ukvi_b2b_students'))
 
 
+    @app.route('/ukvi/b2b/students/<int:student_id>/reschedule', methods=['POST'])
+    @_b2b_partner_required
+    def ukvi_b2b_reschedule_student(student_id):
+        """Update scheduled date/time for an active student test link without deducting credits"""
+        partner = _get_b2b_partner()
+        student = db.session.get(UKVIB2BStudent, student_id)
+        if not student or student.partner_id != partner.id:
+            abort(403)
+
+        if student.token_revoked or student.token_used or student.test_completed_at:
+            flash('Cannot reschedule a completed or cancelled test — use Schedule New Attempt instead.', 'warning')
+            return redirect(url_for('ukvi_b2b_student_detail', student_id=student.id))
+
+        date_str = (request.form.get('reschedule_date') or '').strip()
+        time_str = (request.form.get('reschedule_time') or '').strip()
+        tz_code = (request.form.get('timezone') or 'NPT').strip().upper()
+        if tz_code not in B2B_TIMEZONE_OFFSETS:
+            tz_code = 'NPT'
+
+        if not date_str or not time_str:
+            flash('Date and time are required to reschedule.', 'error')
+            return redirect(url_for('ukvi_b2b_student_detail', student_id=student.id))
+
+        try:
+            new_date, new_time = _b2b_local_to_utc(date_str, time_str, tz_code)
+        except ValueError:
+            flash('Invalid date/time format.', 'error')
+            return redirect(url_for('ukvi_b2b_student_detail', student_id=student.id))
+
+        new_dt = datetime.combine(new_date, new_time).replace(tzinfo=timezone.utc)
+        if new_dt < datetime.now(timezone.utc) - timedelta(minutes=5):
+            flash('Cannot schedule in the past (' + date_str + ' ' + time_str + ' ' + tz_code + ').', 'error')
+            return redirect(url_for('ukvi_b2b_student_detail', student_id=student.id))
+
+        student.scheduled_date = new_date
+        student.scheduled_time = new_time
+        db.session.commit()
+
+        if request.form.get('notify_student') == '1' and student.email:
+            try:
+                _h = request.host_url.rstrip('/')
+                if (os.environ.get('FLASK_ENV') == 'production'
+                        or os.environ.get('SESSION_COOKIE_SECURE', '').lower() == 'true'):
+                    _h = _h.replace('http://', 'https://', 1)
+                _ptok = getattr(student, 'public_track_token', None) or student.test_token
+                _plink = _h + url_for('ukvi_student_track', token=_ptok)
+                _body = (
+                    f"Hello {student.full_name},\n\n"
+                    f"Your UKVI Mock Interview schedule has been updated by {partner.name}:\n"
+                    f"  New Date & Time: {date_str} at {time_str} ({tz_code})\n\n"
+                    f"Student Portal Link (same password):\n{_plink}\n\n"
+                    f"Please complete the interview within 24 hours of the scheduled time.\n— {partner.name}"
+                )
+                _html = "<div style='font-family:sans-serif;line-height:1.6'>" + _body.replace("\n", "<br>") + "</div>"
+                _send_brevo_https(
+                    to_emails=student.email,
+                    subject=f"Updated UKVI Interview Schedule — {partner.name}",
+                    body_text=_body,
+                    body_html=_html,
+                    sender_email=partner.from_email or partner.smtp_user or partner.email,
+                    sender_name=partner.from_name or partner.name,
+                    bcc=partner.email if getattr(partner, 'email', None) else None,
+                )
+                flash(f'Schedule updated to {date_str} {time_str} ({tz_code}) and email sent to student ✅', 'success')
+            except Exception as _re:
+                logger.warning('Reschedule email failed: %s', _re)
+                flash(f'Schedule updated to {date_str} {time_str} ({tz_code}) ✅ (email notification skipped)', 'success')
+        else:
+            flash(f'Schedule updated to {date_str} {time_str} ({tz_code}) — same link active, 0 credits deducted ✅', 'success')
+
+        return redirect(url_for('ukvi_b2b_student_detail', student_id=student.id))
+
     @app.route('/ukvi/b2b/students/<int:student_id>/new-test', methods=['POST'])
     @_b2b_partner_required
     def ukvi_b2b_new_test_attempt(student_id):
