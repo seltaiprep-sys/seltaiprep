@@ -62,6 +62,31 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <div class="b">{% if student.test_completed_at %}✅ COMPLETED{% else %}{{ student.window_status|upper }}{% endif %}</div>
     </div>
 
+    <div class="card" style="border:2px solid #6366f1;background:linear-gradient(135deg,#eef2ff,#f5f3ff);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+                <h2 style="margin-bottom:4px;color:#312e81;">🎙️ UKVI Mock Interview</h2>
+                <div style="font-size:13px;color:#4b5563;">
+                    Attempts used: <strong>{{ student.attempt_count or 0 }} / {{ student.max_attempts or 5 }}</strong>
+                    {% if student.scheduled_date %} · Scheduled: <strong>{{ student.scheduled_date }}</strong>{% endif %}
+                </div>
+            </div>
+            <div>
+                {% if student.test_completed_at %}
+                    <span class="bdg verified" style="font-size:13px;padding:8px 14px;">✅ Interview Completed{% if student.result_score %} ({{ student.result_score }}){% endif %}</span>
+                {% elif student.token_revoked or student.token_used or (student.attempt_count or 0) >= (student.max_attempts or 5) %}
+                    <span class="bdg rejected" style="font-size:13px;padding:8px 14px;">⛔ Test Cancelled ({{ student.attempt_count or 0 }}/{{ student.max_attempts or 5 }} attempts)</span>
+                {% elif student.is_expired %}
+                    <span class="bdg rejected" style="font-size:13px;padding:8px 14px;">⏰ Window Expired</span>
+                {% else %}
+                    <a href="{{ student.test_url }}" style="display:inline-block;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;text-decoration:none;padding:11px 20px;border-radius:10px;font-weight:700;font-size:14px;box-shadow:0 4px 12px rgba(79,70,229,0.3);">
+                        🚀 Start UKVI Mock Test
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
     {% if next_step %}
     <div class="ns">
         <h3>➡️ Next Step</h3>

@@ -9396,16 +9396,16 @@ if _B2B_AVAILABLE:
                     if (os.environ.get("FLASK_ENV") == "production"
                             or os.environ.get("SESSION_COOKIE_SECURE", "").lower() == "true"):
                         _h = _h.replace("http://", "https://", 1)
-                    _link = _h + student.test_url
+                    _portal_tok = getattr(student, 'public_track_token', None) or student.test_token
+                    _link = _h + url_for('ukvi_student_track', token=_portal_tok)
                     _plain_body = (
                         f"Hello {student.full_name}," + chr(10)*2 +
-                        f"Your UKVI interview test is scheduled for:" + chr(10) +
-                        f"  {sched_date} at {sched_time} ({tz_code})" + chr(10)*2 +
-                        f"Test link:" + chr(10) + f"{_link}" + chr(10)*2 +
-                        f"Username: {username}" + chr(10) +
+                        f"Your UKVI Student Portal is ready (Mock Interview, Visa Documents & Application Tracker):" + chr(10) +
+                        f"{_link}" + chr(10)*2 +
+                        f"Scheduled Interview: {sched_date} at {sched_time} ({tz_code})" + chr(10) +
                         f"Password: {password}" + chr(10)*2 +
-                        f"Please complete the test within 24 hours of the scheduled time." + chr(10)*2 +
-                        f"? {partner.name}"
+                        f"Log in to your Student Portal to upload documents, track your visa progress, and start your UKVI Mock Interview." + chr(10)*2 +
+                        f"— {partner.name}"
                     )
                     _p_smtp_user = (partner.smtp_user or partner.from_email) if partner else None
                     _sent_via_inst = False
@@ -10813,6 +10813,7 @@ def ukvi_student_track(token):
                 # ─── SUCCESS ───
                 _track_login_limiter.reset(token)  # clear attempts
                 session[session_key] = True
+                session['b2b_verified_' + str(student.id)] = True
                 session.permanent = True
                 return redirect(url_for('ukvi_student_track', token=token))
             else:
@@ -10844,6 +10845,7 @@ def ukvi_student_track(token):
             attempts_left=attempts_left)
 
     # ─── VERIFIED: SHOW TRACK PORTAL ───
+    session['b2b_verified_' + str(student.id)] = True
     docs = UKVIB2BDocument.query.filter_by(student_id=student.id).order_by(
         UKVIB2BDocument.uploaded_at.desc()).all()
     events = UKVIB2BTimelineEvent.query.filter_by(student_id=student.id).order_by(
