@@ -579,7 +579,7 @@ def enforce_b2b_student_sandbox():
     p = request.path or '/'
     if (p.startswith('/static/') or p.startswith('/audio_cache/')
             or p.startswith('/ukvi/b2b/test/') or p.startswith('/ukvi/track/')
-            or p in ('/ukvi/test', '/ukvi/audio/submit', '/logout', '/ukvi/b2b/login', '/ukvi/institute/login', '/admin/login', '/health', '/favicon.ico')
+            or p in ('/ukvi/test', '/ukvi/audio/submit', '/ukvi/subscription/status', '/api/deepgram/token', '/ws/transcribe', '/logout', '/ukvi/b2b/login', '/ukvi/institute/login', '/admin/login', '/health', '/favicon.ico')
             or p.startswith('/api/ukvi/')):
         return None
     if getattr(current_user, 'is_authenticated', False):
