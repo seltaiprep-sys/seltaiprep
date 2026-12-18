@@ -10245,17 +10245,25 @@ if _B2B_AVAILABLE:
                 error='Expired',
                 message='Your 24-hour window has passed.'), 403
         
-        # ── Increment attempt count (NEW) ──
-        if request.args.get('resume') == '1' or not student.test_started_at:
-            student.test_started_at = datetime.now(timezone.utc)
-            # Increment attempt count for this fresh session
-            student.attempt_count = (student.attempt_count or 0) + 1
-            logger.info(f'B2B attempt {student.attempt_count}/{student.max_attempts or 5} for student #{student.id}')
-                # If this was the last attempt, mark token used
-            if student.attempt_count >= (student.max_attempts or 5):
+        _max_att = student.max_attempts or 5
+        _curr_att = student.attempt_count or 0
+        if student.token_revoked or student.token_used or _curr_att >= _max_att:
+            if not student.token_revoked:
+                student.token_revoked = True
                 student.token_used = True
-                logger.info(f'Student #{student.id} exhausted all attempts')
-            db.session.commit()
+                db.session.commit()
+            return render_template('ukvi_b2b/test_error.html',
+                error='Test Cancelled',
+                message=f'Maximum {_max_att} attempts reached. This test link has been cancelled — please contact your consultancy.'), 403
+
+        # ── Increment attempt count on every test entry ──
+        student.test_started_at = datetime.now(timezone.utc)
+        student.attempt_count = _curr_att + 1
+        logger.info(f'B2B attempt {student.attempt_count}/{_max_att} for student #{student.id}')
+        if student.attempt_count >= _max_att:
+            student.token_used = True
+            logger.info(f'Student #{student.id} reached final attempt ({student.attempt_count}/{_max_att})')
+        db.session.commit()
         
         ukvi_user = db.session.get(UKVIUser, student.ukvi_user_id) if student.ukvi_user_id else None
         if ukvi_user:
