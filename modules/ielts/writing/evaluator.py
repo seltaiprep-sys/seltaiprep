@@ -647,11 +647,12 @@ class EssayEvaluator:
             if warning not in result['weaknesses']:
                 result['weaknesses'].append(warning)
 
-        # Apply base band + penalty, then ceiling
+        # Apply base band + penalty, then ceiling (never 0.0 for genuine >=5 word responses)
         base_band = result.get('overall_band', 6.0)
-        final_band = base_band - total_penalty
+        final_band = base_band - min(total_penalty, 3.0)
         final_band = min(final_band, cap)
-        final_band = max(0.0, min(9.0, final_band))
+        min_floor = 2.5 if word_count >= 15 else (2.0 if word_count >= 5 else 0.0)
+        final_band = max(min_floor, min(9.0, final_band))
 
         feedback_parts = self._generate_feedback(task_type, checks_results, warnings)
         if memorization_check['is_memorized']:
