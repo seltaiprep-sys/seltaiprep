@@ -1831,7 +1831,7 @@ function finishPhaseInterview() {
         .then(r => r.json())
         .then(data => {
             if (data.error) { alert('Finish error: ' + data.error); return; }
-            const ev = data.evaluation || {};
+            const ev = (data.evaluation && typeof data.evaluation === 'object') ? data.evaluation : data;
             resultPrediction.textContent = ev.prediction || 'Completed';
             resultScore.textContent = (ev.overall_score !== undefined && ev.overall_score !== null) ? Number(ev.overall_score).toFixed(1) + '/9' : '--';
             resultCredibility.textContent = (ev.credibility_avg !== undefined && ev.credibility_avg !== null) ? Number(ev.credibility_avg).toFixed(0) + '%' : '--';
