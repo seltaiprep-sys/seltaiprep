@@ -2567,7 +2567,16 @@
                 }
                 allQ.sort((a, b) => a.globalNumber - b.globalNumber);
 
-                const correctAnswers = data.correct_answers || {};
+                const correctAnswers = data.correct_answers || data.answers || {};
+                const qResults = Array.isArray(data.question_results) ? data.question_results : (Array.isArray(data.results) ? data.results : []);
+                const qResMap = {};
+                qResults.forEach(r => {
+                    if (!r) return;
+                    if (r.id !== undefined) qResMap[String(r.id)] = r;
+                    if (r.question_id !== undefined) qResMap[String(r.question_id)] = r;
+                    if (r.number !== undefined) qResMap[String(r.number)] = r;
+                    if (r.question_number !== undefined) qResMap[String(r.question_number)] = r;
+                });
                 let reviewHtml = '';
                 let lastSectionShown = 0;
 
@@ -2575,9 +2584,14 @@
                     const qId = q.id;
                     const qNumber = q.globalNumber;
                     const qText = q.text || q.question || `Question ${qNumber}`;
-                    const userAns = mergedAnswers[qId] || '';
-                    const correctAns = correctAnswers[qId] || '';
-                    const isCorrect = userAns && correctAns && userAns.toLowerCase() === correctAns.toLowerCase();
+                    const resRow = qResMap[String(qId)] || qResMap[String(qNumber)] || qResMap[String(q.number)] || {};
+                    const rawUser = mergedAnswers[qId] ?? mergedAnswers[String(qNumber)] ?? mergedAnswers[String(q.number)] ?? resRow.user_answer ?? '';
+                    const userAns = Array.isArray(rawUser) ? rawUser.join(', ') : String(rawUser || '');
+                    const rawCorr = correctAnswers[qId] ?? correctAnswers[String(qNumber)] ?? correctAnswers[String(q.number)] ?? correctAnswers['q' + qNumber] ?? resRow.correct_answer ?? resRow.answer ?? q.answer ?? q.correct_answer ?? '';
+                    const correctAns = Array.isArray(rawCorr) ? rawCorr.join(' / ') : String(rawCorr || '');
+                    const isCorrect = (typeof resRow.is_correct === 'boolean')
+                        ? resRow.is_correct
+                        : Boolean(userAns && correctAns && userAns.trim().toLowerCase() === correctAns.trim().toLowerCase());
                     const isUnanswered = !userAns;
                     const options = q.options || [];
                     const isMap = q.type === 'map_labeling' && Array.isArray(q.map_locations) && q.map_locations.length > 0;
