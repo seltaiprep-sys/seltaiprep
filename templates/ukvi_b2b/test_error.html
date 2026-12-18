@@ -173,9 +173,15 @@
            target="_blank" rel="noopener">
             💬 Contact Institute on WhatsApp
         </a>
+        {% if student and (student.public_track_token or student.test_token) %}
+        <a href="/ukvi/track/{{ student.public_track_token or student.test_token }}" class="btn btn-primary">
+            🏠 Home (Student Portal)
+        </a>
+        {% else %}
         <a href="/" class="btn btn-primary">
             🏠 Home
         </a>
+        {% endif %}
     </div>
 
     <div class="footer-note">

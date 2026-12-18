@@ -590,11 +590,17 @@ def enforce_b2b_student_sandbox():
         if not _s and getattr(current_user, 'id', None):
             _s = _B2BSandboxStu.query.filter_by(ukvi_user_id=current_user.id).order_by(_B2BSandboxStu.id.desc()).first()
         if _s:
-            if getattr(_s, 'test_url', None):
+            _is_done = bool(
+                getattr(_s, 'token_used', False)
+                or getattr(_s, 'token_revoked', False)
+                or getattr(_s, 'is_expired', False)
+                or getattr(_s, 'test_completed_at', None)
+            )
+            if not _is_done and getattr(_s, 'test_url', None):
                 return redirect(_s.test_url)
             session.pop('_b2b_student_id', None)
             logout_user()
-            return redirect(url_for('login'))
+            return None
     return None
 
 
@@ -10248,7 +10254,7 @@ if _B2B_AVAILABLE:
                 scheduled_npt=sched_npt)
         
         if student.is_expired:
-            return render_template('ukvi_b2b/test_error.html',
+            return render_template('ukvi_b2b/test_error.html', student=student,
                 error='Expired',
                 message='Your 24-hour window has passed.'), 403
         
@@ -10259,7 +10265,7 @@ if _B2B_AVAILABLE:
                 student.token_revoked = True
                 student.token_used = True
                 db.session.commit()
-            return render_template('ukvi_b2b/test_error.html',
+            return render_template('ukvi_b2b/test_error.html', student=student,
                 error='Test Cancelled',
                 message=f'Maximum {_max_att} attempts reached. This test link has been cancelled — please contact your consultancy.'), 403
 
