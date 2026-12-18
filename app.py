@@ -1668,8 +1668,10 @@ def splash():
 
 @app.route('/')
 def index():
-    """Homepage — redirect logged-in users to dashboard, else show login."""
+    """Homepage — always render module selection when B2B student or unauthenticated."""
     if current_user.is_authenticated:
+        if session.get('_b2b_student_id') or session.get('selected_module') == 'ukvi':
+            return render_template('index.html')
         # Defensive: clear stale B2B session on root entry
         _b2b_sid = session.get('_b2b_student_id')
         if _b2b_sid:
