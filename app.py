@@ -586,16 +586,18 @@ def enforce_b2b_student_sandbox():
     if p == '/':
         return None
     if getattr(current_user, 'is_authenticated', False):
-        from modules.ukvi.models import UKVIB2BStudent as _B2BSandboxStu
-        _s = None
-        if session.get('_b2b_student_id'):
-            _s = db.session.get(_B2BSandboxStu, session.get('_b2b_student_id'))
-        if not _s and getattr(current_user, 'id', None):
-            _s = _B2BSandboxStu.query.filter_by(ukvi_user_id=current_user.id).order_by(_B2BSandboxStu.id.desc()).first()
-        if _s:
-            _ptok = getattr(_s, 'public_track_token', None) or getattr(_s, 'test_token', None)
-            if _ptok and p in ('/dashboard', '/ukvi', '/ukvi/dashboard'):
-                return redirect('/ukvi/track/' + _ptok)
+        _active_mod = session.get('selected_module', 'ielts')
+        if _active_mod == 'ukvi' or session.get('_b2b_student_id'):
+            from modules.ukvi.models import UKVIB2BStudent as _B2BSandboxStu
+            _s = None
+            if session.get('_b2b_student_id'):
+                _s = db.session.get(_B2BSandboxStu, session.get('_b2b_student_id'))
+            if not _s and _active_mod == 'ukvi' and getattr(current_user, 'id', None):
+                _s = _B2BSandboxStu.query.filter_by(ukvi_user_id=current_user.id).order_by(_B2BSandboxStu.id.desc()).first()
+            if _s:
+                _ptok = getattr(_s, 'public_track_token', None) or getattr(_s, 'test_token', None)
+                if _ptok and p in ('/dashboard', '/ukvi', '/ukvi/dashboard'):
+                    return redirect('/ukvi/track/' + _ptok)
     return None
 
 
@@ -2590,49 +2592,76 @@ def dashboard():
 
 
 
+def _google_redirect_uri():
+    scheme = 'http' if request.host.startswith(('localhost', '127.0.0.1')) else 'https'
+    return url_for('google_authorized', _external=True, _scheme=scheme)
+
+
 @app.route('/login/google')
 def google_login():
-    module = request.args.get('module', 'ielts')
+    from urllib.parse import urlencode
+    module = (request.args.get('module') or session.get('selected_module') or 'ielts').strip().lower()
+    if module not in ('ielts', 'pte', 'ukvi'):
+        module = 'ielts'
+    session['selected_module'] = module
     os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1' if os.environ.get('FLASK_ENV') == 'development' else ''
-    redirect_uri = url_for('google_authorized', _external=True)
-    auth_url = f'https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id={GOOGLE_CLIENT_ID}&redirect_uri={redirect_uri}&scope=openid email profile&prompt=consent&access_type=offline&state={module}'
-    return redirect(auth_url)
+    params = urlencode({
+        'response_type': 'code',
+        'client_id': GOOGLE_CLIENT_ID,
+        'redirect_uri': _google_redirect_uri(),
+        'scope': 'openid email profile',
+        'prompt': 'select_account',
+        'access_type': 'offline',
+        'state': module,
+    })
+    return redirect(f'https://accounts.google.com/o/oauth2/v2/auth?{params}')
 
 
 @app.route('/login/google/authorized')
 def google_authorized():
     try:
-        module = request.args.get('state', 'ielts')
-        if module not in ['ielts', 'pte', 'ukvi']:
+        module = (request.args.get('state') or session.get('selected_module') or 'ielts').strip().lower()
+        if module not in ('ielts', 'pte', 'ukvi'):
             module = 'ielts'
         User = get_user_model(module)
         code = request.args.get('code')
-        redirect_uri = url_for('google_authorized', _external=True)
+        if not code:
+            raise Exception(f"Missing authorization code: {request.args.get('error', 'unknown')}")
         token_resp = requests.post('https://oauth2.googleapis.com/token', data={
             'code': code,
             'client_id': GOOGLE_CLIENT_ID,
             'client_secret': GOOGLE_CLIENT_SECRET,
-            'redirect_uri': redirect_uri,
-            'grant_type': 'authorization_code'
-        })
+            'redirect_uri': _google_redirect_uri(),
+            'grant_type': 'authorization_code',
+        }, timeout=15)
         token_json = token_resp.json()
         access_token = token_json.get('access_token')
         if not access_token:
-            raise Exception('No access token')
-        data = requests.get('https://www.googleapis.com/oauth2/v1/userinfo', headers={'Authorization': f'Bearer {access_token}'}).json()
-        email = data.get('email')
-        name = data.get('name', email.split('@')[0])
-        google_id = data.get('id')
-        user = User.query.filter_by(google_id=google_id).first()
+            raise Exception(f"No access token: {token_json}")
+        data = requests.get(
+            'https://www.googleapis.com/oauth2/v1/userinfo',
+            headers={'Authorization': f'Bearer {access_token}'},
+            timeout=15,
+        ).json()
+        email = (data.get('email') or '').strip().lower()
+        if not email:
+            raise Exception('Google account did not return an email address')
+        base_name = (data.get('name') or email.split('@')[0]).strip()[:40]
+        google_id = str(data.get('id') or '')
+        user = User.query.filter_by(google_id=google_id).first() if google_id else None
         if not user:
             user = User.query.filter_by(email=email).first()
             if not user:
-                user = User(username=name, email=email, google_id=google_id)
+                uname = base_name
+                if User.query.filter_by(username=uname).first():
+                    uname = f"{base_name}_{secrets.token_hex(2)}"
+                user = User(username=uname, email=email, google_id=google_id)
                 user.set_password(secrets.token_hex(32))
                 db.session.add(user)
                 db.session.commit()
             else:
-                user.google_id = google_id
+                if google_id:
+                    user.google_id = google_id
                 db.session.commit()
         session.clear()
         session['selected_module'] = module
@@ -2641,7 +2670,8 @@ def google_authorized():
         log_user_activity(user.id, 'login', {'method': 'google', 'module': module})
         return redirect(url_for('dashboard'))
     except Exception as e:
-        logger.error(f"Google auth failed: {e}")
+        logger.error(f"Google auth failed: {e}", exc_info=True)
+        flash('Google sign-in failed — please try again.', 'error')
         return redirect(url_for('login'))
 
 
