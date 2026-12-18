@@ -663,20 +663,31 @@
                 <div class="section-label" style="margin-top:18px;">📝 Questions, Your Answers &amp; Improved Sample Answers</div>
                 <div id="qa-review-list" style="display:flex;flex-direction:column;gap:12px;margin-top:8px;"></div>
                 <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;">
-                    {% if b2b_portal_url %}
-                    <button class="btn btn-primary" id="restart-btn" style="display:none;"></button>
-                    <a href="{{ b2b_portal_url }}" class="btn btn-primary" style="flex:1; text-decoration:none; justify-content:center;">
-                        🏠 Exit Session &amp; Return to Student Portal
-                    </a>
-                    {% else %}
-                    <button class="btn btn-primary" id="restart-btn" style="flex:1;">
+                    <button class="btn btn-primary" id="restart-btn" style="flex:1; {% if b2b_portal_url or b2b_mode %}display:none;{% endif %}">
                         🔄 Another Interview
                     </button>
-                    <a href="/ukvi/dashboard" class="btn btn-ghost" style="flex:1; text-decoration:none;">
-                        📜 Dashboard
+                    <a id="results-exit-link"
+                       href="{{ b2b_portal_url or '/ukvi/dashboard' }}"
+                       onclick="try{var u=sessionStorage.getItem('b2b_portal_url');if(u){this.href=u;}}catch(e){}"
+                       class="btn btn-primary"
+                       style="flex:1; text-decoration:none; justify-content:center;">
+                        {% if b2b_portal_url or b2b_mode %}🏠 Exit Session &amp; Return to Student Portal{% else %}📜 Dashboard{% endif %}
                     </a>
-                    {% endif %}
                 </div>
+                <script>
+                (function(){
+                    try {
+                        var u = "{{ b2b_portal_url or '' }}" || sessionStorage.getItem('b2b_portal_url');
+                        var a = document.getElementById('results-exit-link');
+                        var r = document.getElementById('restart-btn');
+                        if (u && a) {
+                            a.href = u;
+                            a.textContent = '🏠 Exit Session & Return to Student Portal';
+                            if (r) r.style.display = 'none';
+                        }
+                    } catch (e) {}
+                })();
+                </script>
             </div>
         </div>
     </div>
