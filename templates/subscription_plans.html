@@ -602,10 +602,17 @@
         // Client-side price update (percent or fixed)
         // ─────────────────────────────────────────────────────
         function updateCardPricesClientSide(coupon) {
+            const allowedStr = (coupon.applicable_plans || 'all').toLowerCase().trim();
+            const allowedList = allowedStr === 'all' ? null : allowedStr.split(',').map(s => s.trim()).filter(Boolean);
             document.querySelectorAll('.plan-card').forEach(card => {
                 const priceEl = card.querySelector('.price-value');
                 const orig = parseInt(card.dataset.originalPrice || '0', 10);
+                const planKey = card.dataset.planKey;
                 if (!priceEl || !orig) return;
+                if (allowedList && !allowedList.includes(planKey)) {
+                    priceEl.textContent = orig;
+                    return;
+                }
 
                 let disc = 0;
                 if (coupon.discount_type === 'percent') {

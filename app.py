@@ -3200,6 +3200,8 @@ def api_apply_coupon():
         'original_amount': int(original_amount),
         'discount_amount': int(disc),
         'final_amount': int(final_amount),
+        'applicable_plans': (coupon.applicable_plans or 'all').lower().strip(),
+        'applicable_modules': (coupon.applicable_modules or 'all').lower().strip(),
     })
 
 
