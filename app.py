@@ -2545,13 +2545,7 @@ def dashboard():
         except Exception as _e:
             logger.warning(f'[Dashboard] B2B validate failed: {_e}')
 
-    # Reset selected_module if user has no B2B session
-    if session.get('selected_module') == 'ukvi' and not _b2b_sid:
-        session['selected_module'] = 'ielts'
-        logger.info(
-            f'[Dashboard] Reset selected_module ukvi→ielts for user '
-            f'{current_user.id} (not a B2B student)'
-        )
+    # Allow B2C UKVI users into /dashboard with selected_module == 'ukvi'
 
     q_module = request.args.get('module')
     if q_module in ('ielts', 'pte', 'ukvi'):
