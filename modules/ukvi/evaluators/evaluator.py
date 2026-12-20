@@ -171,6 +171,7 @@ class UKVIEvaluator:
             'genuineness_flags': genuineness['flags'],
             'genuineness_score': genuineness['score'],
             'feedback': feedback,
+            'improved_answer': language.get('improved_answer', ''),
             'word_count': len(answer.split()),
             'category': category,
         }
@@ -272,27 +273,26 @@ class UKVIEvaluator:
         if self.ai:
             try:
                 prompt = (
-                    "You are an IELTS Speaking examiner. Score this answer on 4 criteria, "
-                    "each 0-9 with 0.5 increments.\n\n"
+                    "You are a senior Student Visa Officer & IELTS Speaking examiner. Evaluate this spoken visa interview answer.\n\n"
                     f"Question: {question}\n"
                     f"Answer: {answer}\n\n"
+                    "REGIONAL CONTEXT (IMPORTANT): Commercial banks in Nepal such as NIC Asia Bank (NICA), Nabil Bank, Global IME Bank, "
+                    "Nepal Investment Mega Bank (NIMB), Sanima Bank, Siddhartha Bank, Everest Bank, Laxmi Sunrise Bank, Prabhu Bank, "
+                    "Rastriya Banijya Bank, NMB Bank, Kumari Bank, Citizens Bank, Prime Bank, SBI Nepal, and Standard Chartered Nepal "
+                    "are 100% real, licensed Class-A banks. Also 'Lakhs' (1 Lakh = 100,000 NPR, e.g. 50L = 5,000,000 NPR), 'Crores', "
+                    "and Bikram Sambat (B.S.) dates (e.g. 2078 B.S. = 2021/2022 A.D.) are authentic South Asian financial/calendar terms — "
+                    "NEVER flag them as fake or fabricated.\n\n"
                     "Return ONLY valid JSON:\n"
-                    '{"fluency": <n>, "grammar": <n>, "vocabulary": <n>, '
-                    '"coherence": <n>, '
-                    '"genuineness": <0-100>, '  # 0=memorized, 100=spontaneous
+                    '{"fluency": <n>, "grammar": <n>, "vocabulary": <n>, "coherence": <n>, '
+                    '"genuineness": <0-100>, '
                     '"genuineness_reason": "<short>", '
-                    '"feedback": "<one sentence>"}\n\n'
-                    "Rubric:\n"
-                    "- fluency: hesitation, pace, natural flow\n"
-                    "- grammar: tense accuracy, sentence structure, complex forms\n"
-                    "- vocabulary: range, precision, idiomatic use\n"
-                    "- coherence: logical flow, connectors, complete thoughts\n\n"
+                    '"feedback": "<one concise actionable sentence>", '
+                    '"improved_answer": "<natural Band 8.5 visa-officer-ready sample answer in 2-3 clear sentences>"}\n\n'
                     "CALIBRATION:\n"
                     "- Short but grammatically correct answers = 6.0-6.5 (not 5.0)\n"
                     "- Errors that don't impede = 5.5-6.0\n"
                     "- Frequent errors with comprehension issues = 4.5-5.5\n"
-                    "- Only score below 4.5 for severe breakdown\n\n"
-                    "Do NOT base scores on word count. Score on actual language quality."
+                    "- Score on actual language quality and visa credibility, not word count."
                 )
                 result = self._call_ai_json(prompt)
                 if result and all(k in result for k in IELTS_CRITERIA):
@@ -301,6 +301,7 @@ class UKVIEvaluator:
                         sum(scores[k] for k in IELTS_CRITERIA) / 4, 1
                     )
                     scores['feedback'] = result.get('feedback', '')
+                    scores['improved_answer'] = (result.get('improved_answer') or '').strip()
                     # Capture genuineness from combined prompt
                     if 'genuineness' in result:
                         scores['ai_genuineness'] = self._clamp(result['genuineness'], 0, 100)

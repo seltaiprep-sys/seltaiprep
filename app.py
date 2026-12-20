@@ -5346,6 +5346,7 @@ def ukvi_results_page():
         ev = entry.get('evaluation') or {}
         q_score = ev.get('overall_score')
         q_fb = ev.get('feedback') or ''
+        q_imp = ev.get('improved_answer') or entry.get('improved_answer') or ''
         flags = ev.get('genuineness_flags') or []
         flag_str = ' • '.join(str(f) for f in flags if f)
 
@@ -5360,8 +5361,9 @@ def ukvi_results_page():
             <div style="font-size:13px;color:#cbd5e1;background:rgba(30,41,59,0.8);padding:10px 12px;border-radius:8px;margin-bottom:6px;">
                 <strong style="color:#94a3b8;">Your Answer:</strong> {_html.escape(str(u_ans))}
             </div>
-            {f'<div style="font-size:12.5px;color:#fde68a;margin-bottom:4px;">💡 <strong>Feedback:</strong> {_html.escape(str(q_fb))}</div>' if q_fb else ''}
-            {f'<div style="font-size:12px;color:#fca5a5;">🚩 <strong>Officer Note:</strong> {_html.escape(flag_str)}</div>' if flag_str else ''}
+            {f'<div style="font-size:12.5px;color:#fde68a;margin-bottom:6px;">💡 <strong>Feedback:</strong> {_html.escape(str(q_fb))}</div>' if q_fb else ''}
+            {f'<div style="font-size:12px;color:#fca5a5;margin-bottom:6px;">🚩 <strong>Officer Note:</strong> {_html.escape(flag_str)}</div>' if flag_str else ''}
+            {f'<div style="font-size:13px;color:#d1fae5;background:rgba(16,185,129,0.14);border-left:3px solid #10b981;padding:10px 12px;border-radius:8px;"><strong style="color:#34d399;">✨ Improved Sample Answer (Band 8.5):</strong> {_html.escape(str(q_imp))}</div>' if q_imp else ''}
         </div>'''
 
     if not cards_html:
