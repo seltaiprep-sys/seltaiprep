@@ -468,6 +468,8 @@ def unauthorized():
 @login_manager.user_loader
 def load_user(user_id):
     module = session.get('selected_module', 'ielts')
+    if module == 'ukvi' and request.args.get('stay_dashboard') != '1':
+        return redirect(url_for('ukvi_test_page'))
     User = get_user_model(module)
     return db.session.get(User, int(user_id))
 

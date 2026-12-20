@@ -1687,8 +1687,9 @@ function _ukviStartFallbackSTT() {
                 return;
             }
             if (event.error === 'network') {
-                manualSubmit.style.display = 'block';
-                statusText.textContent = '⚠️ Network issue — typing mode';
+                console.warn('[Live] Web Speech network error → switching to Deepgram server STT');
+                try { recognition.abort(); } catch (e) {}
+                startIOSStreamingSTT();
             }
         };
         recognition.onend = () => {
@@ -2569,7 +2570,12 @@ body.typing-mode #status-text {
         return b;
     }
 
+    try { localStorage.removeItem('ukvi_mic_broken'); } catch (e) {}
     function showTypingBanner() {
+        var prof = document.getElementById('step-profile');
+        if (prof && prof.style.display !== 'none') {
+            return;
+        }
         var b = ensureBanner();
         b.className = 'typing';
         b.innerHTML =
