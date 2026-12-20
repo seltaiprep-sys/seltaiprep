@@ -91,11 +91,14 @@ class UKVITestManager:
 
         evaluation['category'] = category
 
-        # ─── Step 2: Follow-up question (AI only) ───
+        # ─── Step 2: Follow-up question (capped at max 2 per interview so total stays 14-16 Qs / ~15 mins) ───
         next_question = None
         try:
-            # Skip follow-up if contradictions detected — evaluate first
-            if not evaluation.get('contradictions'):
+            prior_turns = len(conversation_history or [])
+            gen_score = evaluation.get('genuineness_score', 100)
+            wc = evaluation.get('word_count', len((answer or '').split()))
+            # Only ask a follow-up if < 15 total turns so far, no contradictions, and answer was genuinely vague/short
+            if prior_turns < 15 and not evaluation.get('contradictions') and (wc < 8 or gen_score < 55):
                 # Build history
                 history_text = ''
                 if conversation_history:
@@ -284,9 +287,15 @@ Do NOT output anything else.
         session_obj.last_updated = datetime.now(timezone.utc)
         self.db.session.commit()
 
+        existing_followups = sum(1 for v in answers.values() if isinstance(v, dict) and v.get('is_followup'))
+        if existing_followups >= 2:
+            next_question = None
         follow_up_added = bool(next_question)
         if follow_up_added:
-            logger.info(f"Generated context-aware follow-up: {next_question}")
+            answers[str(question_index)]['is_followup'] = True
+            session_obj.set_answers(answers)
+            self.db.session.commit()
+            logger.info(f"Generated context-aware follow-up ({existing_followups + 1}/2): {next_question}")
 
         return {
             'question_index': question_index,
