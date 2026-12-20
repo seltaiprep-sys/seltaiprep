@@ -259,20 +259,72 @@
                         </div>
 
                         <div class="form-group">
-                            <label>Applicable Modules</label>
-                            <input type="text" name="applicable_modules"
-                                   placeholder="all OR ielts,pte"
-                                   value="all">
-                            <div class="form-hint">Comma separated: ielts, pte, ukvi</div>
+                            <label>Applicable Modules (कुन मोड्युलमा लागू गर्ने?)</label>
+                            <input type="hidden" name="applicable_modules" id="applicable_modules_val" value="all">
+                            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+                                <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-weight:600;background:#f8fafc;">
+                                    <input type="checkbox" id="mod_all" checked onchange="syncCouponTargets('mod')"> 🌐 All Modules
+                                </label>
+                                <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-weight:600;background:#fff;">
+                                    <input type="checkbox" class="mod-cb" value="ielts" onchange="syncCouponTargets('mod', this)"> 🎧 IELTS
+                                </label>
+                                <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-weight:600;background:#fff;">
+                                    <input type="checkbox" class="mod-cb" value="pte" onchange="syncCouponTargets('mod', this)"> 🎤 PTE
+                                </label>
+                                <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-weight:600;background:#fff;">
+                                    <input type="checkbox" class="mod-cb" value="ukvi" onchange="syncCouponTargets('mod', this)"> 🌍 Visa Interview (UKVI)
+                                </label>
+                            </div>
+                            <div class="form-hint" id="mod_hint">Selected: <strong>all</strong> (All Modules)</div>
                         </div>
 
                         <div class="form-group">
-                            <label>Applicable Plans</label>
-                            <input type="text" name="applicable_plans"
-                                   placeholder="all OR 7days,30days"
-                                   value="all">
-                            <div class="form-hint">1day, 7days, 15days, 30days, 45days</div>
+                            <label>Subscription Plan Type (कुन प्लानमा लागू गर्ने?)</label>
+                            <input type="hidden" name="applicable_plans" id="applicable_plans_val" value="all">
+                            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+                                <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-weight:600;background:#f8fafc;">
+                                    <input type="checkbox" id="plan_all" checked onchange="syncCouponTargets('plan')"> ♾️ All Plans
+                                </label>
+                                <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-weight:600;background:#fff;">
+                                    <input type="checkbox" class="plan-cb" value="1day" onchange="syncCouponTargets('plan', this)"> 1 Day
+                                </label>
+                                <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-weight:600;background:#fff;">
+                                    <input type="checkbox" class="plan-cb" value="7days" onchange="syncCouponTargets('plan', this)"> 7 Days
+                                </label>
+                                <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-weight:600;background:#fff;">
+                                    <input type="checkbox" class="plan-cb" value="15days" onchange="syncCouponTargets('plan', this)"> 15 Days
+                                </label>
+                                <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-weight:600;background:#fff;">
+                                    <input type="checkbox" class="plan-cb" value="30days" onchange="syncCouponTargets('plan', this)"> 30 Days (1 Month)
+                                </label>
+                                <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-weight:600;background:#fff;">
+                                    <input type="checkbox" class="plan-cb" value="45days" onchange="syncCouponTargets('plan', this)"> 45 Days
+                                </label>
+                            </div>
+                            <div class="form-hint" id="plan_hint">Selected: <strong>all</strong> (All Subscription Plans)</div>
                         </div>
+                        <script>
+                        function syncCouponTargets(kind, clickedEl) {
+                            const allCb = document.getElementById(kind === 'mod' ? 'mod_all' : 'plan_all');
+                            const itemCbs = Array.from(document.querySelectorAll(kind === 'mod' ? '.mod-cb' : '.plan-cb'));
+                            const hiddenEl = document.getElementById(kind === 'mod' ? 'applicable_modules_val' : 'applicable_plans_val');
+                            const hintEl = document.getElementById(kind === 'mod' ? 'mod_hint' : 'plan_hint');
+                            if (!clickedEl && allCb.checked) {
+                                itemCbs.forEach(cb => cb.checked = false);
+                            } else if (clickedEl && clickedEl.checked) {
+                                allCb.checked = false;
+                            }
+                            const chosen = itemCbs.filter(cb => cb.checked).map(cb => cb.value);
+                            if (chosen.length === 0) {
+                                allCb.checked = true;
+                                hiddenEl.value = 'all';
+                                hintEl.innerHTML = 'Selected: <strong>all</strong>';
+                            } else {
+                                hiddenEl.value = chosen.join(',');
+                                hintEl.innerHTML = 'Selected: <strong>' + chosen.join(', ') + '</strong>';
+                            }
+                        }
+                        </script>
 
                         <div class="form-row">
                             <div class="form-group">
