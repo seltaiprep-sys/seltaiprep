@@ -523,51 +523,41 @@
 
             <div id="step-profile">
                 <div class="step-title" style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><span>📋 Your Profile</span><button type="button" id="fill-last-profile-btn" style="background:rgba(108,99,255,0.15);border:1px solid rgba(108,99,255,0.3);color:#a5b4fc;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;display:none;" onclick="if(typeof loadSavedProfile==='function')loadSavedProfile();this.style.display='none';">📋 Use Last Saved Profile</button></div>
-                <div class="step-sub">Fill in your details to generate realistic UKVI questions.</div>
-
-                <div class="section-label">Applicant</div>
-                <div class="form-group">
-                    <label>Full Name *</label>
-                    <input type="text" id="fullname" class="form-control" placeholder="e.g. Ram Bahadur" />
+                <div class="step-sub">Complete 3 quick slides to generate your personalized UKVI interview.</div>
+                <div id="ukvi-slide-stepper" style="display:flex;gap:6px;margin:12px 0 16px;">
+                    <div id="ukvi-pill-1" onclick="goUkviSlide(1)" style="flex:1;cursor:pointer;text-align:center;padding:8px 6px;border-radius:10px;font-size:11.5px;font-weight:700;background:rgba(108,99,255,0.28);border:1px solid #818cf8;color:#fff;">1. Applicant</div>
+                    <div id="ukvi-pill-2" onclick="goUkviSlide(2)" style="flex:1;cursor:pointer;text-align:center;padding:8px 6px;border-radius:10px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#94a3b8;">2. University</div>
+                    <div id="ukvi-pill-3" onclick="goUkviSlide(3)" style="flex:1;cursor:pointer;text-align:center;padding:8px 6px;border-radius:10px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#94a3b8;">3. Financial</div>
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Father's Name</label>
-                        <input type="text" id="father_name" class="form-control" placeholder="e.g. Hari Bahadur" />
+                <div id="ukvi-slide-1" class="ukvi-profile-slide">
+                    <div class="section-label">Slide 1 of 3 · Applicant Details</div>
+                    <div class="form-group"><label>Full Name *</label><input type="text" id="fullname" class="form-control" placeholder="e.g. Ram Bahadur" /></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Father's Name</label><input type="text" id="father_name" class="form-control" placeholder="e.g. Hari Bahadur" /></div>
+                        <div class="form-group"><label>Mother's Name</label><input type="text" id="mother_name" class="form-control" placeholder="e.g. Sita Devi" /></div>
                     </div>
-                    <div class="form-group">
-                        <label>Mother's Name</label>
-                        <input type="text" id="mother_name" class="form-control" placeholder="e.g. Sita Devi" />
-                    </div>
+                    <button type="button" class="btn btn-primary btn-block" style="margin-top:14px;" onclick="goUkviSlide(2)">Next: University &amp; Course →</button>
                 </div>
 
-                <div class="section-label">University & Course</div>
-                <div class="form-group">
-                    <label>University *</label>
-                    <input type="text" id="university" class="form-control" placeholder="e.g. University of East London" />
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>University City</label>
-                        <input type="text" id="university_city" class="form-control" placeholder="e.g. London" />
+                <div id="ukvi-slide-2" class="ukvi-profile-slide" style="display:none;">
+                    <div class="section-label">Slide 2 of 3 · University &amp; Course</div>
+                    <div class="form-group"><label>University *</label><input type="text" id="university" class="form-control" placeholder="e.g. University of East London" /></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>University City</label><input type="text" id="university_city" class="form-control" placeholder="e.g. London" /></div>
+                        <div class="form-group"><label>Course *</label><input type="text" id="course" class="form-control" placeholder="e.g. MSc Computer Science" /></div>
                     </div>
-                    <div class="form-group">
-                        <label>Course *</label>
-                        <input type="text" id="course" class="form-control" placeholder="e.g. MSc Computer Science" />
+                    <div class="form-row">
+                        <div class="form-group"><label>Course Duration</label><input type="text" id="course_duration" class="form-control" placeholder="e.g. 1 year" /></div>
+                        <div class="form-group"><label>IELTS Score</label><input type="text" id="ielts_score" class="form-control" placeholder="e.g. 6.5" /></div>
                     </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Course Duration</label>
-                        <input type="text" id="course_duration" class="form-control" placeholder="e.g. 1 year" />
-                    </div>
-                    <div class="form-group">
-                        <label>IELTS Score</label>
-                        <input type="text" id="ielts_score" class="form-control" placeholder="e.g. 6.5" />
+                    <div style="display:flex;gap:10px;margin-top:14px;">
+                        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="goUkviSlide(1)">← Back</button>
+                        <button type="button" class="btn btn-primary" style="flex:2;" onclick="goUkviSlide(3)">Next: Financial →</button>
                     </div>
                 </div>
 
-                <div class="section-label">Financial</div>
+                <div id="ukvi-slide-3" class="ukvi-profile-slide" style="display:none;">
+                    <div class="section-label">Slide 3 of 3 · Financial &amp; Sponsorship</div>
                 <div class="form-row">
                     <div class="form-group">
                         <label>Tuition Fee</label>
@@ -599,9 +589,33 @@
                     </div>
                 </div>
 
-                <button class="btn btn-primary btn-block" id="start-btn" style="margin-top:16px;">
-                    🚀 Start Interview
-                </button>
+                    <div style="display:flex;gap:10px;margin-top:16px;">
+                        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="goUkviSlide(2)">← Back</button>
+                        <button class="btn btn-primary" id="start-btn" style="flex:2;">🚀 Start Interview</button>
+                    </div>
+                </div>
+                <script>
+                window.goUkviSlide = function(step) {
+                    if (step >= 2) {
+                        var fn = (document.getElementById('fullname') || {}).value || '';
+                        if (!fn.trim()) { alert('Please enter your Full Name first.'); document.getElementById('fullname').focus(); return; }
+                    }
+                    if (step >= 3) {
+                        var uni = (document.getElementById('university') || {}).value || '';
+                        var crs = (document.getElementById('course') || {}).value || '';
+                        if (!uni.trim() || !crs.trim()) { alert('Please enter both University and Course.'); (!uni.trim() ? document.getElementById('university') : document.getElementById('course')).focus(); return; }
+                    }
+                    [1, 2, 3].forEach(function(n) {
+                        var s = document.getElementById('ukvi-slide-' + n);
+                        var pill = document.getElementById('ukvi-pill-' + n);
+                        if (s) s.style.display = (n === step) ? 'block' : 'none';
+                        if (!pill) return;
+                        pill.style.background = (n === step) ? 'rgba(108,99,255,0.28)' : (n < step ? 'rgba(34,197,94,0.18)' : 'rgba(255,255,255,0.05)');
+                        pill.style.borderColor = (n === step) ? '#818cf8' : (n < step ? '#22c55e' : 'rgba(255,255,255,0.12)');
+                        pill.style.color = (n === step) ? '#ffffff' : (n < step ? '#86efac' : '#94a3b8');
+                    });
+                };
+                </script>
             </div>
 
             <div id="step-interview" style="display:none;">
