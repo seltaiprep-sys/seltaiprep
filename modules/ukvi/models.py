@@ -38,6 +38,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 # ═══════════════════════════════════════════════════════════════════════
 class UKVIUser(db.Model):
     __tablename__ = 'ukvi_users'
+    target_country = db.Column(db.String(64), default='UK')
 
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
@@ -163,6 +164,7 @@ class UKVISubscription(db.Model):
 # ═══════════════════════════════════════════════════════════════════════
 class UKVITestSession(db.Model):
     __tablename__ = 'ukvi_test_sessions'
+    target_country = db.Column(db.String(64), default='UK')
 
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(
