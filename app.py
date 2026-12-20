@@ -3545,16 +3545,17 @@ def admin_coupons_create():
     applicable_plans = (form.get('applicable_plans') or 'all').strip().lower()
     starts_at = None
     expires_at = None
+    _npt = timezone(timedelta(hours=5, minutes=45))
     try:
         _s = (form.get('starts_at') or '').strip()
         if _s:
-            starts_at = datetime.fromisoformat(_s).replace(tzinfo=timezone.utc)
+            starts_at = datetime.fromisoformat(_s).replace(tzinfo=_npt).astimezone(timezone.utc)
     except Exception:
         starts_at = None
     try:
         _e = (form.get('expires_at') or '').strip()
         if _e:
-            expires_at = datetime.fromisoformat(_e).replace(tzinfo=timezone.utc)
+            expires_at = datetime.fromisoformat(_e).replace(tzinfo=_npt).astimezone(timezone.utc)
     except Exception:
         expires_at = None
     try:
