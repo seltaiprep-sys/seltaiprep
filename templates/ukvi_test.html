@@ -1399,6 +1399,7 @@ function beginInterviewWithPhases(interviewData) {
     if (interviewData && interviewData.session_id) {
         sessionId = interviewData.session_id;
         window.sessionId = interviewData.session_id;
+        window.ukviSessionId = interviewData.session_id;
     }
 
     UKVI_PHASES.currentPhase = 1;
@@ -2220,7 +2221,7 @@ console.log('✅ UKVI Real 7-Phase Interview ready — Follow-ups + Consistency 
 </script>
 
 <!-- ═══ UKVI Test Assistant — silence detection + auto-submit ═══ -->
-<script src="/static/js/ukvi-assist.js?v=20261218e"></script>
+<script src="/static/js/ukvi-assist.js?v=20261220f"></script>
 <script>
 (function(){
     var tries = 0;

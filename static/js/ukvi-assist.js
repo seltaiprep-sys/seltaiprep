@@ -255,7 +255,8 @@
     async function autoSubmit(reason) {
         if (S.submitted) return;
         S.submitted = true;
-        showToast(`🔄 Auto-submit (${reason})...`, 'info', 0);
+        if (!S.sessionId) return;
+        showToast(`🔄 Auto-submit (${reason})...`, 'info', 4000);
         try {
             const r = await fetch('/api/ukvi/auto-submit', {
                 method: 'POST',
@@ -266,11 +267,15 @@
             const d = await r.json();
             if (d.redirect_url) { window.location.href = d.redirect_url; return; }
             if (d.success) {
-                showToast('✅ Submitted. Reloading...', 'success', 3000);
-                setTimeout(() => location.reload(), 2500);
+                showToast('✅ Submitted. Redirecting...', 'success', 3000);
+                setTimeout(() => { window.location.href = '/ukvi/results'; }, 1500);
+            } else if ((d.error || '').toLowerCase().includes('not in_progress') || (d.error || '').toLowerCase().includes('no active session')) {
+                // Session already completed — stop retrying immediately (no infinite toast loop!)
+                S.submitted = true;
+                window.location.href = '/ukvi/results';
             } else {
-                showToast('❌ ' + (d.error || 'Failed'), 'error', 10000);
-                S.submitted = false;
+                showToast('❌ ' + (d.error || 'Failed'), 'error', 6000);
+                S.submitted = true;
             }
         } catch (e) {
             showToast('❌ Network error', 'error', 10000);
