@@ -622,7 +622,6 @@
                 }
                 const final = Math.max(0, orig - disc);
                 priceEl.innerHTML = `<span style="color:#16a34a;font-weight:800;">${final}</span> <span style="text-decoration:line-through;color:#94a3b8;font-size:0.7em;font-weight:400;">NPR ${orig}</span>`;
-                const planKey = card.dataset.planKey;
                 const checkoutBtn = document.getElementById('checkout-btn-' + planKey);
                 const manualBtn = document.getElementById('manual-btn-' + planKey);
                 if (manualBtn && coupon.code) {
