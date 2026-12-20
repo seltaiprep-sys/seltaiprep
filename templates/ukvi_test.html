@@ -615,6 +615,31 @@
                         pill.style.color = (n === step) ? '#ffffff' : (n < step ? '#86efac' : '#94a3b8');
                     });
                 };
+                (function() {
+                    var fields = ['fullname','father_name','mother_name','university','university_city','course','course_duration','ielts_score','tuition_fee','living_cost','sponsor_name','sponsor_income','sponsor_savings','home_country'];
+                    function saveFields() {
+                        var data = {};
+                        fields.forEach(function(id) {
+                            var el = document.getElementById(id);
+                            if (el && el.value) data[id] = el.value;
+                        });
+                        try { localStorage.setItem('ukvi_b2c_saved_profile', JSON.stringify(data)); } catch (e) {}
+                    }
+                    window.addEventListener('DOMContentLoaded', function() {
+                        try {
+                            var raw = localStorage.getItem('ukvi_b2c_saved_profile');
+                            if (raw) {
+                                var saved = JSON.parse(raw);
+                                fields.forEach(function(id) {
+                                    var el = document.getElementById(id);
+                                    if (el && saved[id] && (!el.value || id === 'home_country')) el.value = saved[id];
+                                });
+                            }
+                        } catch (e) {}
+                        var sb = document.getElementById('start-btn');
+                        if (sb) sb.addEventListener('click', saveFields);
+                    });
+                })();
                 </script>
             </div>
 
