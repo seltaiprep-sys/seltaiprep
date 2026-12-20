@@ -218,6 +218,8 @@ class UKVIEvaluator:
         answered_cnt = sum(1 for e in evaluations if (e.get('overall_score') or 0) > 0.5)
         if len(evaluations) >= 2 and answered_cnt < (len(evaluations) / 2.0):
             credibility = min(credibility, 45)
+        elif not all_contradictions and avg >= 6.5:
+            credibility = max(credibility, int(round(avg * 11)))
 
         # Recommendations
         weak_lang = [k for k in IELTS_CRITERIA if breakdown.get(k, 0) < 6.0]
