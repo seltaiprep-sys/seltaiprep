@@ -28,7 +28,7 @@ class UKVISubscriptionManager:
         sub = self._get_or_create_subscription(user_id)
 
         # Check if subscription is active
-        if sub.status == 'active' and sub.subscription_end and sub.subscription_end > datetime.now(timezone.utc):
+        if sub.status == 'active' and sub.subscription_end and (sub.subscription_end.replace(tzinfo=timezone.utc) if sub.subscription_end.tzinfo is None else sub.subscription_end) > datetime.now(timezone.utc):
             if sub.tests_remaining > 0 or sub.tests_remaining == -1: # -1 = unlimited
                 return {'allowed': True, 'remaining': sub.tests_remaining}
 
@@ -59,7 +59,7 @@ class UKVISubscriptionManager:
         usage = sub.get_free_usage()
         used = usage.get('ukvi_interview', 0)
 
-        if sub.status == 'active' and sub.subscription_end and sub.subscription_end > datetime.now(timezone.utc):
+        if sub.status == 'active' and sub.subscription_end and (sub.subscription_end.replace(tzinfo=timezone.utc) if sub.subscription_end.tzinfo is None else sub.subscription_end) > datetime.now(timezone.utc):
             return {
                 'has_subscription': True,
                 'plan': sub.plan,
