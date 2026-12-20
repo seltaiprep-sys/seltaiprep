@@ -353,7 +353,11 @@ class UKVIInterviewGenerator:
                 'success': False,
             }
 
-        questions = self._build_real_ukvi_questions(profile, difficulty)
+        target_country = (profile.get('target_country') or 'UK').strip()
+        if target_country.upper() != 'UK':
+            questions = self._build_country_visa_questions(profile, target_country, difficulty)
+        else:
+            questions = self._build_real_ukvi_questions(profile, difficulty)
 
         if not questions:
             return {
@@ -441,6 +445,98 @@ class UKVIInterviewGenerator:
                 })
 
         return all_questions
+
+
+    def _build_country_visa_questions(self, profile: Dict, target_country: str, difficulty: str) -> List[Dict]:
+        """Build authentic country-specific student visa officer questions (USA, Australia, Canada, NZ, Europe)."""
+        import json as _json
+        uni = profile.get('university') or 'your chosen institution'
+        city = profile.get('university_city') or profile.get('city') or 'the destination city'
+        course = profile.get('course') or 'your program'
+        home = profile.get('home_country') or 'Nepal'
+        sponsor = profile.get('sponsor_name') or 'your sponsor'
+        tuition = profile.get('tuition_fee') or 'your tuition fee'
+        savings = profile.get('sponsor_savings') or 'your savings'
+        income = profile.get('sponsor_income') or 'your sponsor income'
+
+        country_guides = {
+            'USA': ('US Consular Officer (F-1 Visa Interview)', 8, 'I-20, university choice, academic readiness, sponsor income/liquidity, and strict INA Section 214(b) non-immigrant ties to home country'),
+            'Australia': ('Australian Home Affairs Genuine Student (GS) Officer', 10, 'CoE, Genuine Student 4 criteria (current circumstances in home country, why Australia & this institution, value of course to future career, and immigration compliance)'),
+            'Canada': ('IRCC Visa Officer (Canadian Study Permit Interview)', 10, 'DLI Letter of Acceptance (LOA), Provincial Attestation Letter (PAL), GIC & financial proof, study gap/progression, and post-study return plan'),
+            'New Zealand': ('Immigration New Zealand (INZ) Visa Officer', 10, 'Offer of Place, NZD 20,000 living funds, course relevance to previous qualifications, and genuine temporary entry intent'),
+            'Europe': ('Schengen / European Embassy Student Visa Officer', 10, 'University admission letter, Blocked Account / living funds proof, accommodation, English/local program readiness, and return ties'),
+        }
+        persona, target_count, focus = country_guides.get(
+            target_country,
+            (f'{target_country} Student Visa Officer', 10, 'course genuineness, financial capacity, and home-country ties')
+        )
+
+        ai_questions = []
+        if self.ai:
+            try:
+                prompt = (
+                    f"You are an experienced {persona}. Generate {target_count} realistic, direct, spoken student visa interview questions "
+                    f"for an applicant from {home} applying to study {course} at {uni} in {city} ({target_country}).\n"
+                    f"Applicant profile: Sponsor={sponsor}, Tuition={tuition}, Sponsor Income={income}, Savings={savings}, Difficulty={difficulty}.\n"
+                    f"Key assessment areas: {focus}.\n"
+                    "Return ONLY a valid JSON array of objects, each with keys: "
+                    "phase (int 1..5), phase_name (str), question (str), time_seconds (int 25..45), critical (bool)."
+                )
+                raw = self.ai.generate(prompt, max_tokens=1100)
+                raw_txt = raw.get('text') or raw.get('content') or '' if isinstance(raw, dict) else str(raw or '')
+                s, e = raw_txt.find('['), raw_txt.rfind(']')
+                if s != -1 and e != -1:
+                    parsed = _json.loads(raw_txt[s:e+1])
+                    for idx, item in enumerate(parsed[:12], start=1):
+                        q_str = (item.get('question') or '').strip()
+                        if q_str:
+                            ai_questions.append({
+                                'index': idx,
+                                'phase': int(item.get('phase') or min(5, (idx + 1) // 2)),
+                                'phase_name': str(item.get('phase_name') or f'{target_country} Visa Check'),
+                                'phase_question_num': idx,
+                                'question': q_str,
+                                'time_seconds': int(item.get('time_seconds') or 35),
+                                'mandatory': idx <= 3,
+                                'drill_down': True,
+                                'trick': False,
+                                'sensitive': False,
+                                'critical': bool(item.get('critical', idx in (2, 4, 6))),
+                                'requires_number': any(k in q_str.lower() for k in ('tuition', 'cost', 'income', 'savings', 'fund', 'fee')),
+                            })
+            except Exception:
+                ai_questions = []
+
+        if len(ai_questions) >= 5:
+            return ai_questions
+
+        fallback = [
+            (1, 'Identity & Purpose', f'Good day. Please state your full name and tell me which university and program you are applying to in {target_country}.', 25, True),
+            (2, 'Academic Choice', f'Why did you choose {uni} in {city} for {course} instead of studying a similar degree in {home}?', 35, True),
+            (2, 'Course Knowledge', f'What are the core modules or subjects in {course}, and how does this connect to your previous academic background?', 35, False),
+            (3, 'Financial Capacity', f'What is your annual tuition fee at {uni}, and how will your tuition and living costs in {target_country} be funded?', 35, True),
+            (3, 'Sponsor & Income', f'Who is sponsoring your education, what is their exact occupation and annual income, and how much liquid savings is available?', 35, True),
+            (4, 'Compliance & Rules', f'What are the student visa work-hour rules and attendance requirements you must follow while studying in {target_country}?', 30, False),
+            (5, 'Future & Home Ties', f'What are your exact career plans after completing {course}, and what strong ties guarantee your return to {home}?', 40, True),
+            (5, 'Credibility Check', f'If you are offered a high-paying job in {target_country} after graduation, why would you still return to {home}?', 35, True),
+        ]
+        return [
+            {
+                'index': i,
+                'phase': ph,
+                'phase_name': pname,
+                'phase_question_num': i,
+                'question': qtxt,
+                'time_seconds': tsec,
+                'mandatory': i <= 2,
+                'drill_down': True,
+                'trick': False,
+                'sensitive': False,
+                'critical': crit,
+                'requires_number': ph == 3,
+            }
+            for i, (ph, pname, qtxt, tsec, crit) in enumerate(fallback, start=1)
+        ]
 
     def _build_tokens(self, profile: Dict) -> Dict[str, str]:
         return {

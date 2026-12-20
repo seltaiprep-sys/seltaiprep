@@ -12691,6 +12691,13 @@ def ukvi_interview_generate():
     except Exception as e:
         logger.warning('Profile load failed: ' + str(e))
 
+    if isinstance(data.get('profile'), dict):
+        profile.update({k: v for k, v in data['profile'].items() if v})
+    if data.get('target_country'):
+        profile['target_country'] = str(data['target_country']).strip()
+    elif not profile.get('target_country'):
+        profile['target_country'] = 'UK'
+
     if not profile:
         return jsonify({
             'success': False,

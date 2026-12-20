@@ -530,7 +530,18 @@
                     <div id="ukvi-pill-3" onclick="goUkviSlide(3)" style="flex:1;cursor:pointer;text-align:center;padding:8px 6px;border-radius:10px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#94a3b8;">3. Financial</div>
                 </div>
                 <div id="ukvi-slide-1" class="ukvi-profile-slide">
-                    <div class="section-label">Slide 1 of 3 · Applicant Details</div>
+                    <div class="section-label">Slide 1 of 3 · Destination Country &amp; Applicant</div>
+                    <div class="form-group">
+                        <label>Target Country *</label>
+                        <select id="target_country" class="form-control" onchange="onCountryChange(this.value)" style="background:#1e293b;color:#f8fafc;border:1px solid rgba(129,140,248,0.45);font-weight:600;">
+                            <option value="UK">🇬🇧 United Kingdom (UKVI Credibility Interview)</option>
+                            <option value="USA">🇺🇸 United States (US F-1 Embassy Visa Interview)</option>
+                            <option value="Australia">🇦🇺 Australia (Genuine Student / GS Interview)</option>
+                            <option value="Canada">🇨🇦 Canada (Study Permit / Visa Interview)</option>
+                            <option value="New Zealand">🇳🇿 New Zealand (Student Visa Interview)</option>
+                            <option value="Europe">🇪🇺 Europe / Schengen (Student Visa Interview)</option>
+                        </select>
+                    </div>
                     <div class="form-group"><label>Full Name *</label><input type="text" id="fullname" class="form-control" placeholder="e.g. Ram Bahadur" /></div>
                     <div class="form-row">
                         <div class="form-group"><label>Father's Name</label><input type="text" id="father_name" class="form-control" placeholder="e.g. Hari Bahadur" /></div>
@@ -616,7 +627,27 @@
                     });
                 };
                 (function() {
-                    var fields = ['fullname','father_name','mother_name','university','university_city','course','course_duration','ielts_score','tuition_fee','living_cost','sponsor_name','sponsor_income','sponsor_savings','home_country'];
+                    var fields = ['target_country','fullname','father_name','mother_name','university','university_city','course','course_duration','ielts_score','tuition_fee','living_cost','sponsor_name','sponsor_income','sponsor_savings','home_country'];
+                window.onCountryChange = function(c) {
+                    var cfg = {
+                        'UK':          { uni: 'University (CAS) *', crs: 'Course *', fee: 'Tuition Fee (£)', liv: 'Living Cost (£1,334 or £1,023/mo)', phUni: 'e.g. University of East London', phFee: 'e.g. £15,000' },
+                        'USA':         { uni: 'US University (I-20) *', crs: 'Major / Degree *', fee: 'I-20 Annual Tuition ($)', liv: 'I-20 Living Expenses ($)', phUni: 'e.g. University of Texas at Arlington', phFee: 'e.g. $24,000' },
+                        'Australia':   { uni: 'Australian Institution (CoE) *', crs: 'Course / Degree *', fee: 'Annual Tuition Fee (AUD)', liv: 'Living Cost & OSHC (AUD)', phUni: 'e.g. Macquarie University', phFee: 'e.g. AUD 36,000' },
+                        'Canada':      { uni: 'Canadian DLI Institution (LOA) *', crs: 'Program / Course *', fee: 'First-Year Tuition (CAD)', liv: 'GIC & Living Expenses (CAD)', phUni: 'e.g. York University', phFee: 'e.g. CAD 22,000' },
+                        'New Zealand': { uni: 'NZ Institution (Offer Letter) *', crs: 'Qualification / Course *', fee: 'Annual Tuition (NZD)', liv: 'Living Funds (NZD 20,000/yr)', phUni: 'e.g. University of Auckland', phFee: 'e.g. NZD 34,000' },
+                        'Europe':      { uni: 'European University *', crs: 'Degree Program *', fee: 'Annual Tuition (EUR)', liv: 'Blocked Account / Living Funds (EUR)', phUni: 'e.g. TU Munich / University of Amsterdam', phFee: 'e.g. EUR 12,000' }
+                    }[c] || {};
+                    var uEl = document.getElementById('university');
+                    var fEl = document.getElementById('tuition_fee');
+                    if (uEl && cfg.phUni) uEl.placeholder = cfg.phUni;
+                    if (fEl && cfg.phFee) fEl.placeholder = cfg.phFee;
+                    if (uEl && uEl.previousElementSibling && cfg.uni) uEl.previousElementSibling.textContent = cfg.uni;
+                    var cEl = document.getElementById('course');
+                    if (cEl && cEl.previousElementSibling && cfg.crs) cEl.previousElementSibling.textContent = cfg.crs;
+                    if (fEl && fEl.previousElementSibling && cfg.fee) fEl.previousElementSibling.textContent = cfg.fee;
+                    var lEl = document.getElementById('living_cost');
+                    if (lEl && lEl.previousElementSibling && cfg.liv) lEl.previousElementSibling.textContent = cfg.liv;
+                };
                     function saveFields() {
                         var data = {};
                         fields.forEach(function(id) {
@@ -1149,6 +1180,7 @@ function collectProfile() {
         sponsor_name: $('sponsor_name').value.trim(),
         sponsor_income: $('sponsor_income').value.trim(),
         sponsor_savings: $('sponsor_savings').value.trim(),
+        target_country: ($('target_country') ? $('target_country').value : 'UK'),
         home_country: $('home_country').value.trim() || 'Nepal',
     };
 }
@@ -1323,7 +1355,7 @@ async function startInterview() {
         const genRes = await fetch('/api/ukvi/interview/generate', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ difficulty: 'medium' }),
+            body: JSON.stringify({ difficulty: 'medium', target_country: profile.target_country || 'UK', profile: profile }),
         });
 
         if (genRes.status === 400) {
