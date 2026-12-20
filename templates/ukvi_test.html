@@ -630,23 +630,33 @@
                     var fields = ['target_country','fullname','father_name','mother_name','university','university_city','course','course_duration','ielts_score','tuition_fee','living_cost','sponsor_name','sponsor_income','sponsor_savings','home_country'];
                 window.onCountryChange = function(c) {
                     var cfg = {
-                        'UK':          { uni: 'University (CAS) *', crs: 'Course *', fee: 'Tuition Fee (£)', liv: 'Living Cost (£1,334 or £1,023/mo)', phUni: 'e.g. University of East London', phFee: 'e.g. £15,000' },
-                        'USA':         { uni: 'US University (I-20) *', crs: 'Major / Degree *', fee: 'I-20 Annual Tuition ($)', liv: 'I-20 Living Expenses ($)', phUni: 'e.g. University of Texas at Arlington', phFee: 'e.g. $24,000' },
-                        'Australia':   { uni: 'Australian Institution (CoE) *', crs: 'Course / Degree *', fee: 'Annual Tuition Fee (AUD)', liv: 'Living Cost & OSHC (AUD)', phUni: 'e.g. Macquarie University', phFee: 'e.g. AUD 36,000' },
-                        'Canada':      { uni: 'Canadian DLI Institution (LOA) *', crs: 'Program / Course *', fee: 'First-Year Tuition (CAD)', liv: 'GIC & Living Expenses (CAD)', phUni: 'e.g. York University', phFee: 'e.g. CAD 22,000' },
-                        'New Zealand': { uni: 'NZ Institution (Offer Letter) *', crs: 'Qualification / Course *', fee: 'Annual Tuition (NZD)', liv: 'Living Funds (NZD 20,000/yr)', phUni: 'e.g. University of Auckland', phFee: 'e.g. NZD 34,000' },
-                        'Europe':      { uni: 'European University *', crs: 'Degree Program *', fee: 'Annual Tuition (EUR)', liv: 'Blocked Account / Living Funds (EUR)', phUni: 'e.g. TU Munich / University of Amsterdam', phFee: 'e.g. EUR 12,000' }
+                        'UK':          { uni: 'University (CAS) *', crs: 'Course *', fee: 'Tuition Fee (£)', liv: 'Living Cost (£1,334 or £1,023/mo)', phUni: 'e.g. University of East London', phCity: 'e.g. London', phFee: 'e.g. £15,000', phLiv: 'e.g. £12,000/year' },
+                        'USA':         { uni: 'US University (I-20) *', crs: 'Major / Degree *', fee: 'I-20 Annual Tuition ($)', liv: 'I-20 Living Expenses ($)', phUni: 'e.g. University of Texas at Arlington', phCity: 'e.g. Arlington, Texas', phFee: 'e.g. $24,000', phLiv: 'e.g. $14,000/year' },
+                        'Australia':   { uni: 'Australian Institution (CoE) *', crs: 'Course / Degree *', fee: 'Annual Tuition Fee (AUD)', liv: 'Living Cost & OSHC (AUD)', phUni: 'e.g. Macquarie University', phCity: 'e.g. Sydney, NSW', phFee: 'e.g. AUD 36,000', phLiv: 'e.g. AUD 29,710/year' },
+                        'Canada':      { uni: 'Canadian DLI Institution (LOA) *', crs: 'Program / Course *', fee: 'First-Year Tuition (CAD)', liv: 'GIC & Living Expenses (CAD)', phUni: 'e.g. York University', phCity: 'e.g. Toronto, Ontario', phFee: 'e.g. CAD 22,000', phLiv: 'e.g. CAD 20,635/year' },
+                        'New Zealand': { uni: 'NZ Institution (Offer Letter) *', crs: 'Qualification / Course *', fee: 'Annual Tuition (NZD)', liv: 'Living Funds (NZD 20,000/yr)', phUni: 'e.g. University of Auckland', phCity: 'e.g. Auckland', phFee: 'e.g. NZD 34,000', phLiv: 'e.g. NZD 20,000/year' },
+                        'Europe':      { uni: 'European University *', crs: 'Degree Program *', fee: 'Annual Tuition (EUR)', liv: 'Blocked Account / Living Funds (EUR)', phUni: 'e.g. TU Munich / University of Amsterdam', phCity: 'e.g. Munich / Amsterdam', phFee: 'e.g. EUR 12,000', phLiv: 'e.g. EUR 11,904/year' }
                     }[c] || {};
                     var uEl = document.getElementById('university');
+                    var cityEl = document.getElementById('university_city');
                     var fEl = document.getElementById('tuition_fee');
+                    var lEl = document.getElementById('living_cost');
                     if (uEl && cfg.phUni) uEl.placeholder = cfg.phUni;
+                    if (cityEl && cfg.phCity) cityEl.placeholder = cfg.phCity;
                     if (fEl && cfg.phFee) fEl.placeholder = cfg.phFee;
+                    if (lEl && cfg.phLiv) lEl.placeholder = cfg.phLiv;
                     if (uEl && uEl.previousElementSibling && cfg.uni) uEl.previousElementSibling.textContent = cfg.uni;
                     var cEl = document.getElementById('course');
                     if (cEl && cEl.previousElementSibling && cfg.crs) cEl.previousElementSibling.textContent = cfg.crs;
                     if (fEl && fEl.previousElementSibling && cfg.fee) fEl.previousElementSibling.textContent = cfg.fee;
-                    var lEl = document.getElementById('living_cost');
                     if (lEl && lEl.previousElementSibling && cfg.liv) lEl.previousElementSibling.textContent = cfg.liv;
+                    // Clear UK-specific sample values if user switched to a non-UK country
+                    if (c !== 'UK' && uEl && /east london/i.test(uEl.value)) {
+                        uEl.value = '';
+                        if (cityEl && /^london$/i.test(cityEl.value.trim())) cityEl.value = '';
+                        if (fEl && fEl.value.includes('£')) fEl.value = '';
+                        if (lEl && lEl.value.includes('£')) lEl.value = '';
+                    }
                 };
                     function saveFields() {
                         var data = {};
