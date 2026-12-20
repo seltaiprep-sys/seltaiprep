@@ -545,6 +545,17 @@
                 const orig = card.dataset.originalPrice;
                 const priceEl = card.querySelector('.price-value');
                 if (priceEl && orig) priceEl.textContent = orig;
+                const planKey = card.dataset.planKey;
+                const checkoutBtn = document.getElementById('checkout-btn-' + planKey);
+                const manualBtn = document.getElementById('manual-btn-' + planKey);
+                if (checkoutBtn) {
+                    checkoutBtn.innerHTML = '💳 Pay via eSewa';
+                    checkoutBtn.style.background = '';
+                }
+                if (manualBtn) {
+                    manualBtn.style.display = '';
+                    manualBtn.setAttribute('href', manualBtn.getAttribute('href').split('&coupon=')[0]);
+                }
             });
         }
 
@@ -604,6 +615,24 @@
                 }
                 const final = Math.max(0, orig - disc);
                 priceEl.innerHTML = `<span style="color:#16a34a;font-weight:800;">${final}</span> <span style="text-decoration:line-through;color:#94a3b8;font-size:0.7em;font-weight:400;">NPR ${orig}</span>`;
+                const planKey = card.dataset.planKey;
+                const checkoutBtn = document.getElementById('checkout-btn-' + planKey);
+                const manualBtn = document.getElementById('manual-btn-' + planKey);
+                if (manualBtn && coupon.code) {
+                    const baseHref = manualBtn.getAttribute('href').split('&coupon=')[0];
+                    manualBtn.setAttribute('href', baseHref + '&coupon=' + encodeURIComponent(coupon.code));
+                }
+                if (checkoutBtn) {
+                    if (final === 0) {
+                        checkoutBtn.innerHTML = '🎉 Activate Free Access (100% Off)';
+                        checkoutBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                        if (manualBtn) manualBtn.style.display = 'none';
+                    } else {
+                        checkoutBtn.innerHTML = '💳 Pay via eSewa';
+                        checkoutBtn.style.background = '';
+                        if (manualBtn) manualBtn.style.display = '';
+                    }
+                }
             });
         }
 
@@ -638,6 +667,11 @@
 
                 const data = await res.json();
 
+                if (data.free_activated && data.redirect_url) {
+                    btnEl.innerHTML = '✅ Activated! Redirecting...';
+                    window.location.href = data.redirect_url;
+                    return;
+                }
                 if (data.payment_url) {
                     window.location.href = data.payment_url;
                 } else {

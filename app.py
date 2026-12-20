@@ -3234,6 +3234,23 @@ def create_checkout_session(module):
             else:
                 discount_amount = d
     final_amount = max(0, int(original_amount) - int(discount_amount))
+    if coupon_obj and discount_amount > 0 and final_amount == 0:
+        act = _activate_subscription_by_user(current_user.id, module, plan_key)
+        if act.get('success'):
+            record_coupon_usage(
+                coupon_obj, current_user.id, module, plan_key,
+                original_amount, discount_amount,
+                txn_id=f"FREE_COUPON_{coupon_obj.code}_{int(time.time())}"
+            )
+            flash(f'🎉 100% Coupon ({coupon_obj.code}) applied! Your {plan_key} subscription is now active.', 'success')
+            return jsonify({
+                'free_activated': True,
+                'redirect_url': url_for('dashboard', module=module),
+                'plan': plan_key,
+                'original_amount': int(original_amount),
+                'amount': 0,
+                'discount_amount': int(discount_amount),
+            })
     product_code = f'{module.upper()}_{plan_key.upper()}'
     txn_uuid = f"{module}_{plan_key}_{current_user.id}_{int(time.time())}_{secrets.token_hex(4)}"
     payment_url = generate_esewa_payment_url(
@@ -3287,6 +3304,21 @@ def manual_payment(module):
     if plan_key not in PLAN_CONFIG:
         plan_key = '30days'
     amount = PRICE_CONFIG.get(module, {}).get(plan_key, 1499)
+    coupon_code = (request.args.get('coupon') or '').strip().upper()
+    if coupon_code:
+        c_obj, c_err = find_coupon(coupon_code)
+        if c_obj and not c_err:
+            disc, v_err = validate_coupon_for_user(c_obj, current_user.id, module, plan_key, amount)
+            if not v_err and max(0, int(amount) - int(disc)) == 0:
+                act = _activate_subscription_by_user(current_user.id, module, plan_key)
+                if act.get('success'):
+                    record_coupon_usage(
+                        c_obj, current_user.id, module, plan_key,
+                        amount, disc,
+                        txn_id=f"FREE_MANUAL_{c_obj.code}_{int(time.time())}"
+                    )
+                    flash(f'🎉 100% Coupon ({c_obj.code}) applied! Subscription activated immediately without payment.', 'success')
+                    return redirect(url_for('dashboard', module=module))
     ref = f"PAY-{uuid.uuid4().hex[:8].upper()}"
     pending = PendingPayment(
         user_id=current_user.id,
