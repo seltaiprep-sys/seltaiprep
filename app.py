@@ -5295,6 +5295,103 @@ def ukvi_auto_submit():
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
+@app.route('/ukvi/results')
+@login_required
+def ukvi_results_page():
+    """B2C Visa Interview results page showing overall readiness score, Q&A, AI feedback, and improved answers."""
+    import html as _html
+    from modules.ukvi.models import UKVITestSession, UKVITestResult
+    session['selected_module'] = 'ukvi'
+    res_row = UKVITestResult.query.filter_by(user_id=current_user.id).order_by(UKVITestResult.id.desc()).first()
+    ses_row = UKVITestSession.query.filter_by(user_id=current_user.id).order_by(UKVITestSession.id.desc()).first()
+
+    score = getattr(res_row, 'overall_score', None) if res_row else None
+    grade = getattr(res_row, 'grade', None) or getattr(res_row, 'decision', None) or 'Completed'
+    feedback_summary = getattr(res_row, 'feedback', None) or 'Your Visa Interview responses have been recorded and evaluated.'
+    qa_items = []
+
+    raw_details = None
+    if res_row and getattr(res_row, 'details', None):
+        raw_details = res_row.details
+    elif ses_row and getattr(ses_row, 'answers_so_far', None):
+        raw_details = ses_row.answers_so_far
+
+    try:
+        parsed = json.loads(raw_details) if isinstance(raw_details, str) else (raw_details or {})
+        if isinstance(parsed, dict) and isinstance(parsed.get('evaluations'), list):
+            qa_items = parsed['evaluations']
+        elif isinstance(parsed, dict) and isinstance(parsed.get('questions'), list):
+            qa_items = parsed['questions']
+        elif isinstance(parsed, dict):
+            td = json.loads(ses_row.test_data) if (ses_row and isinstance(ses_row.test_data, str)) else ((ses_row.test_data if ses_row else {}) or {})
+            q_list = td.get('questions') or []
+            for idx_str, ans_val in parsed.items():
+                try:
+                    qi = int(idx_str)
+                    q_obj = q_list[qi] if 0 <= qi < len(q_list) else {}
+                    ans_txt = ans_val.get('answer') if isinstance(ans_val, dict) else str(ans_val)
+                    fb_txt = ans_val.get('feedback') if isinstance(ans_val, dict) else ''
+                    imp_txt = ans_val.get('improved_answer') if isinstance(ans_val, dict) else ''
+                    sc_val = ans_val.get('score') if isinstance(ans_val, dict) else None
+                    qa_items.append({
+                        'question': q_obj.get('question') or f'Question {qi + 1}',
+                        'user_answer': ans_txt or '(No response recorded)',
+                        'feedback': fb_txt,
+                        'improved_answer': imp_txt,
+                        'score': sc_val,
+                    })
+                except Exception:
+                    continue
+    except Exception:
+        pass
+
+    cards_html = ''
+    for i, item in enumerate(qa_items, start=1):
+        q_t = _html.escape(str(item.get('question') or f'Question {i}'))
+        a_t = _html.escape(str(item.get('user_answer') or item.get('answer') or '(No response)'))
+        f_t = _html.escape(str(item.get('feedback') or ''))
+        imp_t = _html.escape(str(item.get('improved_answer') or item.get('sample_answer') or ''))
+        sc_badge = f"<span style='background:rgba(99,102,241,0.25);color:#c7d2fe;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;'>Score: {item['score']}</span>" if item.get('score') is not None else ''
+        cards_html += f'''
+        <div style="background:rgba(15,23,42,0.85);border:1px solid rgba(129,140,248,0.28);border-radius:14px;padding:16px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                <span style="font-weight:700;color:#a5b4fc;font-size:12.5px;">Question {i}</span>
+                {sc_badge}
+            </div>
+            <div style="font-weight:600;color:#f8fafc;font-size:14.5px;margin-bottom:8px;">{q_t}</div>
+            <div style="font-size:13px;color:#cbd5e1;background:rgba(30,41,59,0.75);padding:10px 12px;border-radius:8px;margin-bottom:6px;">
+                <strong style="color:#94a3b8;">Your Answer:</strong> {a_t}
+            </div>
+            {f'<div style="font-size:12.5px;color:#fde68a;margin-bottom:6px;">💡 <strong>AI Feedback:</strong> {f_t}</div>' if f_t else ''}
+            {f'<div style="font-size:13px;color:#d1fae5;background:rgba(16,185,129,0.14);border-left:3px solid #10b981;padding:10px 12px;border-radius:8px;"><strong style="color:#34d399;">✨ Improved Sample Answer:</strong> {imp_t}</div>' if imp_t else ''}
+        </div>'''
+
+    if not cards_html:
+        cards_html = '<div style="background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:18px;color:#cbd5e1;">Your interview session is complete. Click <strong>Start New Visa Interview</strong> below to practice again or switch destination countries.</div>'
+
+    score_disp = f"{float(score):.1f} / 9.0" if score is not None else _html.escape(str(grade))
+    return f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visa Interview Results – SELTAI PREP</title></head>
+<body style="margin:0;font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at 50% 20%,#16203a,#090d16);color:#f8fafc;min-height:100vh;padding:24px 16px;">
+<div style="max-width:820px;margin:0 auto;">
+    <div style="background:rgba(15,23,42,0.9);border:1px solid rgba(129,140,248,0.35);border-radius:18px;padding:24px;margin-bottom:18px;text-align:center;">
+        <div style="font-size:13px;color:#a5b4fc;font-weight:700;letter-spacing:.5px;">🌍 VISA INTERVIEW EVALUATION</div>
+        <h1 style="margin:6px 0 10px;font-size:26px;">Interview Complete</h1>
+        <div style="display:inline-block;background:rgba(99,102,241,0.22);border:1px solid #818cf8;border-radius:12px;padding:10px 22px;font-size:20px;font-weight:800;color:#c7d2fe;margin-bottom:10px;">
+            Readiness Score: {score_disp}
+        </div>
+        <p style="color:#cbd5e1;font-size:14px;max-width:640px;margin:8px auto 16px;line-height:1.6;">{_html.escape(str(feedback_summary))}</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <a href="/ukvi/test" style="background:#6366f1;color:#fff;text-decoration:none;padding:11px 20px;border-radius:10px;font-weight:700;font-size:14px;">🔄 Start New Visa Interview</a>
+            <a href="/dashboard?module=ukvi" style="background:rgba(255,255,255,0.08);color:#e2e8f0;text-decoration:none;padding:11px 20px;border-radius:10px;font-weight:700;font-size:14px;border:1px solid rgba(255,255,255,0.15);">🏠 Back to Dashboard</a>
+        </div>
+    </div>
+    {cards_html}
+</div></body></html>'''
+
+
+
 @app.route('/api/ukvi/progress-save', methods=['POST'])
 @login_required
 def ukvi_progress_save():
