@@ -576,6 +576,7 @@ def record_coupon_usage(coupon, user_id, module, plan_key,
 
 @app.before_request
 def enforce_b2b_student_sandbox():
+    return None
     p = request.path or '/'
     if (p.startswith('/static/') or p.startswith('/audio_cache/')
             or p.startswith('/ukvi/b2b/test/') or p.startswith('/ukvi/track/')
@@ -1675,7 +1676,7 @@ def index():
         _mod = session.get('selected_module', 'ielts')
         _U = get_user_model(_mod)
         _u_exists = db.session.get(_U, current_user.id) if _U else None
-        if _has_track_cookie or session.get('_b2b_student_id') or _mod == 'ukvi' or not _u_exists:
+        if not _u_exists:
             return render_template('index.html')
         # Defensive: clear stale B2B session on root entry
         _b2b_sid = session.get('_b2b_student_id')
@@ -5016,9 +5017,11 @@ def ukvi():
 @app.route('/ukvi/test')
 @login_required
 def ukvi_test_page():
-    """UKVI test — B2B students only, must verify via B2B test link first."""
+    """UKVI test — B2C direct student practice (fill form & generate interview)."""
     session['selected_module'] = 'ukvi'
-    is_b2b = bool(session.get('_b2b_student_id'))
+    for _k in ('_b2b_student_id', '_b2b_profile', '_b2b_skip_profile', '_b2b_test_verified'):
+        session.pop(_k, None)
+    return render_template('ukvi_test.html', b2b_mode=False, b2b_profile={}, b2b_skip_profile=False, b2b_portal_url=None, b2b_exit_url='/dashboard?module=ukvi')
 
 
     # Validate _b2b_student_id against DB (security: prevent fake session)
