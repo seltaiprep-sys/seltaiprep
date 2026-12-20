@@ -65,7 +65,7 @@ class UKVISubscriptionManager:
                 'plan': sub.plan,
                 'tests_remaining': sub.tests_remaining,
                 'tests_taken': sub.tests_taken,
-                'days_remaining': (sub.subscription_end - datetime.now(timezone.utc)).days,
+                'days_remaining': ((sub.subscription_end.replace(tzinfo=timezone.utc) if sub.subscription_end.tzinfo is None else sub.subscription_end) - datetime.now(timezone.utc)).days,
                 'free_used': used,
                 'free_limit': FREE_LIMIT,
             }
