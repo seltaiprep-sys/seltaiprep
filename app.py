@@ -2551,8 +2551,6 @@ def dashboard():
     if q_module in ('ielts', 'pte', 'ukvi'):
         session['selected_module'] = q_module
     module = session.get('selected_module', 'ielts')
-    if module == 'ukvi' and request.args.get('stay_dashboard') != '1':
-        return redirect(url_for('ukvi_test_page'))
     User = get_user_model(module)
     user = db.session.get(User, current_user.id)
     if not user:
