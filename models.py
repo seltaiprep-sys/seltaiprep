@@ -739,11 +739,13 @@ class Coupon(db.Model):
         now = datetime.now(timezone.utc)
         if not self.is_active:
             return False, 'Coupon is inactive'
-        if self.starts_at and self.starts_at > now:
+        starts = self.starts_at.replace(tzinfo=timezone.utc) if (self.starts_at and self.starts_at.tzinfo is None) else self.starts_at
+        expires = self.expires_at.replace(tzinfo=timezone.utc) if (self.expires_at and self.expires_at.tzinfo is None) else self.expires_at
+        if starts and starts > now:
             return False, 'Coupon is not yet active'
-        if self.expires_at and self.expires_at < now:
+        if expires and expires < now:
             return False, 'Coupon has expired'
-        if self.max_uses and self.times_used >= self.max_uses:
+        if self.max_uses and (self.times_used or 0) >= self.max_uses:
             return False, 'Coupon usage limit reached'
         return True, None
 
