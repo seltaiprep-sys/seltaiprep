@@ -1395,7 +1395,11 @@ async function startInterview() {
 }
 
 function beginInterviewWithPhases(interviewData) {
-    console.log('[UKVI] Starting 7-phase interview:', interviewData.total_questions, 'questions');
+    console.log('[UKVI] Starting 7-phase interview:', interviewData.total_questions, 'questions', 'session:', interviewData.session_id);
+    if (interviewData && interviewData.session_id) {
+        sessionId = interviewData.session_id;
+        window.sessionId = interviewData.session_id;
+    }
 
     UKVI_PHASES.currentPhase = 1;
     UKVI_PHASES.totalPhases = interviewData.total_phases || 7;
