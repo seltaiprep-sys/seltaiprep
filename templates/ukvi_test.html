@@ -1990,10 +1990,32 @@ function handleNoAnswer(attempt) {
         return;
     }
 
-    const msg = 'Answer required. I will ask once more.';
-    statusText.textContent = '🔄 ' + msg + ' (Attempt ' + attempts + '/3)';
-    speakWarning(msg);
-    setTimeout(() => speakQuestionWithPhaseTimer(questions[currentQ], attempts), 500);
+    const warnPrefix = attempts === 1
+        ? '⚠️ Warning (1/3): Please answer the question. Let me rephrase it.'
+        : '⚠️ Final Warning (2/3): You must respond now. Let me ask it more simply.';
+    statusText.textContent = warnPrefix;
+
+    const origQObj = questions[currentQ] || {};
+    const origText = origQObj.question || '';
+    const countryVal = (document.getElementById('target-country') || {}).value || 'UK';
+
+    fetch('/api/ukvi/paraphrase', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: origText, attempt: attempts, country: countryVal }),
+    })
+    .then(r => r.json())
+    .then(d => {
+        const rephrasedText = (d && d.paraphrased) ? d.paraphrased : ('Let me rephrase that: ' + origText);
+        const spokenPrompt = (attempts === 1 ? 'Please answer the question. ' : 'Second warning, you must answer now. ') + rephrasedText;
+        const paraphrasedObj = Object.assign({}, origQObj, { question: spokenPrompt });
+        questions[currentQ] = Object.assign({}, origQObj, { question: rephrasedText });
+        speakQuestionWithPhaseTimer(paraphrasedObj, attempts);
+    })
+    .catch(() => {
+        const fallbackObj = Object.assign({}, origQObj, { question: 'Please answer the question. Let me rephrase: ' + origText });
+        speakQuestionWithPhaseTimer(fallbackObj, attempts);
+    });
 }
 
 function forceExit(message) {

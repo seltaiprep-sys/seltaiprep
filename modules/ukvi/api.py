@@ -289,6 +289,32 @@ def get_blueprint():
         )
         return jsonify(result)
 
+    @bp.route('/paraphrase', methods=['POST'])
+    def paraphrase_question():
+        data = request.json or {}
+        q_text = (data.get('question') or '').strip()
+        attempt = int(data.get('attempt') or 1)
+        country = (data.get('country') or 'UK').strip()
+        if not q_text:
+            return jsonify({'error': 'No question provided'}), 400
+        style_hint = (
+            "rephrase it politely in slightly different words while keeping the exact same meaning"
+            if attempt == 1
+            else "rephrase it even more directly and simply so the applicant clearly understands what is being asked"
+        )
+        prompt = (
+            f"You are a {country} Student Visa Officer. The applicant did not respond to your question: '{q_text}'.\n"
+            f"Write ONE spoken sentence that {style_hint}. Return ONLY the rephrased question text, no quotes or labels."
+        )
+        try:
+            raw = service.ai_engine.generate(prompt, max_tokens=100)
+            rephrased = (raw.get('text') or raw.get('content') if isinstance(raw, dict) else str(raw)).strip().strip('"').strip("'")
+            if not rephrased or len(rephrased) < 8:
+                rephrased = f"Let me rephrase that: {q_text}"
+        except Exception:
+            rephrased = f"Let me ask that differently: {q_text}"
+        return jsonify({'success': True, 'paraphrased': rephrased})
+
     @bp.route('/tts', methods=['POST'])
     def tts():
         """Generate TTS audio — IELTS service primary, listening fallback."""
