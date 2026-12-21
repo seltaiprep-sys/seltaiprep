@@ -2164,11 +2164,21 @@ function showFeedback(evalData) {
     feedbackText.textContent = evalData.feedback || '';
 }
 
-function exitTest() {
+async function exitTest() {
     if (isListening && recognition) recognition.abort();
     if (timerInterval) clearInterval(timerInterval);
     if (prepTimerInterval) clearInterval(prepTimerInterval);
-    if (confirm('Are you sure you want to exit?')) window.location.href = '{{ b2b_portal_url or ((b2b_exit_url + "?exited=1") if (b2b_exit_url and "/ukvi/b2b/test/" in b2b_exit_url) else "/ukvi") }}';
+    if (!confirm('Are you sure you want to exit?')) return;
+    try {
+        if (typeof currentSessionId !== 'undefined' && currentSessionId) {
+            await fetch('/api/ukvi/test/complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ session_id: currentSessionId })
+            });
+        }
+    } catch (e) {}
+    window.location.href = '{{ b2b_portal_url or ((b2b_exit_url + "?exited=1") if (b2b_exit_url and "/ukvi/b2b/test/" in b2b_exit_url) else "/ukvi/results") }}';
 }
 
 function restart() {

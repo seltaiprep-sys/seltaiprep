@@ -361,7 +361,30 @@ Do NOT output anything else.
         answers = session_obj.get_answers()
 
         if not answers:
-            return {'error': 'No answers found to evaluate'}
+            zero_eval = {
+                'overall_score': 0.0,
+                'credibility_avg': 0,
+                'recommendations': ['🔴 Interview exited with 0 answers — Readiness Score 0.0 / 9.0 (0% Credibility).'],
+                'breakdown': {'fluency': 0.0, 'grammar': 0.0, 'vocabulary': 0.0, 'coherence': 0.0, 'content': 0.0},
+                'total_contradictions': 0,
+                'total_genuineness_flags': 0,
+                'contradictions': [],
+            }
+            session_obj.status = 'completed'
+            session_obj.completed_at = datetime.now(timezone.utc)
+            from ..models import UKVITestResult
+            res_row = UKVITestResult(
+                user_id=user_id,
+                test_type='interview',
+                score=0.0,
+                band_score=0.0,
+                answers='{}',
+                feedback=json.dumps(zero_eval['recommendations']),
+                detailed_evaluation=json.dumps(zero_eval),
+            )
+            self.db.session.add(res_row)
+            self.db.session.commit()
+            return zero_eval
 
         # Build list of evaluations (already stored from submit_answer_adaptive)
         evaluations = []
