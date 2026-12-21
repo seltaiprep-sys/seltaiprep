@@ -360,6 +360,63 @@
 </style>
 <link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
 <link rel="manifest" href="/static/manifest.json">
+
+<style id="pte-sw-user-friendly-ui">
+    body {
+        background: #f4f6fb !important;
+        color: #1e293b !important;
+    }
+    .container {
+        max-width: 860px !important;
+        border-radius: 20px !important;
+        box-shadow: 0 10px 35px rgba(15, 23, 42, 0.07) !important;
+        border: 1px solid #e2e8f0 !important;
+    }
+    .question-card {
+        border-radius: 20px !important;
+        padding: 28px 30px !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06) !important;
+    }
+    .prompt-text, .question-text {
+        font-size: 17px !important;
+        line-height: 1.85 !important;
+        color: #0f172a !important;
+        background: #f8fafc !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 14px !important;
+        padding: 18px 20px !important;
+    }
+    .answer-input {
+        font-size: 16px !important;
+        line-height: 1.7 !important;
+        padding: 16px !important;
+        border-radius: 14px !important;
+        border: 2px solid #cbd5e1 !important;
+        min-height: 160px !important;
+    }
+    .answer-input:focus {
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12) !important;
+    }
+    .record-section {
+        border-radius: 14px !important;
+        padding: 14px 18px !important;
+        font-size: 15px !important;
+    }
+    .btn {
+        border-radius: 12px !important;
+        padding: 12px 24px !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+    }
+    @media (max-width: 640px) {
+        body { padding: 10px !important; }
+        .container { padding: 16px !important; border-radius: 16px !important; }
+        .question-card { padding: 18px 16px !important; }
+        .prompt-text, .question-text { font-size: 15.5px !important; padding: 14px !important; }
+    }
+</style>
 </head>
 <body>
 <button id="pte-floating-dash" onclick="if(confirm('Leave test and return to PTE Dashboard?')) window.location.href='/dashboard?module=pte';" style="position:fixed;top:12px;left:12px;z-index:9999;background:rgba(15,23,42,.88);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px;">← Dashboard</button>
