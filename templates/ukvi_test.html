@@ -1984,18 +1984,6 @@ function handleNoAnswer(attempt) {
     stopAndUploadRecording().catch(() => {});
 
     if (attempts >= 3) {
-        // After 3 warnings with NO answer → advance to next question
-        console.warn('[UKVI] No answer after 3 warnings → advancing');
-        try { stopLiveTranscription(); } catch (e) {}
-        if (timerInterval) clearInterval(timerInterval);
-        if (answerInput) answerInput.value = '';
-        currentQ++;
-        window.currentQ = currentQ;
-        showPhaseQuestion();
-        return;
-    }
-
-    if (attempts >= 3) {
         statusText.textContent = '❌ INTERVIEW TERMINATED';
         speakWarning('You are not answering questions. The interview is being terminated.');
         setTimeout(() => forceExit('Interview terminated — no responses'), 3000);

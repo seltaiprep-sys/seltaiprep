@@ -201,6 +201,7 @@
                     console.error("[UKVI Assist] skipSilentQuestion failed:", e);
                 }
             }
+            if (typeof window.handleNoAnswer === 'function') { window.handleNoAnswer(1); return; }
             autoAdvance();
         }
     }
