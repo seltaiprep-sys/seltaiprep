@@ -254,16 +254,31 @@
     .sub-banner .btn-dismiss { background: rgba(255,255,255,0.1); color: var(--text-dim); }
     .sub-banner .btn-retry { background: var(--accent); color: #fff; }
 
-    /* ══════════════════ PANEL ══════════════════ */
-    .panel {
-        position: fixed; bottom: 24px; left: 24px;
-        width: 390px; max-width: calc(100vw - 48px);
-        background: var(--panel); backdrop-filter: blur(16px);
-        border-radius: 20px; padding: 16px 18px 18px;
-        border: 1px solid var(--border);
-        box-shadow: 0 24px 70px rgba(0,0,0,0.7);
-        max-height: calc(100vh - 120px);
-        overflow-y: auto; z-index: 20; animation: fadeUp .5s ease;
+    /* ══════════════════ CLEAN UKVI-STYLE RIGHT SIDE PANEL ══════════════════ */
+    @media (min-width: 901px) {
+        #three-container { right: 460px !important; }
+        .header { max-width: calc(100vw - 500px) !important; margin: 0 !important; }
+        .sub-banner { max-width: calc(100vw - 500px) !important; margin: 10px 0 0 !important; }
+        .panel {
+            position: fixed; top: 16px; right: 16px; bottom: 16px; left: auto;
+            width: 440px; max-width: 440px; max-height: none;
+            background: rgba(13, 18, 30, 0.92); backdrop-filter: blur(20px);
+            border-radius: 20px; padding: 20px 22px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: -12px 0 40px rgba(0,0,0,0.55);
+            overflow-y: auto; z-index: 25; animation: fadeUp .45s ease;
+        }
+    }
+    @media (max-width: 900px) {
+        .panel {
+            position: fixed; bottom: 12px; left: 12px; right: 12px;
+            width: auto; max-width: none;
+            background: rgba(13, 18, 30, 0.94); backdrop-filter: blur(18px);
+            border-radius: 18px; padding: 14px 16px;
+            border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 16px 50px rgba(0,0,0,0.75);
+            max-height: 58vh; overflow-y: auto; z-index: 25;
+        }
     }
     .panel::-webkit-scrollbar { width: 5px; }
     .panel::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
