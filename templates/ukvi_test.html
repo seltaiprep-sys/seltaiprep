@@ -7,15 +7,34 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html, body {
-            height: 100%;
-            overflow: hidden;
+            min-height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
             font-family: 'Segoe UI', -apple-system, Arial, sans-serif;
             background: #0a0e17;
             color: #e6edf3;
             -webkit-font-smoothing: antialiased;
         }
-        #app { display: grid; grid-template-columns: 1fr 460px; height: 100vh; }
-        #stage { position: relative; background: radial-gradient(ellipse at 50% 35%, #1a2334 0%, #0a0e17 65%); overflow: hidden; }
+        #app {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 12px;
+            gap: 14px;
+        }
+        #stage {
+            position: relative;
+            width: 100%;
+            height: 310px;
+            min-height: 280px;
+            border-radius: 18px;
+            border: 1px solid rgba(129, 140, 248, 0.25);
+            background: radial-gradient(ellipse at 50% 35%, #1a2334 0%, #0a0e17 65%);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
         #three-container { position: absolute; inset: 0; z-index: 1; }
         #stage-vignette {
             position: absolute; inset: 0;
