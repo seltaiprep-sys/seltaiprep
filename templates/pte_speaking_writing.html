@@ -419,60 +419,97 @@
 
 <style id="pte-sw-two-box-layout">
 body.exam-focus {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
-    padding: 68px 24px 28px 24px !important;
+    background: radial-gradient(circle at 20% 20%, #172554 0%, #0b1120 55%, #060913 100%) !important;
+    padding: 66px 20px 24px 20px !important;
     min-height: 100vh !important;
+    overflow-x: hidden !important;
 }
 body.exam-focus #pte-floating-dash {
     top: 14px !important;
-    left: 24px !important;
-    background: rgba(255, 255, 255, 0.12) !important;
-    border: 1px solid rgba(255, 255, 255, 0.24) !important;
-    padding: 8px 16px !important;
+    left: 20px !important;
+    background: rgba(30, 41, 59, 0.88) !important;
+    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    color: #f8fafc !important;
+    padding: 8px 18px !important;
     font-size: 13px !important;
+    border-radius: 999px !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
 }
 body.exam-focus #pte-floating-dash:hover {
-    background: rgba(255, 255, 255, 0.22) !important;
+    background: #334155 !important;
 }
-@media (min-width: 920px) {
+@media (min-width: 900px) {
+    body.exam-focus .container {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
     body.exam-focus #pte-two-box-grid {
         display: grid !important;
-        grid-template-columns: 0.9fr 1.1fr !important;
-        gap: 24px !important;
-        max-width: 1340px !important;
-        margin: 0 auto !important;
+        grid-template-columns: 0.78fr 1.22fr !important;
+        gap: 22px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
         position: relative !important;
         z-index: 105 !important;
         align-items: stretch !important;
     }
+    /* LEFT BOX: Modern Dark-Glass Live Speech & Transcript Studio */
     body.exam-focus #live-transcript-container {
         grid-column: 1 !important;
         grid-row: 1 !important;
-    }
-    body.exam-focus #question-container {
-        grid-column: 2 !important;
-        grid-row: 1 !important;
-    }
-    body.exam-focus #question-container,
-    body.exam-focus #live-transcript-container {
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
         width: 100% !important;
         max-width: none !important;
         margin: 0 !important;
-        min-height: 460px !important;
-        background: #ffffff !important;
+        min-height: calc(100vh - 96px) !important;
+        background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%) !important;
+        border: 1px solid rgba(99, 102, 241, 0.35) !important;
+        border-top: 4px solid #f43f5e !important;
         border-radius: 22px !important;
-        padding: 26px 28px !important;
-        border: 1px solid rgba(226, 232, 240, 0.9) !important;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38) !important;
+        padding: 24px 26px !important;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45) !important;
         visibility: visible !important;
         opacity: 1 !important;
+    }
+    body.exam-focus #live-transcript-text {
+        flex: 1 !important;
+        background: rgba(2, 6, 23, 0.65) !important;
+        border: 1px solid rgba(148, 163, 184, 0.2) !important;
+        border-radius: 16px !important;
+        padding: 20px !important;
+        margin-top: 14px !important;
+        font-size: 17px !important;
+        line-height: 1.85 !important;
+        color: #f1f5f9 !important;
+    }
+    /* RIGHT BOX: Full Right-Aligned Crisp Question Studio Card */
+    body.exam-focus #question-container {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        min-height: calc(100vh - 96px) !important;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+        border: 1px solid rgba(226, 232, 240, 0.95) !important;
+        border-top: 4px solid #4f46e5 !important;
+        border-radius: 22px !important;
+        padding: 28px 32px !important;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45) !important;
     }
     body.exam-focus #question-container .question-card {
         box-shadow: none !important;
         border: none !important;
+        background: transparent !important;
         padding: 0 !important;
         margin: 0 !important;
         flex: 1 !important;
@@ -480,42 +517,20 @@ body.exam-focus #pte-floating-dash:hover {
         flex-direction: column !important;
         justify-content: space-between !important;
     }
-    body.exam-focus #question-container .transcript-box {
+    body.exam-focus #question-container .question-card::before {
         display: none !important;
     }
-    body.exam-focus #live-transcript-container {
-        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
-        border-top: 5px solid #e11d48 !important;
-    }
-    body.exam-focus #live-transcript-text {
-        flex: 1 !important;
-        background: #ffffff !important;
-        border: 1.5px solid #e2e8f0 !important;
+    body.exam-focus #question-container .prompt-text {
+        background: #f1f5f9 !important;
+        border: 1px solid #cbd5e1 !important;
         border-radius: 16px !important;
-        padding: 20px !important;
-        margin-top: 14px !important;
-        font-size: 17.5px !important;
-        line-height: 1.85 !important;
+        padding: 22px 24px !important;
+        font-size: 18px !important;
+        line-height: 1.9 !important;
         color: #0f172a !important;
-        box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.03) !important;
     }
-}
-@media (max-width: 919px) {
-    body.exam-focus {
-        padding: 60px 12px 20px 12px !important;
-    }
-    body.exam-focus #pte-two-box-grid {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 14px !important;
-        position: relative !important;
-        z-index: 105 !important;
-    }
-    body.exam-focus #live-transcript-container {
-        display: block !important;
-        background: #ffffff !important;
-        border-radius: 16px !important;
-        padding: 16px !important;
+    body.exam-focus #question-container .transcript-box {
+        display: none !important;
     }
 }
 </style>
