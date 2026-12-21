@@ -1,3 +1,4 @@
+from .test_generator import randomize_part1_intros
 """Public API for IELTS Speaking module - PURE AI, NO FALLBACKS
 with Resumable Generation. Pool-native (no legacy TestBank).
 

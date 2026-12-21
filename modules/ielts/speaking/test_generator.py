@@ -379,6 +379,80 @@ def _filter_questions_list(qs, part: int):
     return filtered
 
 
+
+def randomize_part1_intros(test_data: dict) -> dict:
+    """Dynamically paraphrase & rotate Part 1 greeting, name check, and warmup questions on every test start."""
+    if not isinstance(test_data, dict):
+        return test_data
+    p1 = test_data.get('part1')
+    if not isinstance(p1, dict):
+        return test_data
+
+    greetings = [
+        "Hello and welcome. My name is {ex}. Could you tell me your full name, please?",
+        "Good morning/afternoon. I'm {ex}. May I have your full name, please?",
+        "Welcome to the IELTS Speaking test. My name is {ex}. Can you state your full name for me?",
+        "Good day. I'm {ex}, your examiner today. What is your full name, please?",
+        "Hello. My name is {ex}. Could you please tell me your full legal name?",
+    ]
+    name_followups = [
+        "How would you prefer me to address you today?",
+        "What name do you like to go by?",
+        "What would you like me to call you during our conversation?",
+        "How should I address you?",
+        "Is there a shorter name or first name you prefer me to use?",
+    ]
+    id_checks = [
+        "Could you please show me your passport or identification?",
+        "May I see your identification document, please?",
+        "Could you show me your ID card or passport, please?",
+        "Please could you hold up your identification for me to check?",
+    ]
+    home_qs = [
+        "Could you tell me a little about the town or city where you grew up?",
+        "Where is your hometown, and how would you describe it to a visitor?",
+        "Which city or neighborhood do you live in right now, and what do you like about it?",
+        "Where are you from originally, and what is that place well known for?",
+        "Tell me a little bit about the area where you currently live.",
+        "What kind of place is your hometown—is it quiet or quite busy?",
+    ]
+    work_study_qs = [
+        "Are you currently working, or are you a full-time student?",
+        "Tell me a bit about your daily life—do you have a job or are you studying?",
+        "Are you studying at university or college, or are you currently employed?",
+        "Do you work or are you studying at the moment?",
+        "What keeps you busy these days—are you working or focusing on your studies?",
+    ]
+    motivation_qs = [
+        "What aspect of your current work or studies do you find most rewarding?",
+        "What inspired you to choose your current field of study or career?",
+        "What is the most interesting part of what you study or do for a living?",
+        "What do you usually enjoy doing to unwind after work or classes?",
+        "Is there anything about your studies or job that you find particularly challenging?",
+        "How do you usually organize your time during a typical week of work or study?",
+    ]
+
+    ex_name = random.choice(["Sarah", "David", "Emma", "James", "Claire", "Oliver", "Hannah", "Daniel"])
+    p1['examiner_greeting'] = random.choice(greetings).format(ex=ex_name)
+    p1['examiner_name_follow_up'] = random.choice(name_followups)
+    p1['examiner_id_check'] = random.choice(id_checks)
+
+    ws = p1.get('warmup_section')
+    if isinstance(ws, dict):
+        ws['examiner_transition'] = random.choice([
+            "First, let's talk a little about you.",
+            "Now, I'd like to begin by asking a few questions about yourself.",
+            "To start off, let's chat briefly about your background.",
+            "Let's begin with a few everyday questions about you.",
+        ])
+        ws['questions'] = [
+            {"question": random.choice(home_qs), "type": "description"},
+            {"question": random.choice(work_study_qs), "type": "work_study"},
+            {"question": random.choice(motivation_qs), "type": "opinion"},
+        ]
+    return test_data
+
+
 def _apply_quality_filter(test_data: dict) -> dict:
     """Apply quality filter to entire test data structure."""
     try:
@@ -533,7 +607,7 @@ class SpeakingTest:
                     f" Speaking test generated "
                     f"(attempt {attempt+1}, {result['total_questions']} questions)"
                 )
-                return sanitize_questions(fill_examiner_placeholders(result))
+                return randomize_part1_intros(sanitize_questions(fill_examiner_placeholders(result)))
 
             except Exception as e:
                 last_error = str(e)
