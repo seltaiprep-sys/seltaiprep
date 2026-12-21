@@ -1983,10 +1983,9 @@ function handleNoAnswer(attempt) {
 
     stopAndUploadRecording().catch(() => {});
 
-    if (attempts >= 2) {
-        // After 2 attempts with NO answer → move on (was 3)
-        // Prevents infinite Q0 loop on Android where STT fails
-        console.warn('[UKVI] No answer after 2 attempts → advancing');
+    if (attempts >= 3) {
+        // After 3 warnings with NO answer → advance to next question
+        console.warn('[UKVI] No answer after 3 warnings → advancing');
         try { stopLiveTranscription(); } catch (e) {}
         if (timerInterval) clearInterval(timerInterval);
         if (answerInput) answerInput.value = '';
@@ -2218,6 +2217,10 @@ function restart() {
     setChipStatus('Ready', false);
     setChipProgress('');
 }
+
+window.handleNoAnswer = handleNoAnswer;
+window.submitManualText = submitManualText;
+window.updatePhaseTimerDisplay = updatePhaseTimerDisplay;
 
 startBtn.addEventListener('click', startInterview);
 manualSubmit.addEventListener('click', submitManualText);
@@ -2795,10 +2798,10 @@ body.typing-mode #status-text {
                     if (remaining <= 0) {
                         clearInterval(window.timerInterval);
                         var typed = ansInput ? ansInput.value.trim() : '';
-                        if (typed && typeof submitManualText === 'function') {
-                            submitManualText();
-                        } else if (typeof handleNoAnswer === 'function') {
-                            handleNoAnswer(attempt);
+                        if (typed && typeof window.submitManualText === 'function') {
+                            window.submitManualText();
+                        } else if (typeof window.handleNoAnswer === 'function') {
+                            window.handleNoAnswer(attempt);
                         }
                     }
                 }, 1000);
