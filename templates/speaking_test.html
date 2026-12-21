@@ -886,6 +886,42 @@ window.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <style id="sp-mobile-polish">@media(max-width:640px){ #ui-overlay .header{gap:6px!important}#ui-overlay .header .logo h1{font-size:16px!important}#ui-overlay .header .logo p{display:none!important}#ui-overlay .nav-links{width:100%;justify-content:space-between;gap:5px!important}#sp-examiner-voice{max-width:135px;text-overflow:ellipsis}.controls-bar,.controls{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}}</style>
+
+<style id="ielts-speaking-split-layout">
+@media (min-width: 901px) {
+    .header {
+        max-width: calc(100vw - 48px) !important;
+        margin: 0 auto !important;
+    }
+    .panel {
+        position: fixed !important;
+        top: 86px !important;
+        left: 24px !important;
+        right: auto !important;
+        bottom: 20px !important;
+        width: calc(50vw - 36px) !important;
+        max-width: 620px !important;
+        max-height: none !important;
+    }
+    #question-overlay,
+    .question-overlay {
+        position: fixed !important;
+        top: 86px !important;
+        right: 24px !important;
+        left: auto !important;
+        bottom: auto !important;
+        width: calc(50vw - 36px) !important;
+        max-width: 600px !important;
+        transform: none !important;
+        text-align: left !important;
+    }
+    #question-overlay.visible,
+    .question-overlay.visible {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+</style>
 </head>
 <body>
 
