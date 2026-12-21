@@ -373,6 +373,16 @@ def get_blueprint():
         if not all([user_id, session_id]):
             return jsonify({'error': 'Missing fields'}), 400
         resolved_sid, _ = _safe_session_id(session_id, int(user_id))
+        if data.get('force_exit'):
+            try:
+                from .models import UKVITestSession
+                sess_row = UKVITestSession.query.filter_by(id=resolved_sid, user_id=int(user_id)).first()
+                if sess_row:
+                    test_manager.db.session.delete(sess_row)
+                    test_manager.db.session.commit()
+            except Exception as _fe:
+                logger.warning('Failed to delete terminated UKVI session %s: %s', resolved_sid, _fe)
+            return jsonify({'success': True, 'terminated': True, 'saved': False, 'message': data.get('message', 'Interview terminated — session not saved')})
         result = test_manager.complete_interview(int(user_id), resolved_sid)
         if isinstance(result, dict) and not result.get('error'):
             reviews = []
