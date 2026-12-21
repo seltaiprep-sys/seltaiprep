@@ -417,6 +417,50 @@
         .prompt-text, .question-text { font-size: 15.5px !important; padding: 14px !important; }
     }
 </style>
+
+<style id="pte-sw-two-box-layout">
+@media (min-width: 960px) {
+    body.exam-focus {
+        padding: 24px !important;
+    }
+    body.exam-focus #pte-two-box-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 22px !important;
+        max-width: 1280px !important;
+        margin: 18px auto 0 auto !important;
+        align-items: stretch !important;
+    }
+    body.exam-focus #question-container,
+    body.exam-focus #live-transcript-container {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        min-height: 430px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        border-radius: 20px !important;
+        padding: 26px 28px !important;
+        box-shadow: 0 12px 34px rgba(15, 23, 42, 0.08) !important;
+    }
+    body.exam-focus #live-transcript-container {
+        background: #ffffff !important;
+        border: 2px solid #cbd5e1 !important;
+    }
+    body.exam-focus #live-transcript-text {
+        flex: 1 !important;
+        background: #f8fafc !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 14px !important;
+        padding: 18px !important;
+        margin-top: 14px !important;
+        font-size: 17px !important;
+        line-height: 1.8 !important;
+        color: #0f172a !important;
+    }
+}
+</style>
 </head>
 <body>
 <button id="pte-floating-dash" onclick="if(confirm('Leave test and return to PTE Dashboard?')) window.location.href='/dashboard?module=pte';" style="position:fixed;top:12px;left:12px;z-index:9999;background:rgba(15,23,42,.88);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px;">← Dashboard</button>
@@ -450,16 +494,21 @@
         <span class="status-text">⏳ Loading subscription status...</span>
     </div>
 
-    <div id="live-transcript-container" class="transcript-box" style="display:none;background:linear-gradient(135deg,#fff1f2,#ffe4e6);border:1.5px solid #fda4af;border-radius:12px;padding:14px 16px;margin:12px 0;box-shadow:0 4px 14px rgba(225,29,72,0.08);">
-        <div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:0.9px;color:#be123c;text-transform:uppercase;">
-            <span style="display:inline-block;width:8px;height:8px;background:#e11d48;border-radius:50%;animation:pulse 1s infinite;"></span>
-            LIVE TRANSCRIPT
+    <div id="pte-two-box-grid">
+        <div id="question-container">
+            <div class="loading"><div class="spinner"></div><p>Loading test...</p></div>
         </div>
-        <div id="live-transcript-text" style="margin-top:6px;font-size:15px;line-height:1.6;color:#1e293b;min-height:28px;font-weight:500;">Speak clearly into your microphone...</div>
-    </div>
 
-    <div id="question-container">
-        <div class="loading"><div class="spinner"></div><p>Loading test...</p></div>
+        <div id="live-transcript-container" class="transcript-box" style="display:none;background:#ffffff;border:2px solid #cbd5e1;border-radius:16px;padding:18px 20px;margin:12px 0;box-shadow:0 6px 20px rgba(15,23,42,0.06);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid #e2e8f0;">
+                <span style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:0.9px;color:#dc2626;text-transform:uppercase;">
+                    <span style="display:inline-block;width:9px;height:9px;background:#dc2626;border-radius:50%;animation:pulse 1s infinite;"></span>
+                    LIVE TRANSCRIPT (YOUR SPEECH)
+                </span>
+                <span style="font-size:11.5px;color:#64748b;font-weight:600;">Real-Time Speech-to-Text</span>
+            </div>
+            <div id="live-transcript-text" style="margin-top:10px;font-size:16px;line-height:1.7;color:#0f172a;min-height:48px;font-weight:500;">Speak clearly into your microphone...</div>
+        </div>
     </div>
 
     <div id="subscription-blocked">
