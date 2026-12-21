@@ -419,24 +419,28 @@
 
 <style id="pte-sw-two-box-layout">
 body.exam-focus {
-    background: radial-gradient(circle at 20% 20%, #172554 0%, #0b1120 55%, #060913 100%) !important;
-    padding: 66px 20px 24px 20px !important;
+    background:
+        radial-gradient(circle at 15% 18%, rgba(99, 102, 241, 0.32) 0%, transparent 45%),
+        radial-gradient(circle at 85% 82%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+        linear-gradient(135deg, #1e1b4b 0%, #1e293b 52%, #0f172a 100%) !important;
+    padding: 66px 22px 24px 22px !important;
     min-height: 100vh !important;
     overflow-x: hidden !important;
 }
 body.exam-focus #pte-floating-dash {
     top: 14px !important;
-    left: 20px !important;
-    background: rgba(30, 41, 59, 0.88) !important;
-    border: 1px solid rgba(148, 163, 184, 0.28) !important;
-    color: #f8fafc !important;
+    left: 22px !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    color: #ffffff !important;
     padding: 8px 18px !important;
     font-size: 13px !important;
     border-radius: 999px !important;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25) !important;
 }
 body.exam-focus #pte-floating-dash:hover {
-    background: #334155 !important;
+    background: rgba(255, 255, 255, 0.24) !important;
 }
 @media (min-width: 900px) {
     body.exam-focus .container {
@@ -448,7 +452,7 @@ body.exam-focus #pte-floating-dash:hover {
     body.exam-focus #pte-two-box-grid {
         display: grid !important;
         grid-template-columns: 0.78fr 1.22fr !important;
-        gap: 22px !important;
+        gap: 24px !important;
         width: 100% !important;
         max-width: 100% !important;
         margin: 0 !important;
@@ -457,7 +461,7 @@ body.exam-focus #pte-floating-dash:hover {
         z-index: 105 !important;
         align-items: stretch !important;
     }
-    /* LEFT BOX: Modern Dark-Glass Live Speech & Transcript Studio */
+    /* LEFT BOX: Soft Indigo-Glass Live Speech & Transcript Card */
     body.exam-focus #live-transcript-container {
         grid-column: 1 !important;
         grid-row: 1 !important;
@@ -468,27 +472,31 @@ body.exam-focus #pte-floating-dash:hover {
         max-width: none !important;
         margin: 0 !important;
         min-height: calc(100vh - 96px) !important;
-        background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%) !important;
-        border: 1px solid rgba(99, 102, 241, 0.35) !important;
-        border-top: 4px solid #f43f5e !important;
-        border-radius: 22px !important;
+        background: linear-gradient(180deg, rgba(30, 27, 75, 0.88) 0%, rgba(23, 37, 84, 0.92) 100%) !important;
+        backdrop-filter: blur(18px) !important;
+        border: 1px solid rgba(165, 180, 252, 0.32) !important;
+        border-top: 4px solid #fb7185 !important;
+        border-radius: 24px !important;
         padding: 24px 26px !important;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45) !important;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.4) !important;
         visibility: visible !important;
         opacity: 1 !important;
     }
+    body.exam-focus #live-transcript-container span {
+        color: #e0e7ff !important;
+    }
     body.exam-focus #live-transcript-text {
         flex: 1 !important;
-        background: rgba(2, 6, 23, 0.65) !important;
-        border: 1px solid rgba(148, 163, 184, 0.2) !important;
+        background: rgba(15, 23, 42, 0.52) !important;
+        border: 1px solid rgba(165, 180, 252, 0.24) !important;
         border-radius: 16px !important;
         padding: 20px !important;
         margin-top: 14px !important;
-        font-size: 17px !important;
+        font-size: 17.5px !important;
         line-height: 1.85 !important;
-        color: #f1f5f9 !important;
+        color: #f8fafc !important;
     }
-    /* RIGHT BOX: Full Right-Aligned Crisp Question Studio Card */
+    /* RIGHT BOX: Pearl-Ivory & Soft Indigo Question Card */
     body.exam-focus #question-container {
         grid-column: 2 !important;
         grid-row: 1 !important;
@@ -499,12 +507,12 @@ body.exam-focus #pte-floating-dash:hover {
         max-width: none !important;
         margin: 0 !important;
         min-height: calc(100vh - 96px) !important;
-        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
-        border: 1px solid rgba(226, 232, 240, 0.95) !important;
-        border-top: 4px solid #4f46e5 !important;
-        border-radius: 22px !important;
+        background: linear-gradient(180deg, #ffffff 0%, #f5f7ff 100%) !important;
+        border: 1px solid #e0e7ff !important;
+        border-top: 4px solid #6366f1 !important;
+        border-radius: 24px !important;
         padding: 28px 32px !important;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45) !important;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35) !important;
     }
     body.exam-focus #question-container .question-card {
         box-shadow: none !important;
@@ -521,13 +529,19 @@ body.exam-focus #pte-floating-dash:hover {
         display: none !important;
     }
     body.exam-focus #question-container .prompt-text {
-        background: #f1f5f9 !important;
-        border: 1px solid #cbd5e1 !important;
+        background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%) !important;
+        border: 1.5px solid #c7d2fe !important;
         border-radius: 16px !important;
         padding: 22px 24px !important;
         font-size: 18px !important;
         line-height: 1.9 !important;
-        color: #0f172a !important;
+        color: #1e1b4b !important;
+    }
+    body.exam-focus #question-container .record-section {
+        background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%) !important;
+        border: 1.5px solid #fda4af !important;
+        border-radius: 16px !important;
+        padding: 16px 20px !important;
     }
     body.exam-focus #question-container .transcript-box {
         display: none !important;
