@@ -437,13 +437,21 @@ body.exam-focus #pte-floating-dash:hover {
 @media (min-width: 920px) {
     body.exam-focus #pte-two-box-grid {
         display: grid !important;
-        grid-template-columns: 1.15fr 0.85fr !important;
+        grid-template-columns: 0.9fr 1.1fr !important;
         gap: 24px !important;
         max-width: 1340px !important;
         margin: 0 auto !important;
         position: relative !important;
         z-index: 105 !important;
         align-items: stretch !important;
+    }
+    body.exam-focus #live-transcript-container {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+    }
+    body.exam-focus #question-container {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
     }
     body.exam-focus #question-container,
     body.exam-focus #live-transcript-container {
