@@ -232,7 +232,6 @@
         body.exam-focus .progress,
         body.exam-focus .auto-mode-banner,
         body.exam-focus .pte-subscription-widget,
-        body.exam-focus #live-transcript-container,
         body.exam-focus .nav-buttons,
         body.exam-focus #results,
         body.exam-focus #error-screen,
@@ -419,36 +418,38 @@
 </style>
 
 <style id="pte-sw-two-box-layout">
-@media (min-width: 960px) {
-    body.exam-focus {
-        padding: 24px !important;
-    }
-    body.exam-focus #pte-two-box-grid {
+@media (min-width: 900px) {
+    #pte-two-box-grid {
         display: grid !important;
         grid-template-columns: 1fr 1fr !important;
         gap: 22px !important;
         max-width: 1280px !important;
         margin: 18px auto 0 auto !important;
+        padding: 0 16px !important;
+        position: relative !important;
+        z-index: 105 !important;
         align-items: stretch !important;
     }
-    body.exam-focus #question-container,
-    body.exam-focus #live-transcript-container {
+    #pte-two-box-grid #question-container,
+    #pte-two-box-grid #live-transcript-container {
         width: 100% !important;
         max-width: none !important;
         margin: 0 !important;
-        min-height: 430px !important;
+        min-height: 420px !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
         border-radius: 20px !important;
-        padding: 26px 28px !important;
-        box-shadow: 0 12px 34px rgba(15, 23, 42, 0.08) !important;
-    }
-    body.exam-focus #live-transcript-container {
+        padding: 24px 26px !important;
         background: #ffffff !important;
-        border: 2px solid #cbd5e1 !important;
+        box-shadow: 0 12px 34px rgba(15, 23, 42, 0.14) !important;
     }
-    body.exam-focus #live-transcript-text {
+    #pte-two-box-grid #live-transcript-container {
+        border: 2px solid #cbd5e1 !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+    #pte-two-box-grid #live-transcript-text {
         flex: 1 !important;
         background: #f8fafc !important;
         border: 1px solid #e2e8f0 !important;
