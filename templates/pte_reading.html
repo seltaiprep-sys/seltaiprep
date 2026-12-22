@@ -169,6 +169,59 @@
     </style>
 <link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
 <link rel="manifest" href="/static/manifest.json">
+
+<style id="reading-full-figure-fix">
+/* Ensure every chart, diagram, map, figure, and table in Reading renders 100% uncropped */
+.passage-text {
+    max-height: none !important;
+    overflow-x: auto !important;
+}
+.passage-text img,
+.passage-text svg,
+.passage-text figure,
+.passage-text canvas,
+#question-container img,
+#question-container svg,
+#question-container figure,
+.question-card img,
+.question-card svg,
+.reading-diagram img,
+.diagram-box img {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    margin: 14px auto !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    cursor: zoom-in !important;
+}
+.passage-text table,
+.question-card table,
+#question-container table {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    border-collapse: collapse !important;
+}
+</style>
+<script id="reading-figure-zoom">
+document.addEventListener('click', function(e) {
+    var img = e.target && e.target.tagName === 'IMG' ? e.target : null;
+    if (!img || !img.src || img.width < 120) return;
+    var ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,14,23,0.92);display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;';
+    var big = document.createElement('img');
+    big.src = img.src;
+    big.style.cssText = 'max-width:95vw;max-height:92vh;width:auto;height:auto;object-fit:contain;border-radius:12px;background:#fff;padding:8px;box-shadow:0 20px 60px rgba(0,0,0,0.6);';
+    ov.appendChild(big);
+    ov.onclick = function() { ov.remove(); };
+    document.body.appendChild(ov);
+});
+</script>
 </head>
 <body>
 
