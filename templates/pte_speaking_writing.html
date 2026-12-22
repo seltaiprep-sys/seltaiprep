@@ -418,7 +418,6 @@
 </style>
 
 <style id="pte-sw-two-box-layout">
-/* ═══ EXACT UKVI-STYLE DARK STUDIO SPLIT UI FOR PTE SPEAKING & WRITING ═══ */
 body.exam-focus {
     background: #0a0e17 !important;
     color: #e6edf3 !important;
@@ -427,26 +426,44 @@ body.exam-focus {
     height: 100vh !important;
     overflow: hidden !important;
 }
-body.exam-focus::before {
-    display: none !important;
-}
+body.exam-focus::before { display: none !important; }
 body.exam-focus #pte-floating-dash {
-    top: 20px !important;
+    top: 16px !important;
     left: 20px !important;
-    background: rgba(15, 20, 31, 0.78) !important;
+    background: rgba(15, 20, 31, 0.84) !important;
     backdrop-filter: blur(12px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
     color: #e6edf3 !important;
     padding: 8px 16px !important;
     font-size: 13px !important;
     border-radius: 100px !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
-}
-body.exam-focus #pte-floating-dash:hover {
-    background: rgba(108, 99, 255, 0.28) !important;
-    border-color: rgba(108, 99, 255, 0.5) !important;
+    z-index: 2500 !important;
 }
 @media (min-width: 900px) {
+    body.exam-focus #phase-overlay {
+        position: fixed !important;
+        top: 14px !important;
+        left: calc((100vw - 460px) / 2) !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        min-width: 240px !important;
+        max-width: 340px !important;
+        padding: 10px 20px !important;
+        border-radius: 14px !important;
+        display: none !important;
+        z-index: 2400 !important;
+    }
+    body.exam-focus #phase-overlay.active {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 12px !important;
+        text-align: left !important;
+    }
+    body.exam-focus #phase-overlay .phase-overlay-countdown {
+        font-size: 24px !important;
+        margin-top: 0 !important;
+    }
     body.exam-focus .container {
         width: 100% !important;
         max-width: 100% !important;
@@ -457,52 +474,32 @@ body.exam-focus #pte-floating-dash:hover {
     body.exam-focus #pte-two-box-grid {
         display: grid !important;
         grid-template-columns: 1fr 460px !important;
-        gap: 0 !important;
         width: 100% !important;
-        max-width: 100% !important;
         height: 100vh !important;
         margin: 0 !important;
-        padding: 0 !important;
         position: relative !important;
         z-index: 105 !important;
     }
-    /* LEFT STAGE (1fr): UKVI Radial Stage + Floating Question Card */
     body.exam-focus #question-container {
         grid-column: 1 !important;
-        grid-row: 1 !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: center !important;
         align-items: center !important;
-        width: 100% !important;
-        max-width: none !important;
         height: 100vh !important;
-        margin: 0 !important;
-        padding: 72px 44px 36px 44px !important;
+        padding: 82px 40px 32px 40px !important;
         background: radial-gradient(ellipse at 50% 35%, #1a2334 0%, #0a0e17 65%) !important;
-        border: none !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
         overflow-y: auto !important;
     }
     body.exam-focus #question-container .question-card {
         width: 100% !important;
-        max-width: 720px !important;
-        background: rgba(15, 20, 31, 0.84) !important;
-        backdrop-filter: blur(18px) !important;
+        max-width: 740px !important;
+        background: rgba(15, 20, 31, 0.86) !important;
         border: 1px solid rgba(255, 255, 255, 0.1) !important;
         border-radius: 20px !important;
         padding: 28px 32px !important;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
         color: #e6edf3 !important;
         margin: 0 !important;
-    }
-    body.exam-focus #question-container .question-card::before {
-        background: linear-gradient(180deg, #6c63ff, #22c55e) !important;
-    }
-    body.exam-focus #question-container .question-index,
-    body.exam-focus #question-container h3 {
-        color: #a5b4fc !important;
     }
     body.exam-focus #question-container .prompt-text {
         background: rgba(255, 255, 255, 0.04) !important;
@@ -513,50 +510,24 @@ body.exam-focus #pte-floating-dash:hover {
         line-height: 1.85 !important;
         color: #f1f5f9 !important;
     }
-    body.exam-focus #question-container .record-section {
-        background: rgba(239, 68, 68, 0.14) !important;
-        border: 1.5px solid rgba(248, 113, 113, 0.42) !important;
-        border-radius: 14px !important;
-        padding: 14px 18px !important;
-    }
-    body.exam-focus #question-container .record-status-text {
-        color: #fca5a5 !important;
-    }
     body.exam-focus #question-container .answer-input {
         background: rgba(255, 255, 255, 0.05) !important;
-        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        border: 1.5px solid rgba(165, 180, 252, 0.3) !important;
         color: #f8fafc !important;
     }
-    body.exam-focus #question-container .transcript-box {
-        display: none !important;
-    }
-    /* RIGHT SIDEBAR (460px): Exact UKVI Glass Panel with Live Transcript */
+    body.exam-focus #question-container .transcript-box { display: none !important; }
     body.exam-focus #live-transcript-container {
         grid-column: 2 !important;
-        grid-row: 1 !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
         width: 460px !important;
-        max-width: 460px !important;
         height: 100vh !important;
-        margin: 0 !important;
-        padding: 28px 26px !important;
-        background: rgba(15, 20, 31, 0.96) !important;
-        backdrop-filter: blur(20px) !important;
-        border: none !important;
+        padding: 24px !important;
+        background: rgba(15, 20, 31, 0.97) !important;
         border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
-        border-radius: 0 !important;
-        box-shadow: -12px 0 40px rgba(0, 0, 0, 0.5) !important;
         visibility: visible !important;
         opacity: 1 !important;
-    }
-    body.exam-focus #live-transcript-container > div:first-child {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-        padding-bottom: 14px !important;
-    }
-    body.exam-focus #live-transcript-container span {
-        color: #a5b4fc !important;
     }
     body.exam-focus #live-transcript-text {
         flex: 1 !important;
@@ -564,38 +535,14 @@ body.exam-focus #pte-floating-dash:hover {
         border: 1.5px solid rgba(248, 113, 113, 0.35) !important;
         border-radius: 14px !important;
         padding: 18px !important;
-        margin-top: 16px !important;
+        margin-top: 14px !important;
         font-size: 16px !important;
         line-height: 1.8 !important;
         color: #f1f5f9 !important;
         overflow-y: auto !important;
     }
 }
-@media (max-width: 899px) {
-    body.exam-focus {
-        padding: 58px 12px 18px 12px !important;
-        overflow-y: auto !important;
-    }
-    body.exam-focus #pte-two-box-grid {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 14px !important;
-        position: relative !important;
-        z-index: 105 !important;
-    }
-    body.exam-focus #question-container .question-card,
-    body.exam-focus #live-transcript-container {
-        background: rgba(15, 20, 31, 0.94) !important;
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        border-radius: 16px !important;
-        padding: 18px !important;
-        color: #f1f5f9 !important;
-        display: block !important;
-    }
-    body.exam-focus #live-transcript-text {
-        color: #f1f5f9 !important;
-    }
-}
+@keyframes pte-wave { 0%, 100% { height: 6px; } 50% { height: 18px; } }
 </style>
 </head>
 <body>
@@ -635,26 +582,35 @@ body.exam-focus #pte-floating-dash:hover {
             <div class="loading"><div class="spinner"></div><p>Loading test...</p></div>
         </div>
 
-                <div id="live-transcript-container" class="transcript-box">
-            <!-- Top Header + Live Word Counter -->
-            <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.1);">
-                <span style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:0.9px;color:#f87171;text-transform:uppercase;">
-                    <span style="display:inline-block;width:9px;height:9px;background:#ef4444;border-radius:50%;animation:pulse 1s infinite;"></span>
-                    LIVE TRANSCRIPT
-                </span>
-                <span id="pte-live-word-badge" style="background:rgba(108,99,255,0.22);border:1px solid rgba(165,180,252,0.35);color:#c7d2fe;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;">0 words</span>
+                        <div id="live-transcript-container" class="transcript-box">
+            <div style="display:flex;flex-direction:column;gap:10px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.1);">
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#94a3b8;font-weight:700;">
+                    <span id="pte-sidebar-qprogress">PTE Academic · Real Exam Studio</span>
+                    <span id="pte-sidebar-total-timer" style="color:#fbbf24;">--:--</span>
+                </div>
+                <div style="height:5px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;">
+                    <div id="pte-sidebar-pbar" style="height:100%;width:4%;background:linear-gradient(90deg,#6c63ff,#22c55e);transition:width 0.3s;"></div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
+                    <span id="pte-sidebar-mode-label" style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:#f87171;text-transform:uppercase;">
+                        <span style="display:inline-block;width:9px;height:9px;background:#ef4444;border-radius:50%;animation:pulse 1s infinite;"></span>
+                        LIVE TRANSCRIPT
+                    </span>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span id="pte-mic-wave" style="display:inline-flex;align-items:flex-end;gap:2px;height:18px;">
+                            <i style="display:block;width:3px;height:8px;background:#34d399;border-radius:2px;animation:pte-wave 0.9s infinite 0.0s;"></i>
+                            <i style="display:block;width:3px;height:14px;background:#34d399;border-radius:2px;animation:pte-wave 0.9s infinite 0.2s;"></i>
+                            <i style="display:block;width:3px;height:10px;background:#34d399;border-radius:2px;animation:pte-wave 0.9s infinite 0.4s;"></i>
+                        </span>
+                        <span id="pte-live-word-badge" style="background:rgba(108,99,255,0.22);border:1px solid rgba(165,180,252,0.35);color:#c7d2fe;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;">0 words</span>
+                    </div>
+                </div>
             </div>
-
-            <!-- Live Speech-to-Text Output Box -->
             <div id="live-transcript-text" style="margin-top:14px;font-size:16px;line-height:1.8;color:#f1f5f9;min-height:140px;font-weight:500;">Speak clearly into your microphone...</div>
-
-            <!-- Exam Guidance Card -->
             <div style="margin-top:14px;padding:12px 14px;background:rgba(108,99,255,0.12);border:1px solid rgba(108,99,255,0.3);border-radius:12px;font-size:12.5px;line-height:1.55;color:#cbd5e1;">
-                <div style="font-weight:800;color:#a5b4fc;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px;">💡 PTE Scoring Tip</div>
-                <div id="pte-sidebar-tip">Speak at a natural, steady pace without long pauses (&gt;3s). Pronunciation and oral fluency carry 66% of your speaking score.</div>
+                <div id="pte-sidebar-tip-title" style="font-weight:800;color:#a5b4fc;font-size:11px;text-transform:uppercase;margin-bottom:4px;">💡 PTE Speaking Tip</div>
+                <div id="pte-sidebar-tip">Speak at a natural, steady pace without long pauses (&gt;3s).</div>
             </div>
-
-            <!-- Bottom Quick Controls -->
             <div style="margin-top:14px;display:flex;gap:10px;">
                 <button type="button" onclick="var nb=document.getElementById('next-btn'); if(nb && !nb.disabled) nb.click();" style="flex:1;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#f8fafc;font-weight:700;font-size:12.5px;cursor:pointer;">Next Question →</button>
                 <button type="button" onclick="if(confirm('Exit PTE test and return to dashboard?')) window.location.href='/dashboard?module=pte';" style="padding:10px 14px;border-radius:10px;border:1px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.15);color:#fca5a5;font-weight:700;font-size:12.5px;cursor:pointer;">🚪 Exit</button>
@@ -662,18 +618,38 @@ body.exam-focus #pte-floating-dash:hover {
         </div>
         <script>
         (function(){
-            var lt = document.getElementById('live-transcript-text');
-            var wb = document.getElementById('pte-live-word-badge');
-            if (!lt || !wb) return;
             setInterval(function(){
-                var txt = (lt.textContent || '').trim();
-                if (!txt || txt.indexOf('Speak clearly') === 0 || txt === 'Listening…') {
-                    wb.textContent = '0 words';
-                    return;
+                var qc = document.getElementById('q-current'), qt = document.getElementById('q-total'), tm = document.getElementById('timer');
+                var qp = document.getElementById('pte-sidebar-qprogress'), st = document.getElementById('pte-sidebar-total-timer'), pb = document.getElementById('pte-sidebar-pbar');
+                if (qc && qt && qp) {
+                    var cur = parseInt(qc.textContent || '0', 10) || 0, tot = parseInt(qt.textContent || '0', 10) || 0;
+                    if (tot > 0) { qp.textContent = 'Question ' + cur + ' of ' + tot; if (pb) pb.style.width = Math.min(100, Math.round((cur / tot) * 100)) + '%'; }
                 }
-                var words = txt.split(/\s+/).filter(Boolean).length;
-                wb.textContent = words + (words === 1 ? ' word' : ' words');
-            }, 400);
+                if (tm && st) st.textContent = tm.textContent || '--:--';
+                var ta = document.querySelector('#question-container textarea.answer-input');
+                var ml = document.getElementById('pte-sidebar-mode-label'), wv = document.getElementById('pte-mic-wave');
+                var tt = document.getElementById('pte-sidebar-tip-title'), tb = document.getElementById('pte-sidebar-tip');
+                var lt = document.getElementById('live-transcript-text'), wb = document.getElementById('pte-live-word-badge');
+                if (ta) {
+                    if (ml) ml.textContent = '✍️ LIVE WRITING MONITOR';
+                    if (wv) wv.style.display = 'none';
+                    var val = (ta.value || '').trim(), w = val ? val.split(/\s+/).filter(Boolean).length : 0;
+                    var isEssay = (ta.placeholder || '').toLowerCase().indexOf('essay') !== -1 || (document.body.innerText || '').indexOf('200-300') !== -1;
+                    if (wb) wb.textContent = w + ' / ' + (isEssay ? '200–300' : '5–75') + ' words';
+                    if (lt) lt.textContent = val || 'Start typing your response in the left editor — live word count appears here.';
+                    if (tt) tt.textContent = '✍️ PTE Writing Checklist';
+                    if (tb) tb.textContent = isEssay ? 'Aim for 220–280 words with a clear thesis and conclusion.' : 'Write ONE complete sentence between 5 and 75 words.';
+                } else {
+                    if (ml) ml.textContent = '🔴 LIVE TRANSCRIPT';
+                    if (wv) wv.style.display = 'inline-flex';
+                    if (tt) tt.textContent = '💡 PTE Speaking Tip';
+                    if (tb) tb.textContent = 'Speak at a natural, steady pace without long pauses (>3s).';
+                    if (lt && wb) {
+                        var t = (lt.textContent || '').trim();
+                        wb.textContent = (!t || t.indexOf('Speak clearly') === 0 || t === 'Listening…') ? '0 words' : (t.split(/\s+/).filter(Boolean).length + ' words');
+                    }
+                }
+            }, 350);
         })();
         </script>
     </div>
