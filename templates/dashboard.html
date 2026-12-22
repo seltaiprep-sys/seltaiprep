@@ -943,7 +943,7 @@ body {
     color: #ffffff !important;
     box-shadow: 0 8px 18px rgba(2, 132, 199, 0.28) !important;
 }
-.skill-grid .skill-card:nth-child(1) h3 { color: #0c4a6e !important; }
+.skill-grid .skill-card:nth-child(1) h3, .skill-grid .skill-card:nth-child(1) h4 { color: #0c4a6e !important; }
 .skill-grid .skill-card:nth-child(1):hover {
     border-color: #0284c7 !important;
     box-shadow: 0 18px 36px rgba(2, 132, 199, 0.22) !important;
@@ -961,7 +961,7 @@ body {
     color: #ffffff !important;
     box-shadow: 0 8px 18px rgba(5, 150, 105, 0.28) !important;
 }
-.skill-grid .skill-card:nth-child(2) h3 { color: #064e3b !important; }
+.skill-grid .skill-card:nth-child(2) h3, .skill-grid .skill-card:nth-child(2) h4 { color: #064e3b !important; }
 .skill-grid .skill-card:nth-child(2):hover {
     border-color: #059669 !important;
     box-shadow: 0 18px 36px rgba(5, 150, 105, 0.22) !important;
@@ -979,7 +979,7 @@ body {
     color: #ffffff !important;
     box-shadow: 0 8px 18px rgba(217, 119, 6, 0.28) !important;
 }
-.skill-grid .skill-card:nth-child(3) h3 { color: #78350f !important; }
+.skill-grid .skill-card:nth-child(3) h3, .skill-grid .skill-card:nth-child(3) h4 { color: #78350f !important; }
 .skill-grid .skill-card:nth-child(3):hover {
     border-color: #d97706 !important;
     box-shadow: 0 18px 36px rgba(217, 119, 6, 0.22) !important;
@@ -997,7 +997,7 @@ body {
     color: #ffffff !important;
     box-shadow: 0 8px 18px rgba(124, 58, 237, 0.28) !important;
 }
-.skill-grid .skill-card:nth-child(4) h3 { color: #4c1d95 !important; }
+.skill-grid .skill-card:nth-child(4) h3, .skill-grid .skill-card:nth-child(4) h4 { color: #4c1d95 !important; }
 .skill-grid .skill-card:nth-child(4):hover {
     border-color: #7c3aed !important;
     box-shadow: 0 18px 36px rgba(124, 58, 237, 0.22) !important;
@@ -1210,14 +1210,15 @@ body {
                     <a href="/pte/speaking-writing" class="skill-card pte-speaking">
                         <span class="icon">🎤✍️</span>
                         <h4>Speaking &amp; Writing</h4>
-                        <p>5–7 tasks</p>
+                        <p>38 tasks · Real Exam Flow</p>
                         <span class="tag">Practice</span>
                     </a>
-                    <div class="skill-card" style="opacity:0.4; pointer-events:none; border-top-color:#cbd5e1;">
-                        <span class="icon">📊</span>
-                        <h4>More coming</h4>
-                        <p>Stay tuned</p>
-                    </div>
+                    <a href="/pte/speaking" class="skill-card speaking">
+                        <span class="icon">🎙️</span>
+                        <h4>Speaking Only</h4>
+                        <p>35 tasks · UKVI-Style Studio</p>
+                        <span class="tag">Live Transcript</span>
+                    </a>
                 {% elif selected_module == 'ukvi' %}
                     <a href="/ukvi/test" class="skill-card" style="border-top-color:#6366f1; grid-column: span 2;">
                         <span class="icon">🌍</span>
