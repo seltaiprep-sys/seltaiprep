@@ -225,32 +225,43 @@ class PTEImageGenerator:
     # ============ CHART GENERATORS ============
     
     def _generate_bar_chart(self, difficulty: str = 'medium'):
-        """Generate a bar chart."""
-        fig, ax = plt.subplots(figsize=(8, 5))
-        
-        categories = ['Category A', 'Category B', 'Category C', 'Category D', 'Category E']
+        """Generate a bar chart with real-world PTE Academic item names."""
+        fig, ax = plt.subplots(figsize=(8.2, 4.8))
+
+        themes = [
+            ("Renewable Energy Generation Share", "Share (%)", ["Solar", "Wind", "Hydro", "Biomass", "Geothermal"]),
+            ("Global Smartphone Market Share", "Market Share (%)", ["Apple", "Samsung", "Xiaomi", "OPPO", "Vivo"]),
+            ("Weekly Study Hours by Faculty", "Hours / Week", ["Engineering", "Medicine", "Business", "Law", "Arts"]),
+            ("Urban Commute Mode Usage", "Commuters (%)", ["Metro Rail", "Public Bus", "Private Car", "Bicycle", "Walking"]),
+            ("Annual Export Volume by Sector", "USD (Billions)", ["Textiles", "Electronics", "Agriculture", "Chemicals", "Machinery"]),
+        ]
+        title, ylabel, categories = random.choice(themes)
         if difficulty == 'easy':
             values = [random.randint(30, 70) for _ in range(5)]
         elif difficulty == 'hard':
-            values = [random.randint(10, 90) for _ in range(5)]
+            values = [random.randint(12, 92) for _ in range(5)]
         else:
-            values = [random.randint(20, 80) for _ in range(5)]
-        
+            values = [random.randint(20, 82) for _ in range(5)]
+
         colors = random.sample(self.COLORS, len(categories))
-        bars = ax.bar(categories, values, color=colors, edgecolor='black', linewidth=1)
-        
-        # Add value labels
+        bars = ax.bar(categories, values, color=colors, edgecolor='#1e293b', linewidth=1, width=0.56)
+
         for bar, val in zip(bars, values):
-            ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 1, 
-                    str(val), ha='center', va='bottom', fontsize=10, fontweight='bold')
-        
-        ax.set_ylabel('Values', fontsize=12)
-        ax.set_title(f'Distribution Across Categories ({difficulty.title()} Level)', fontsize=14)
-        ax.grid(axis='y', linestyle='--', alpha=0.7)
-        
-        description = f"This bar chart shows the distribution of values across five categories. "
-        description += f"The highest value is {max(values)} and the lowest is {min(values)}."
-        
+            ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 1.2,
+                    str(val), ha='center', va='bottom', fontsize=10.5, fontweight='bold', color='#0f172a')
+
+        ax.set_ylim(0, max(values) * 1.18)
+        ax.set_ylabel(ylabel, fontsize=11, fontweight='bold')
+        ax.set_title(title, fontsize=13.5, fontweight='bold', pad=12)
+        ax.grid(axis='y', linestyle='--', alpha=0.6)
+        fig.tight_layout()
+
+        max_idx = values.index(max(values))
+        min_idx = values.index(min(values))
+        description = (
+            f"This bar chart illustrates {title.lower()} across {', '.join(categories)}. "
+            f"{categories[max_idx]} recorded the highest figure at {values[max_idx]}, while {categories[min_idx]} was lowest at {values[min_idx]}."
+        )
         return fig, description
     
     def _generate_line_graph(self, difficulty: str = 'medium'):
@@ -283,33 +294,36 @@ class PTEImageGenerator:
         return fig, description
     
     def _generate_pie_chart(self, difficulty: str = 'medium'):
-        """Generate a pie chart."""
-        fig, ax = plt.subplots(figsize=(7, 7))
-        
-        labels = ['Category A', 'Category B', 'Category C', 'Category D']
+        """Generate a pie chart with real-world item labels."""
+        fig, ax = plt.subplots(figsize=(7.5, 5.2))
+
+        pie_themes = [
+            ("Average Household Monthly Expenditure", ["Housing", "Food & Dining", "Transport", "Utilities & Savings"]),
+            ("Global Freshwater Consumption by Sector", ["Agriculture", "Industry", "Domestic Use", "Energy Cooling"]),
+            ("University Research Funding Allocation", ["Health Sciences", "Engineering & AI", "Environmental Studies", "Social Sciences"]),
+        ]
+        title, labels = random.choice(pie_themes)
         if difficulty == 'easy':
             sizes = [40, 30, 20, 10]
         elif difficulty == 'hard':
-            sizes = [random.randint(5, 35) for _ in range(4)]
-            total = sum(sizes)
-            sizes = [round(s/total*100, 1) for s in sizes]
+            raw = [random.randint(10, 40) for _ in range(4)]
+            tot = sum(raw)
+            sizes = [round(s / tot * 100, 1) for s in raw]
         else:
-            sizes = [35, 25, 25, 15]
-        
+            sizes = [35, 28, 22, 15]
+
         colors = random.sample(self.COLORS, len(labels))
         explode = (0.05, 0.02, 0.02, 0.02)
-        
-        wedges, texts, autotexts = ax.pie(
+        ax.pie(
             sizes, labels=labels, colors=colors, explode=explode,
             autopct='%1.1f%%', startangle=90,
-            textprops={'fontsize': 11}
+            textprops={'fontsize': 10.5, 'fontweight': 'bold'}
         )
-        
-        ax.set_title(f'Distribution ({difficulty.title()} Level)', fontsize=14)
-        
-        description = f"This pie chart shows the distribution across four categories. "
-        description += f"The largest segment is {labels[sizes.index(max(sizes))]} with {max(sizes)}%."
-        
+        ax.set_title(title, fontsize=13.5, fontweight='bold', pad=10)
+        fig.tight_layout()
+
+        top_i = sizes.index(max(sizes))
+        description = f"This pie chart shows {title.lower()}. The largest share belongs to {labels[top_i]} at {sizes[top_i]}%."
         return fig, description
     
     def _generate_column_graph(self, difficulty: str = 'medium'):
@@ -320,8 +334,8 @@ class PTEImageGenerator:
         """Generate a stacked bar chart."""
         fig, ax = plt.subplots(figsize=(8, 5))
         
-        categories = ['Group 1', 'Group 2', 'Group 3', 'Group 4']
-        components = ['Component A', 'Component B', 'Component C']
+        categories = ['2021', '2022', '2023', '2024']
+        components = ['Online Sales', 'Retail Stores', 'Wholesale']
         
         if difficulty == 'easy':
             data = [[30, 40, 30], [35, 35, 30], [40, 30, 30], [25, 45, 30]]
@@ -360,15 +374,15 @@ class PTEImageGenerator:
         
         if difficulty == 'easy':
             data = [
-                ['Product A', 150, 180, 210, 240],
-                ['Product B', 200, 220, 250, 280],
-                ['Product C', 100, 120, 140, 160],
-                ['Product D', 300, 310, 330, 350]
+                ['Laptops', 150, 180, 210, 240],
+                ['Smartphones', 200, 220, 250, 280],
+                ['Tablets', 100, 120, 140, 160],
+                ['Smartwatches', 300, 310, 330, 350]
             ]
         else:
             data = []
             for i in range(4):
-                row = [f'Item {chr(65+i)}'] + [random.randint(50, 400) for _ in range(4)]
+                row = [['Laptops', 'Smartphones', 'Tablets', 'Smartwatches'][i]] + [random.randint(50, 400) for _ in range(4)]
                 data.append(row)
         
         table = ax.table(cellText=data, colLabels=headers, loc='center', 
@@ -445,7 +459,7 @@ class PTEImageGenerator:
         fig, ax = plt.subplots(figsize=(8, 5))
         ax.axis('off')
         
-        steps = ['Start', 'Step 1', 'Decision?', 'Step 2', 'End']
+        steps = ['Raw Material Intake', 'Filtration & Sorting', 'Quality Inspection', 'Packaging & Sealing', 'Global Distribution']
         colors = ['#FF6B6B', '#4ECDC4', '#FFEAA7', '#45B7D1', '#96CEB4']
         
         y_positions = [4, 3, 2, 1, 0]
