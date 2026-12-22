@@ -266,7 +266,7 @@ class PTEImageGenerator:
     
     def _generate_line_graph(self, difficulty: str = 'medium'):
         """Generate a line graph."""
-        fig, ax = plt.subplots(figsize=(8, 5))
+        fig, ax = plt.subplots(figsize=(8.4, 4.8))
         
         years = ['2020', '2021', '2022', '2023', '2024', '2025']
         if difficulty == 'easy':
@@ -295,7 +295,7 @@ class PTEImageGenerator:
     
     def _generate_pie_chart(self, difficulty: str = 'medium'):
         """Generate a pie chart with real-world item labels."""
-        fig, ax = plt.subplots(figsize=(7.5, 5.2))
+        fig, ax = plt.subplots(figsize=(8.4, 4.8))
 
         pie_themes = [
             ("Average Household Monthly Expenditure", ["Housing", "Food & Dining", "Transport", "Utilities & Savings"]),
@@ -332,7 +332,7 @@ class PTEImageGenerator:
     
     def _generate_stacked_bar(self, difficulty: str = 'medium'):
         """Generate a stacked bar chart."""
-        fig, ax = plt.subplots(figsize=(8, 5))
+        fig, ax = plt.subplots(figsize=(8.4, 4.8))
         
         categories = ['2021', '2022', '2023', '2024']
         components = ['Online Sales', 'Retail Stores', 'Wholesale']
@@ -431,7 +431,7 @@ class PTEImageGenerator:
     
     def _generate_scatter_plot(self, difficulty: str = 'medium'):
         """Generate a scatter plot."""
-        fig, ax = plt.subplots(figsize=(8, 5))
+        fig, ax = plt.subplots(figsize=(8.4, 4.8))
         
         if difficulty == 'easy':
             n = 20
@@ -456,7 +456,7 @@ class PTEImageGenerator:
     # Placeholder for other chart types
     def _generate_flowchart(self, difficulty: str = 'medium'):
         """Generate a simple flowchart."""
-        fig, ax = plt.subplots(figsize=(8, 5))
+        fig, ax = plt.subplots(figsize=(8.4, 4.8))
         ax.axis('off')
         
         steps = ['Raw Material Intake', 'Filtration & Sorting', 'Quality Inspection', 'Packaging & Sealing', 'Global Distribution']
@@ -483,10 +483,10 @@ class PTEImageGenerator:
     
     def _generate_map(self, difficulty: str = 'medium'):
         """Generate a simple map."""
-        fig, ax = plt.subplots(figsize=(7, 5))
+        fig, ax = plt.subplots(figsize=(8.4, 4.8))
         
         # Simple map with regions
-        regions = ['North', 'East', 'South', 'West']
+        regions = ['Northern Industrial Zone', 'Eastern Residential Hub', 'Southern Port District', 'Western Tech Park']
         colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4']
         
         # Create a simple grid map
@@ -512,7 +512,7 @@ class PTEImageGenerator:
     
     def _generate_venn_diagram(self, difficulty: str = 'medium'):
         """Generate a Venn diagram."""
-        fig, ax = plt.subplots(figsize=(6, 6))
+        fig, ax = plt.subplots(figsize=(8.4, 4.8))
         
         # Simple Venn diagram with 3 circles
         from matplotlib.patches import Circle
@@ -572,7 +572,7 @@ class PTEImageGenerator:
     
     def _generate_organizational_chart(self, difficulty: str = 'medium'):
         """Generate an organizational chart."""
-        fig, ax = plt.subplots(figsize=(8, 5))
+        fig, ax = plt.subplots(figsize=(8.4, 4.8))
         ax.axis('off')
         
         # Simple org chart
@@ -609,7 +609,7 @@ class PTEImageGenerator:
     
     def _generate_area_chart(self, difficulty: str = 'medium'):
         """Generate an area chart."""
-        fig, ax = plt.subplots(figsize=(8, 5))
+        fig, ax = plt.subplots(figsize=(8.4, 4.8))
         
         years = ['2020', '2021', '2022', '2023', '2024', '2025']
         if difficulty == 'easy':

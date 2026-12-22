@@ -621,6 +621,49 @@ body.exam-focus #question-container .image-container img {
     margin: 0 auto !important;
 }
 </style>
+
+<style id="pte-unified-card-map-size">
+body.exam-focus #question-container .question-card {
+    width: 100% !important;
+    max-width: 820px !important;
+    min-height: 500px !important;
+    padding: 28px 32px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+}
+body.exam-focus #question-container .image-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 410px !important;
+    padding: 12px !important;
+    margin: 12px 0 !important;
+    background: #ffffff !important;
+    border: 2px solid rgba(165, 180, 252, 0.35) !important;
+    border-radius: 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+}
+body.exam-focus #question-container .image-container img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    display: block !important;
+}
+body.exam-focus #question-container textarea.answer-input {
+    width: 100% !important;
+    height: 310px !important;
+    min-height: 310px !important;
+    padding: 18px 20px !important;
+    font-size: 16.5px !important;
+    line-height: 1.8 !important;
+    border-radius: 16px !important;
+}
+</style>
 </head>
 <body>
 <button id="pte-floating-dash" onclick="if(confirm('Leave test and return to PTE Dashboard?')) window.location.href='/dashboard?module=pte';" style="position:fixed;top:12px;left:12px;z-index:9999;background:rgba(15,23,42,.88);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px;">← Dashboard</button>
