@@ -810,7 +810,128 @@
     {% endmacro %}
 <link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
 <link rel="manifest" href="/static/manifest.json">
+<style id="seltai-modern-dashboard-ui">
+/* ═══ MODERN AI STUDIO DASHBOARD UI ═══ */
+body {
+    background:
+        radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 90% 85%, rgba(16, 185, 129, 0.10) 0%, transparent 42%),
+        #f1f5f9 !important;
+    color: #0f172a !important;
+}
+.navbar, .header {
+    background: linear-gradient(135deg, #090d16 0%, #1e1b4b 55%, #0f172a 100%) !important;
+    border-bottom: 1px solid rgba(129, 140, 248, 0.25) !important;
+    box-shadow: 0 10px 30px rgba(9, 13, 22, 0.28) !important;
+}
+.container {
+    max-width: 1280px !important;
+    padding-top: 26px !important;
+}
+/* Premium Welcome Hero Banner */
+.welcome-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%) !important;
+    border: 1px solid rgba(129, 140, 248, 0.35) !important;
+    border-radius: 24px !important;
+    padding: 28px 32px !important;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22) !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
+.welcome-banner::after {
+    content: "";
+    position: absolute;
+    top: -40%; right: -10%;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.35), transparent 70%);
+    pointer-events: none;
+}
+.welcome-stats .stat {
+    background: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 16px !important;
+    padding: 14px 20px !important;
+    transition: transform 0.25s ease !important;
+}
+.welcome-stats .stat:hover {
+    transform: translateY(-3px) !important;
+    border-color: rgba(165, 180, 252, 0.45) !important;
+}
+/* Subscription Widget */
+.subscription-widget {
+    border-radius: 20px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05) !important;
+}
+/* 4-Skill Studio Cards with Shimmer & Lift */
+.skill-grid {
+    gap: 18px !important;
+}
+.skill-card {
+    position: relative !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 20px !important;
+    padding: 24px 20px !important;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06) !important;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease !important;
+}
+.skill-card::after {
+    content: "";
+    position: absolute;
+    top: 0; left: -120%;
+    width: 65%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.08), transparent);
+    transform: skewX(-22deg);
+    transition: left 0.65s ease;
+    pointer-events: none;
+}
+.skill-card:hover::after { left: 140%; }
+.skill-card:hover {
+    transform: translateY(-6px) !important;
+    border-color: #6366f1 !important;
+    box-shadow: 0 20px 42px rgba(79, 70, 229, 0.16) !important;
+}
+.skill-card .skill-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 52px !important;
+    height: 52px !important;
+    border-radius: 14px !important;
+    background: #eef2ff !important;
+    margin-bottom: 12px !important;
+}
+/* Spotlight Full Mock Test Card */
+.full-test-card {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%) !important;
+    border: 1.5px solid rgba(165, 180, 252, 0.35) !important;
+    border-radius: 22px !important;
+    padding: 26px 30px !important;
+    box-shadow: 0 20px 48px rgba(49, 46, 129, 0.25) !important;
+}
+/* Sessions, Results & Analytics Cards */
+.sessions-section, .results-section, .progress-section {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 22px !important;
+    padding: 24px 26px !important;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05) !important;
+}
+.result-item, .full-result-card, .session-item {
+    border-radius: 16px !important;
+    border: 1px solid #e2e8f0 !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+.result-item:hover, .full-result-card:hover, .session-item:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07) !important;
+}
+</style>
 </head>
+
 <body>
 
 
