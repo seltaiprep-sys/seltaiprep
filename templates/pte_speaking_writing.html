@@ -581,6 +581,38 @@ body.exam-focus #question-container .image-container img {
     margin: 0 auto !important;
 }
 </style>
+
+<style id="pte-writing-large-card">
+/* Make PTE Writing card and typing editor extra large, wide, and comfortable */
+body.exam-focus #question-container .question-card {
+    max-width: 960px !important;
+    width: 100% !important;
+    padding: 32px 36px !important;
+}
+body.exam-focus #question-container .prompt-text {
+    font-size: 17px !important;
+    line-height: 1.85 !important;
+    padding: 20px 24px !important;
+    margin-bottom: 18px !important;
+}
+body.exam-focus #question-container textarea.answer-input {
+    width: 100% !important;
+    min-height: 300px !important;
+    padding: 20px 22px !important;
+    font-size: 17px !important;
+    line-height: 1.8 !important;
+    border-radius: 16px !important;
+    background: rgba(255, 255, 255, 0.07) !important;
+    border: 2px solid rgba(129, 140, 248, 0.45) !important;
+    color: #f8fafc !important;
+    resize: vertical !important;
+}
+body.exam-focus #question-container textarea.answer-input:focus {
+    border-color: #818cf8 !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.2) !important;
+}
+</style>
 </head>
 <body>
 <button id="pte-floating-dash" onclick="if(confirm('Leave test and return to PTE Dashboard?')) window.location.href='/dashboard?module=pte';" style="position:fixed;top:12px;left:12px;z-index:9999;background:rgba(15,23,42,.88);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px;">← Dashboard</button>
