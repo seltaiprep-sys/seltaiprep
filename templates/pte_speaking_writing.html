@@ -575,7 +575,7 @@ body.exam-focus #question-container .image-container img {
     width: auto !important;
     max-width: 100% !important;
     height: auto !important;
-    max-height: 44vh !important;
+    max-height: 56vh !important;
     object-fit: contain !important;
     display: block !important;
     margin: 0 auto !important;
@@ -1483,7 +1483,7 @@ body.exam-focus #question-container .image-container img {
         html += '<span class="badge ' + (isSpeaking ? 'badge-speaking' : 'badge-writing') + '">' + (isSpeaking ? '🎤 SPEAKING' : '✍️ WRITING') + '</span>';
         html += '<div style="font-weight:bold;color:#1a237e;margin-bottom:6px;font-size:15px;">' + escapeHtml(q.type_name || type) + '</div>';
 
-        var showPrompt = !shouldHidePrompt(type);
+        var showPrompt = !shouldHidePrompt(type) && type !== 'describe_image';
         if (showPrompt && promptText) {
             html += '<div class="prompt-text">' + escapeHtml(promptText) + '</div>';
         }
