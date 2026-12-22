@@ -1038,10 +1038,15 @@ body {
             <div id="auth-container">
             <a class="back-to-modules" id="back-to-modules">← Back to modules</a>
             <div class="auth-header">
-                <h2><i class="fas fa-user-circle" style="color:#667eea;"></i> Sign In or Register</h2>
+                <h2><i class="fas fa-user-circle" style="color:#818cf8;"></i> Sign In or Register</h2>
                 <span class="selected-module" id="active-module-badge">
                     <i class="fas fa-check-circle"></i> IELTS
                 </span>
+            </div>
+            <div id="seltai-auth-module-switcher" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
+                <button type="button" class="seltai-msw active" data-mod="ielts" onclick="seltaiSwitchAuthModule('ielts', this)" style="padding:7px 8px;border-radius:10px;border:1.5px solid #38bdf8;background:rgba(56,189,248,0.18);color:#bae6fd;font-size:12px;font-weight:800;cursor:pointer;">🎧 IELTS</button>
+                <button type="button" class="seltai-msw" data-mod="pte" onclick="seltaiSwitchAuthModule('pte', this)" style="padding:7px 8px;border-radius:10px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.6);color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;">🎤 PTE</button>
+                <button type="button" class="seltai-msw" data-mod="ukvi" onclick="seltaiSwitchAuthModule('ukvi', this)" style="padding:7px 8px;border-radius:10px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.6);color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;">🌍 Visa</button>
             </div>
 
             <div class="auth-tabs">
@@ -2228,27 +2233,36 @@ document.addEventListener('DOMContentLoaded', function() {
             card.classList.add('selected-card');
         });
     });
-    document.querySelectorAll('input[type="password"]').forEach(function(inp) {
-        if (inp.dataset.eyeAttached) return;
-        inp.dataset.eyeAttached = '1';
-        var wrap = inp.parentElement;
-        if (wrap) {
-            wrap.style.position = 'relative';
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.textContent = '👁️';
-            btn.title = 'Show / Hide Password';
-            btn.style.cssText = 'position:absolute;right:12px;top:36px;background:none;border:none;cursor:pointer;font-size:15px;opacity:0.75;';
-            btn.onclick = function() { inp.type = (inp.type === 'password') ? 'text' : 'password'; };
-            wrap.appendChild(btn);
-        }
-    });
+
 });
 </script>
 
 <div id="seltai-auth-backdrop" onclick="seltaiCloseAuth()"></div>
 <script id="seltai-auth-modal-logic">
+function seltaiSwitchAuthModule(mod, btn) {
+    var labels = { ielts: 'IELTS', pte: 'PTE', ukvi: 'VISA INTERVIEW' };
+    var badge = document.getElementById('active-module-badge');
+    if (badge) badge.innerHTML = '<i class="fas fa-check-circle"></i> ' + (labels[mod] || mod.toUpperCase());
+    ['login-module-input', 'register-module-input', 'otp-module-input', 'forgot-module-input'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.value = mod;
+    });
+    document.querySelectorAll('a[href*="google"]').forEach(function(a) {
+        try {
+            var u = new URL(a.href, window.location.origin);
+            u.searchParams.set('module', mod);
+            a.href = u.pathname + u.search;
+        } catch(e) {}
+    });
+    document.querySelectorAll('.seltai-msw').forEach(function(b) {
+        var isAct = b.getAttribute('data-mod') === mod;
+        b.style.border = isAct ? '1.5px solid #818cf8' : '1px solid rgba(148,163,184,0.25)';
+        b.style.background = isAct ? 'rgba(99,102,241,0.28)' : 'rgba(15,23,42,0.6)';
+        b.style.color = isAct ? '#ffffff' : '#94a3b8';
+    });
+}
 function seltaiOpenAuth(mod) {
+    if (mod) seltaiSwitchAuthModule(mod);
     var ac = document.getElementById('auth-container');
     var bd = document.getElementById('seltai-auth-backdrop');
     if (ac) ac.classList.add('seltai-auth-open');
