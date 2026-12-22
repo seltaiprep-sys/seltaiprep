@@ -584,6 +584,43 @@ body.exam-focus #pte-floating-dash {
     };
 })();
 </script>
+
+<style id="pte-describe-image-fit">
+body.exam-focus #question-container {
+    justify-content: flex-start !important;
+    padding: 74px 32px 32px 32px !important;
+    overflow-y: auto !important;
+}
+body.exam-focus #question-container .question-card h3,
+body.exam-focus #question-container .question-card h2 {
+    color: #c7d2fe !important;
+}
+body.exam-focus #question-container .prompt-text {
+    padding: 14px 18px !important;
+    font-size: 16px !important;
+    line-height: 1.65 !important;
+    margin-bottom: 12px !important;
+}
+body.exam-focus #question-container .image-container {
+    background: #ffffff !important;
+    border: 1.5px solid rgba(165, 180, 252, 0.35) !important;
+    border-radius: 14px !important;
+    padding: 10px 14px !important;
+    margin: 10px 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+body.exam-focus #question-container .image-container img {
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 44vh !important;
+    object-fit: contain !important;
+    display: block !important;
+    margin: 0 auto !important;
+}
+</style>
 </head>
 <body>
 <button id="pte-floating-dash" onclick="if(confirm('Leave test and return to PTE Dashboard?')) window.location.href='/dashboard?module=pte';" style="position:fixed;top:12px;left:12px;z-index:9999;background:rgba(15,23,42,.88);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px;">← Dashboard</button>
