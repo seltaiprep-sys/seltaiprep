@@ -775,6 +775,68 @@ body {
 .module-card:hover .arrow { transform: translateX(6px) !important; }
 </style>
 
+
+<style id="seltai-clean-landing-auth">
+/* Keep landing page clean on initial load: center showcase & 3 module cards */
+.seltai-split-layout {
+    display: block !important;
+    max-width: 1120px !important;
+    margin: 0 auto !important;
+}
+.seltai-hero-title, .seltai-hero-sub {
+    text-align: center !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+.seltai-left-showcase {
+    text-align: center !important;
+}
+.seltai-preview-screen, .module-card {
+    text-align: left !important;
+}
+/* Hide #auth-container by default until user clicks a module card or Sign In */
+#auth-container {
+    display: none !important;
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 9999 !important;
+    width: 94% !important;
+    max-width: 460px !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-radius: 24px !important;
+    padding: 28px 30px !important;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.78) !important;
+}
+#auth-container.seltai-auth-open {
+    display: block !important;
+    animation: seltaiModalIn 0.25s ease !important;
+}
+@keyframes seltaiModalIn {
+    from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); }
+    to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+#seltai-auth-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 9, 19, 0.78);
+    backdrop-filter: blur(8px);
+    z-index: 9990;
+}
+#seltai-auth-backdrop.active { display: block; }
+#back-to-modules {
+    display: inline-block !important;
+    cursor: pointer !important;
+    color: #4f46e5 !important;
+    font-weight: 700 !important;
+    margin-bottom: 10px !important;
+}
+</style>
 </head>
 <body>
     <nav class="seltai-topbar">
@@ -784,6 +846,7 @@ body {
                 <span class="seltai-pill">🤖 Real-Time AI Examiner</span>
                 <span class="seltai-pill">📊 Instant Band &amp; PTE Score</span>
                 <span class="seltai-pill">🇳🇵 eSewa · Khalti · Fonepay</span>
+                <button type="button" onclick="seltaiOpenAuth('ielts')" style="background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(99,102,241,0.4);">Sign In / Register →</button>
             </div>
         </div>
     </nav>
@@ -2065,6 +2128,40 @@ document.addEventListener('DOMContentLoaded', function() {
             wrap.appendChild(btn);
         }
     });
+});
+</script>
+
+<div id="seltai-auth-backdrop" onclick="seltaiCloseAuth()"></div>
+<script id="seltai-auth-modal-logic">
+function seltaiOpenAuth(mod) {
+    var ac = document.getElementById('auth-container');
+    var bd = document.getElementById('seltai-auth-backdrop');
+    if (ac) ac.classList.add('seltai-auth-open');
+    if (bd) bd.classList.add('active');
+}
+function seltaiCloseAuth() {
+    var ac = document.getElementById('auth-container');
+    var bd = document.getElementById('seltai-auth-backdrop');
+    if (ac) ac.classList.remove('seltai-auth-open');
+    if (bd) bd.classList.remove('active');
+}
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.module-card').forEach(function(card) {
+        card.addEventListener('click', function() {
+            seltaiOpenAuth(card.getAttribute('data-module') || 'ielts');
+        });
+    });
+    var backBtn = document.getElementById('back-to-modules');
+    if (backBtn) {
+        backBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            seltaiCloseAuth();
+        });
+    }
+    // If server returned a login error, open the modal automatically so user sees the error
+    if (document.querySelector('#auth-container .message-box.error[style*="block"]')) {
+        seltaiOpenAuth('ielts');
+    }
 });
 </script>
 </body>
