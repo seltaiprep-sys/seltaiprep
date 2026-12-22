@@ -635,16 +635,47 @@ body.exam-focus #pte-floating-dash:hover {
             <div class="loading"><div class="spinner"></div><p>Loading test...</p></div>
         </div>
 
-        <div id="live-transcript-container" class="transcript-box">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid #e2e8f0;">
-                <span style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:0.9px;color:#dc2626;text-transform:uppercase;">
-                    <span style="display:inline-block;width:9px;height:9px;background:#dc2626;border-radius:50%;animation:pulse 1s infinite;"></span>
-                    LIVE TRANSCRIPT (YOUR SPEECH)
+                <div id="live-transcript-container" class="transcript-box">
+            <!-- Top Header + Live Word Counter -->
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.1);">
+                <span style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:0.9px;color:#f87171;text-transform:uppercase;">
+                    <span style="display:inline-block;width:9px;height:9px;background:#ef4444;border-radius:50%;animation:pulse 1s infinite;"></span>
+                    LIVE TRANSCRIPT
                 </span>
-                <span style="font-size:11.5px;color:#64748b;font-weight:600;">Real-Time Speech-to-Text</span>
+                <span id="pte-live-word-badge" style="background:rgba(108,99,255,0.22);border:1px solid rgba(165,180,252,0.35);color:#c7d2fe;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;">0 words</span>
             </div>
-            <div id="live-transcript-text" style="margin-top:10px;font-size:16px;line-height:1.7;color:#0f172a;min-height:48px;font-weight:500;">Speak clearly into your microphone...</div>
+
+            <!-- Live Speech-to-Text Output Box -->
+            <div id="live-transcript-text" style="margin-top:14px;font-size:16px;line-height:1.8;color:#f1f5f9;min-height:140px;font-weight:500;">Speak clearly into your microphone...</div>
+
+            <!-- Exam Guidance Card -->
+            <div style="margin-top:14px;padding:12px 14px;background:rgba(108,99,255,0.12);border:1px solid rgba(108,99,255,0.3);border-radius:12px;font-size:12.5px;line-height:1.55;color:#cbd5e1;">
+                <div style="font-weight:800;color:#a5b4fc;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px;">💡 PTE Scoring Tip</div>
+                <div id="pte-sidebar-tip">Speak at a natural, steady pace without long pauses (&gt;3s). Pronunciation and oral fluency carry 66% of your speaking score.</div>
+            </div>
+
+            <!-- Bottom Quick Controls -->
+            <div style="margin-top:14px;display:flex;gap:10px;">
+                <button type="button" onclick="var nb=document.getElementById('next-btn'); if(nb && !nb.disabled) nb.click();" style="flex:1;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#f8fafc;font-weight:700;font-size:12.5px;cursor:pointer;">Next Question →</button>
+                <button type="button" onclick="if(confirm('Exit PTE test and return to dashboard?')) window.location.href='/dashboard?module=pte';" style="padding:10px 14px;border-radius:10px;border:1px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.15);color:#fca5a5;font-weight:700;font-size:12.5px;cursor:pointer;">🚪 Exit</button>
+            </div>
         </div>
+        <script>
+        (function(){
+            var lt = document.getElementById('live-transcript-text');
+            var wb = document.getElementById('pte-live-word-badge');
+            if (!lt || !wb) return;
+            setInterval(function(){
+                var txt = (lt.textContent || '').trim();
+                if (!txt || txt.indexOf('Speak clearly') === 0 || txt === 'Listening…') {
+                    wb.textContent = '0 words';
+                    return;
+                }
+                var words = txt.split(/\s+/).filter(Boolean).length;
+                wb.textContent = words + (words === 1 ? ' word' : ' words');
+            }, 400);
+        })();
+        </script>
     </div>
 
     <div id="subscription-blocked">
