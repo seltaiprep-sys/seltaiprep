@@ -5001,6 +5001,14 @@ def pte_reading():
     return render_template('pte_reading.html')
 
 
+@app.route('/pte/speaking')
+@app.route('/pte/speaking-only')
+@login_required
+def pte_speaking_only_page():
+    session['selected_module'] = 'pte'
+    return render_template('pte_speaking_only.html')
+
+
 @app.route('/pte/speaking-writing-test')
 @login_required
 def pte_speaking_writing_page_display():
