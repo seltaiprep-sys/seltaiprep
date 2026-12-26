@@ -1083,12 +1083,37 @@ body {
         function build3DIsometricWritingMap(chartData) {
             const before = chartData.before || [];
             const after = chartData.after || [];
-            const posB = chartData.positions_before || [];
-            const posA = chartData.positions_after || [];
             const title = chartData.title || '3D Isometric Map Comparison (Before vs After)';
 
-            function renderOneIsoPanel(items, positions, label, accent) {
-                const W = 560, H = 415, ox = 280, oy = 96, cosA = 0.866, sinA = 0.45;
+            function inferCompassSlot(text, idx) {
+                const t = String(text || '').toLowerCase();
+                if (t.includes('north-west') || t.includes('northwest')) return;
+                if (t.includes('north-east') || t.includes('northeast')) return;
+                if (t.includes('south-west') || t.includes('southwest')) return;
+                if (t.includes('south-east') || t.includes('southeast')) return;
+                if (t.includes('north')) return;
+                if (t.includes('south')) return;
+                if (t.includes('west'))  return;
+                if (t.includes('east'))  return;
+                if (t.includes('centre') || t.includes('center')) return;
+                const fallback = [[65, 65], [215, 65], [140, 140], [65, 215], [215, 215], [140, 52], [140, 228]];
+                return fallback[idx % fallback.length];
+            }
+
+            function inferStyle(text) {
+                const t = String(text || '').toLowerCase();
+                if (t.includes('river') || t.includes('lake') || t.includes('pond') || t.includes('water') || t.includes('dock') || t.includes('marina')) return ['#38bdf8', '#0284c7', 5];
+                if (t.includes('park') || t.includes('green') || t.includes('forest') || t.includes('woodland') || t.includes('grass')) return ['#4ade80', '#16a34a', 8];
+                if (t.includes('farm') || t.includes('field')) return ['#bef264', '#65a30d', 5];
+                if (t.includes('road') || t.includes('railway') || t.includes('highway') || t.includes('car park')) return ['#94a3b8', '#475569', 4];
+                if (t.includes('house') || t.includes('housing') || t.includes('apartment') || t.includes('dormitor')) return ['#fbbf24', '#d97706', 18];
+                if (t.includes('church') || t.includes('school') || t.includes('university') || t.includes('library')) return ['#c084fc', '#7e22ce', 24];
+                if (t.includes('shop') || t.includes('supermarket') || t.includes('mall') || t.includes('market') || t.includes('cafe')) return ['#f472b6', '#be185d', 18];
+                return ['#60a5fa', '#2563eb', 20];
+            }
+
+            function renderOneIsoPanel(items, label, accent) {
+                const W = 720, H = 380, ox = 360, oy = 84, cosA = 0.82, sinA = 0.42;
                 const iso = (x, y, z = 0) => [+(ox + (x - y) * cosA).toFixed(1), +(oy + (x + y) * sinA - z).toFixed(1)];
                 const poly = (pts, fill, stroke = 'none', sw = 1, op = 1) =>
                     `<polygon points="${pts.map(p => p[0]+','+p[1]).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" opacity="${op}" stroke-linejoin="round" />`;
@@ -1096,98 +1121,70 @@ body {
                 let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://w3.org" style="width:100%;height:auto;background:linear-gradient(145deg,#e0f2fe,#eef2ff);border-radius:14px;border:1.5px solid ${accent};">`;
                 s += `<text x="${W/2}" y="26" text-anchor="middle" font-size="14" font-weight="900" fill="#1e1b4b" letter-spacing="1.6">${label}</text>`;
 
-                // 3D Extruded Terrain Plinth (280 x 280)
                 const g1 = iso(0, 0, 0), g2 = iso(280, 0, 0), g3 = iso(280, 280, 0), g4 = iso(0, 280, 0);
-                const gb2 = iso(280, 0, -18), gb3 = iso(280, 280, -18), gb4 = iso(0, 280, -18);
+                const gb2 = iso(280, 0, -16), gb3 = iso(280, 280, -16), gb4 = iso(0, 280, -16);
                 s += poly([g4, g3, gb3, gb4], '#065f46', '#042f2e', 1);
                 s += poly([g3, g2, gb2, gb3], '#047857', '#042f2e', 1);
                 s += poly([g1, g2, g3, g4], '#d1fae5', '#10b981', 1.8);
 
-                // Subtle ground pathways on the terrain surface (z = 0) so every block sits on a connected town/campus grid
-                s += poly([iso(130, 8, 0), iso(150, 8, 0), iso(150, 272, 0), iso(130, 272, 0)], '#cbd5e1', 'none', 0, 0.75);
-                s += poly([iso(8, 130, 0), iso(272, 130, 0), iso(272, 150, 0), iso(8, 150, 0)], '#cbd5e1', 'none', 0, 0.75);
+                s += poly([iso(132, 6, 0), iso(148, 6, 0), iso(148, 274, 0), iso(132, 274, 0)], '#cbd5e1', 'none', 0, 0.8);
+                s += poly([iso(6, 132, 0), iso(274, 132, 0), iso(274, 148, 0), iso(6, 148, 0)], '#cbd5e1', 'none', 0, 0.8);
 
-                // Compass N
-                s += `<g transform="translate(${W-36}, 36)"><circle cx="0" cy="0" r="15" fill="#ffffff" stroke="#6366f1" stroke-width="1.3"/><polygon points="0,-11 3.5,-2 0,-4.5 -3.5,-2" fill="#ef4444"/><text x="0" y="-17" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e1b4b">N</text></g>`;
+                s += `<g transform="translate(${W-34}, 34)"><circle cx="0" cy="0" r="14" fill="#ffffff" stroke="#6366f1" stroke-width="1.3"/><polygon points="0,-10 3,-2 0,-4 -3,-2" fill="#ef4444"/><text x="0" y="-16" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e1b4b">N</text></g>`;
 
-                const palette = {
-                    water: ['#38bdf8', '#0284c7', 4],
-                    river: ['#38bdf8', '#0284c7', 4],
-                    park: ['#4ade80', '#16a34a', 5],
-                    forest: ['#22c55e', '#15803d', 12],
-                    farm: ['#bef264', '#65a30d', 4],
-                    road: ['#94a3b8', '#475569', 3],
-                    house: ['#fbbf24', '#d97706', 16],
-                    housing: ['#f59e0b', '#b45309', 18],
-                    church: ['#c084fc', '#7e22ce', 24],
-                    shop: ['#f472b6', '#be185d', 16],
-                    supermarket: ['#fb7185', '#e11d48', 20],
-                    building: ['#60a5fa', '#2563eb', 20],
-                    default: ['#a5b4fc', '#4f46e5', 14]
-                };
-
-                // Guaranteed interior slots well inside [0..280] terrain (never near edges, never floating)
-                const safeSlots = [[68, 68], [212, 68], [140, 140], [68, 212], [212, 212], [140, 62], [140, 218], [62, 140]];
                 const placed = [];
-                const placedLabels = [];
-
-                // Sort back-to-front (painter's algorithm: smaller gx+gy drawn first) so front buildings overlap back ones properly
-                const indexed = items.map((lbl, idx) => {
-                    const pt = positions[idx] || {};
-                    let gx, gy;
-                    if (typeof pt.x === 'number' && typeof pt.y === 'number') {
-                        gx = Math.max(54, Math.min(226, 54 + (pt.x / 520) * 172));
-                        gy = Math.max(54, Math.min(226, 226 - (pt.y / 580) * 172));
-                    } else {
-                        [gx, gy] = safeSlots[idx % safeSlots.length];
-                    }
+                const nodes = items.map((rawLbl, idx) => {
+                    let [gx, gy] = inferCompassSlot(rawLbl, idx);
                     for (const prev of placed) {
-                        if (Math.hypot(gx - prev[0], gy - prev[1]) < 64) {
-                            [gx, gy] = safeSlots[idx % safeSlots.length];
-                            break;
+                        if (Math.hypot(gx - prev[0], gy - prev[1]) < 56) {
+                            gx = Math.min(230, gx + 48);
+                            gy = Math.max(50, gy - 36);
                         }
                     }
                     placed.push([gx, gy]);
-                    return { lbl, pt, gx, gy };
-                }).sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
+                    const [bx, by] = iso(gx, gy, 14);
+                    return { rawLbl, gx, gy, bx, by };
+                });
 
-                indexed.forEach(({ lbl, pt, gx, gy }) => {
-                    const pType = String(pt.type || 'default').toLowerCase();
-                    const [topCol, sideCol, h] = palette[pType] || palette.default;
-                    const sz = 19;
-
-                    // Ground contact shadow right on z = 0 so the block is firmly grounded
-                    const sh = sz + 4;
-                    s += poly([iso(gx - sh + 4, gy - sh + 4, 0), iso(gx + sh + 4, gy - sh + 4, 0), iso(gx + sh + 4, gy + sh + 4, 0), iso(gx - sh + 4, gy + sh + 4, 0)], 'rgba(6, 78, 59, 0.35)');
-
-                    // Base anchored directly at z = 0 (zero gap / zero floating!)
-                    const b1 = iso(gx - sz, gy - sz, 0), b2 = iso(gx + sz, gy - sz, 0), b3 = iso(gx + sz, gy + sz, 0), b4 = iso(gx - sz, gy + sz, 0);
-                    const t1 = iso(gx - sz, gy - sz, h), t2 = iso(gx + sz, gy - sz, h), t3 = iso(gx + sz, gy + sz, h), t4 = iso(gx - sz, gy + sz, h);
+                nodes.sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy)).forEach(({ rawLbl, gx, gy }) => {
+                    const [topCol, sideCol, h] = inferStyle(rawLbl);
+                    const sz = 18;
+                    const sh = sz + 3;
+                    s += poly([iso(gx-sh+3, gy-sh+3, 0), iso(gx+sh+3, gy-sh+3, 0), iso(gx+sh+3, gy+sh+3, 0), iso(gx-sh+3, gy+sh+3, 0)], 'rgba(6,78,59,0.32)');
+                    const b1 = iso(gx-sz, gy-sz, 0), b2 = iso(gx+sz, gy-sz, 0), b3 = iso(gx+sz, gy+sz, 0), b4 = iso(gx-sz, gy+sz, 0);
+                    const t1 = iso(gx-sz, gy-sz, h), t2 = iso(gx+sz, gy-sz, h), t3 = iso(gx+sz, gy+sz, h), t4 = iso(gx-sz, gy+sz, h);
                     s += poly([b4, b3, t3, t4], sideCol, '#0f172a', 0.85);
                     s += poly([b3, b2, t2, t3], sideCol, '#0f172a', 0.85, 0.88);
                     s += poly([t1, t2, t3, t4], topCol, '#ffffff', 1.2);
-
-                    const [bx, by] = iso(gx, gy, h);
-                    let lx = Math.max(82, Math.min(W - 82, bx));
-                    let ly = Math.max(46, by - 22);
-                    for (const pl of placedLabels) {
-                        if (Math.abs(lx - pl[0]) < 118 && Math.abs(ly - pl[1]) < 24) {
-                            ly = Math.max(44, pl[1] - 25);
-                        }
-                    }
-                    placedLabels.push([lx, ly]);
-
-                    const cleanName = String(lbl).replace(/\s*\([^)]*\)/g, '').trim().slice(0, 24);
-                    const dirTagMatch = String(lbl).match(/\(([^)]+)\)/);
-                    const dirTag = dirTagMatch ? dirTagMatch[1] : '';
-                    const displayLabel = dirTag ? `${cleanName} (${dirTag})` : cleanName;
-                    const pillW = Math.max(84, displayLabel.length * 6.3 + 16);
-
-                    s += `<circle cx="${bx}" cy="${by}" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>`;
-                    s += `<line x1="${bx}" y1="${by}" x2="${lx}" y2="${ly + 10}" stroke="#1e1b4b" stroke-width="1.6"/>`;
-                    s += `<rect x="${lx - pillW/2}" y="${ly - 10}" width="${pillW}" height="21" rx="10.5" fill="#0f172a" stroke="${accent}" stroke-width="1.4"/>`;
-                    s += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${escapeHtml(displayLabel)}</text>`;
                 });
+
+                const leftNodes = nodes.filter(n => n.bx < W / 2).sort((a, b) => a.by - b.by);
+                const rightNodes = nodes.filter(n => n.bx >= W / 2).sort((a, b) => a.by - b.by);
+
+                function drawSideCallouts(list, isLeft) {
+                    const stepY = Math.min(54, Math.floor((H - 80) / Math.max(1, list.length)));
+                    list.forEach((n, i) => {
+                        const ly = 64 + i * stepY;
+                        const cleanName = String(n.rawLbl).replace(/\s*\([^)]*\)/g, '').trim().slice(0, 22);
+                        const dirMatch = String(n.rawLbl).match(/\(([^)]+)\)/);
+                        const subDir = dirMatch ? dirMatch[1].slice(0, 22) : '';
+                        const boxW = 168, boxH = subDir ? 34 : 24;
+                        const boxX = isLeft ? 10 : (W - boxW - 10);
+                        const anchorX = isLeft ? (boxX + boxW) : boxX;
+                        const anchorY = ly + boxH / 2;
+
+                        s += `<circle cx="${n.bx}" cy="${n.by}" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.3"/>`;
+                        s += `<polyline points="${n.bx},${n.by} ${isLeft ? anchorX + 14 : anchorX - 14},${anchorY} ${anchorX},${anchorY}" fill="none" stroke="#1e1b4b" stroke-width="1.5"/>`;
+                        s += `<rect x="${boxX}" y="${ly}" width="${boxW}" height="${boxH}" rx="8" fill="#0f172a" stroke="${accent}" stroke-width="1.4"/>`;
+                        s += `<text x="${boxX + boxW/2}" y="${ly + 14}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${escapeHtml(cleanName)}</text>`;
+                        if (subDir) {
+                            s += `<text x="${boxX + boxW/2}" y="${ly + 27}" text-anchor="middle" font-size="9" font-weight="600" fill="#7dd3fc">(${escapeHtml(subDir)})</text>`;
+                        }
+                    });
+                }
+
+                drawSideCallouts(leftNodes, true);
+                drawSideCallouts(rightNodes, false);
 
                 s += `</svg>`;
                 return s;
@@ -1196,8 +1193,8 @@ body {
             return `<div style="width:100%;text-align:center;">
                 <div style="font-size:14px;font-weight:900;color:#7dd3fc;margin-bottom:10px;letter-spacing:0.4px;">🗺️ ${escapeHtml(title)} (3D Isometric View)</div>
                 <div style="display:grid;grid-template-columns:1fr;gap:14px;">
-                    ${renderOneIsoPanel(before, posB, 'BEFORE', '#38bdf8')}
-                    ${renderOneIsoPanel(after, posA, 'AFTER', '#34d399')}
+                    ${renderOneIsoPanel(before, 'BEFORE', '#38bdf8')}
+                    ${renderOneIsoPanel(after, 'AFTER', '#34d399')}
                 </div>
             </div>`;
         }
