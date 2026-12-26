@@ -1844,5 +1844,137 @@ function seltaiEditorCmd(id, cmd) {
     });
 })();
 </script>
+<style id="seltai-writing-3d-overview">
+/* ═══ 3D TEST OVERVIEW CARDS & 3D WORD-BY-WORD GENERATION ═══ */
+#ready-screen .container {
+    perspective: 1400px !important;
+}
+@keyframes wCard3DFloat {
+    0%, 100% { transform: perspective(1200px) rotateX(1.5deg) rotateY(-1.5deg) translateY(0px); }
+    50%      { transform: perspective(1200px) rotateX(-1.5deg) rotateY(1.5deg) translateY(-6px); }
+}
+@keyframes wIcon3DPulse {
+    0%, 100% { transform: rotateY(0deg) scale(1); filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.55)); }
+    50%      { transform: rotateY(22deg) scale(1.1); filter: drop-shadow(0 0 24px rgba(167, 139, 250, 0.75)); }
+}
+#ready-screen .ready-hero,
+#ready-screen .ready-preview {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.86) 100%) !important;
+    backdrop-filter: blur(26px) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.36) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 26px 65px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    transform-style: preserve-3d !important;
+    animation: wCard3DFloat 7s ease-in-out infinite !important;
+}
+#ready-screen .ready-icon {
+    display: inline-block !important;
+    animation: wIcon3DPulse 3.5s ease-in-out infinite !important;
+}
+#ready-screen .meta-chip {
+    background: rgba(56, 189, 248, 0.16) !important;
+    border: 1px solid rgba(56, 189, 248, 0.42) !important;
+    color: #bae6fd !important;
+    font-weight: 800 !important;
+}
+#ready-screen .task-preview {
+    background: linear-gradient(160deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.92) 100%) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.35) !important;
+    border-left: 4px solid #38bdf8 !important;
+    border-radius: 16px !important;
+    padding: 16px 18px !important;
+    margin-top: 14px !important;
+    color: #f8fafc !important;
+    transition: transform 0.28s ease, box-shadow 0.28s ease !important;
+}
+#ready-screen .task-preview.task2 {
+    border-color: rgba(167, 139, 250, 0.38) !important;
+    border-left: 4px solid #a78bfa !important;
+}
+#ready-screen .task-preview:hover {
+    transform: translateZ(14px) translateY(-4px) scale(1.01) !important;
+    box-shadow: 0 18px 40px rgba(56, 189, 248, 0.25) !important;
+}
+#ready-screen .task-label {
+    color: #38bdf8 !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.6px !important;
+    margin-bottom: 6px !important;
+}
+#ready-screen .task-preview.task2 .task-label { color: #c084fc !important; }
+#ready-screen .task-text { color: #f1f5f9 !important; line-height: 1.65 !important; }
+#btn-start-writing {
+    background: linear-gradient(90deg, #6366f1 0%, #3b82f6 55%, #10b981 100%) !important;
+    color: #ffffff !important;
+    border-radius: 999px !important;
+    padding: 15px 34px !important;
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    box-shadow: 0 12px 32px rgba(99, 102, 241, 0.5) !important;
+}
+
+/* 3D Word-by-Word Pop & Glow Animation for Task 1 & Task 2 Prompts */
+.w-3d-word {
+    display: inline-block;
+    opacity: 0;
+    transform: perspective(600px) translateZ(-28px) rotateX(35deg) translateY(8px);
+    filter: blur(5px);
+    animation: w3dWordPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    margin-right: 0.26em;
+}
+@keyframes w3dWordPop {
+    0%   { opacity: 0; transform: perspective(600px) translateZ(-28px) rotateX(35deg) translateY(8px); filter: blur(5px); text-shadow: 0 0 14px rgba(56, 189, 248, 0.9); }
+    65%  { opacity: 1; transform: perspective(600px) translateZ(8px) rotateX(-4deg) translateY(-1px); filter: blur(0); text-shadow: 0 0 10px rgba(167, 139, 250, 0.75); }
+    100% { opacity: 1; transform: perspective(600px) translateZ(0) rotateX(0deg) translateY(0); filter: blur(0); text-shadow: none; }
+}
+</style>
+
+<script id="seltai-writing-3d-word-stream">
+(function() {
+    function animate3DWords(el, stepMs) {
+        if (!el) return;
+        var raw = el.textContent.trim();
+        if (!raw || raw === "Loading…" || raw === "Loading..." || el.dataset.animated3d === raw) return;
+        el.dataset.animated3d = raw;
+        var words = raw.split(/\s+/);
+        el.innerHTML = "";
+        words.forEach(function(w, idx) {
+            var sp = document.createElement("span");
+            sp.className = "w-3d-word";
+            sp.textContent = w;
+            sp.style.animationDelay = Math.min(idx * stepMs, 2600) + "ms";
+            el.appendChild(sp);
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        var ids = ["ready-task1-text", "ready-task2-text", "task1-prompt-text", "task2-prompt-text"];
+        ids.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            animate3DWords(el, 32);
+            new MutationObserver(function() {
+                animate3DWords(el, 32);
+            }).observe(el, { childList: true, characterData: true, subtree: true });
+        });
+
+        // Interactive 3D mouse tilt on Test Overview cards
+        document.querySelectorAll("#ready-screen .ready-hero, #ready-screen .ready-preview, #ready-screen .task-preview").forEach(function(card) {
+            card.addEventListener("mousemove", function(e) {
+                var r = card.getBoundingClientRect();
+                var x = (e.clientX - r.left) / r.width - 0.5;
+                var y = (e.clientY - r.top) / r.height - 0.5;
+                card.style.animationPlayState = "paused";
+                card.style.transform = "perspective(1100px) rotateY(" + (x * 10).toFixed(1) + "deg) rotateX(" + (-y * 10).toFixed(1) + "deg) translateY(-4px)";
+            });
+            card.addEventListener("mouseleave", function() {
+                card.style.transform = "";
+                card.style.animationPlayState = "running";
+            });
+        });
+    });
+})();
+</script>
 </body>
+
 </html>
