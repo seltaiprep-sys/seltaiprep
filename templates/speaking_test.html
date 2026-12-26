@@ -4449,6 +4449,168 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 });
 </script>
+<style id="seltai-speaking-3d-animations">
+/* ═══ 1. FLOATING HOLOGRAPHIC PARTICLES & NEON RIM SHIMMER ═══ */
+@keyframes spPanelBreathe {
+    0%, 100% { box-shadow: 0 24px 64px rgba(0,0,0,0.55), 0 0 24px rgba(99,102,241,0.22), inset 0 1px 0 rgba(255,255,255,0.16); }
+    50%      { box-shadow: 0 28px 72px rgba(0,0,0,0.62), 0 0 38px rgba(56,189,248,0.36), inset 0 1px 0 rgba(255,255,255,0.26); }
+}
+#main-panel {
+    animation: spPanelBreathe 4.5s ease-in-out infinite !important;
+    transition: transform 0.25s ease !important;
+}
+
+/* ═══ 2. EXAMINER LIVE SOUNDWAVE EQUALIZER BAR ═══ */
+.seltai-sp-wavebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: linear-gradient(90deg, rgba(30, 27, 75, 0.78), rgba(14, 116, 144, 0.45));
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    border-radius: 14px;
+    padding: 8px 14px;
+    margin-bottom: 10px;
+}
+.seltai-sp-waves {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+}
+.seltai-sp-waves span {
+    display: inline-block;
+    width: 3.5px;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #38bdf8, #a78bfa);
+    animation: spWaveDance 1.1s ease-in-out infinite;
+}
+.seltai-sp-waves.speaking span {
+    background: linear-gradient(180deg, #34d399, #38bdf8);
+    animation-duration: 0.55s;
+}
+@keyframes spWaveDance {
+    0%, 100% { height: 5px; opacity: 0.55; }
+    50%      { height: 21px; opacity: 1; }
+}
+
+/* ═══ 3. SENTENCE-BY-SENTENCE 3D QUESTION REVEAL ═══ */
+.sp-3d-sent {
+    display: inline;
+    opacity: 0;
+    animation: spSentPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes spSentPop {
+    0%   { opacity: 0; filter: blur(4px); text-shadow: 0 0 14px rgba(56, 189, 248, 0.9); }
+    100% { opacity: 1; filter: blur(0); text-shadow: none; }
+}
+
+/* ═══ 4. RECORDING BUTTON 3D SONAR PULSE ═══ */
+@keyframes spMicSonar {
+    0%   { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75), 0 0 24px rgba(239, 68, 68, 0.5); transform: scale(1); }
+    70%  { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0), 0 0 32px rgba(239, 68, 68, 0.7); transform: scale(1.06); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0), 0 0 24px rgba(239, 68, 68, 0.5); transform: scale(1); }
+}
+.btn-mic.recording, #record-btn.recording {
+    animation: spMicSonar 1.25s infinite !important;
+}
+.controls button {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease !important;
+}
+.controls button:hover {
+    transform: translateY(-3px) scale(1.04) !important;
+}
+
+/* ═══ 5. FLOATING AMBIENT HOLOGRAPHIC ORBS ═══ */
+#seltai-sp-orbs {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+}
+.sp-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(28px);
+    opacity: 0.35;
+    animation: spOrbFloat 11s ease-in-out infinite;
+}
+@keyframes spOrbFloat {
+    0%, 100% { transform: translateY(0px) translateX(0px) scale(1); }
+    50%      { transform: translateY(-28px) translateX(18px) scale(1.12); }
+}
+</style>
+
+<script id="seltai-speaking-3d-anim-js">
+document.addEventListener("DOMContentLoaded", function() {
+    // 1) Floating ambient holographic orbs
+    if (!document.getElementById("seltai-sp-orbs")) {
+        var orbs = document.createElement("div");
+        orbs.id = "seltai-sp-orbs";
+        orbs.innerHTML =
+            '<div class="sp-orb" style="width:220px;height:220px;background:#6366f1;top:12%;left:6%;animation-delay:0s;"></div>' +
+            '<div class="sp-orb" style="width:260px;height:260px;background:#0ea5e9;bottom:14%;right:8%;animation-delay:3s;"></div>' +
+            '<div class="sp-orb" style="width:180px;height:180px;background:#10b981;top:52%;left:72%;animation-delay:6s;"></div>';
+        document.body.appendChild(orbs);
+    }
+
+    // 2) Inject AI Examiner Live Soundwave Equalizer right above question-box
+    var qBox = document.querySelector("#main-panel .question-box");
+    if (qBox && !document.getElementById("seltai-sp-wavebar")) {
+        var wb = document.createElement("div");
+        wb.id = "seltai-sp-wavebar";
+        wb.className = "seltai-sp-wavebar";
+        var bars = "";
+        for (var i = 0; i < 16; i++) {
+            bars += '<span style="animation-delay:' + ((i % 6) * 0.12).toFixed(2) + 's"></span>';
+        }
+        wb.innerHTML =
+            '<div style="display:flex;align-items:center;gap:8px;">' +
+                '<span style="width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399;"></span>' +
+                '<strong style="font-size:12.5px;color:#e0f2fe;letter-spacing:0.3px;">AI Examiner Voice Stream</strong>' +
+            '</div>' +
+            '<div class="seltai-sp-waves" id="seltai-sp-waves">' + bars + '</div>';
+        qBox.insertAdjacentElement("beforebegin", wb);
+    }
+
+    // Sync wave intensity with status-text & live-transcript
+    var statusEl = document.getElementById("status-text");
+    if (statusEl) {
+        new MutationObserver(function() {
+            var w = document.getElementById("seltai-sp-waves");
+            if (!w) return;
+            var txt = (statusEl.textContent || "").toLowerCase();
+            if (txt.includes("speaking") || txt.includes("listening") || txt.includes("recording") || txt.includes("playing")) {
+                w.classList.add("speaking");
+            } else {
+                w.classList.remove("speaking");
+            }
+        }).observe(statusEl, { childList: true, characterData: true, subtree: true });
+    }
+
+    // 3) Smooth sentence-by-sentence 3D reveal on examiner questions
+    var qText = document.getElementById("question-text");
+    if (qText) {
+        new MutationObserver(function() {
+            var raw = (qText.textContent || "").trim();
+            if (!raw || raw.startsWith("Waiting") || qText.dataset.spAnim === raw) return;
+            qText.dataset.spAnim = raw;
+            var sents = raw.match(/[^.!?]+[.!?]+\s*|[^.!?]+$/g) || [raw];
+            qText.innerHTML = "";
+            sents.forEach(function(st, idx) {
+                var sp = document.createElement("span");
+                sp.className = "sp-3d-sent";
+                sp.textContent = st.trim() + " ";
+                sp.style.animationDelay = Math.min(idx * 180, 1200) + "ms";
+                qText.appendChild(sp);
+            });
+        }).observe(qText, { childList: true, characterData: true, subtree: true });
+    }
+});
+</script>
 </body>
+
 
 </html>
