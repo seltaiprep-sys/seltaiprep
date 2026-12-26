@@ -618,27 +618,59 @@ body {
 
                 <div id="page-2" class="page-container">
                     <div class="task-card task2" id="task2-card">
-                        <div class="task-header">
-                            <span class="task-badge task2-badge">TASK 2</span>
-                            <div class="task-meta"><span>⏱️ 40 min</span><span>📝 250+ words</span><span>📊 67%</span></div>
-                        </div>
-                        <div class="prompt-box"><strong>Question:</strong><div id="task2-prompt-text">Loading...</div></div>
-                        <div>
-                            <label style="font-weight:600;display:block;margin-bottom:8px;">Your Response:</label>
-                            <textarea id="task2-essay" class="essay-textarea" placeholder="Give reasons for your answer and include any relevant examples from your own knowledge or experience."></textarea>
-                            <div class="word-count-bar">
-                                <span>📝 Words: <strong id="task2-word-count">0</strong> / 250 minimum</span>
-                                <div class="essay-stats" id="task2-stats">
-                                    <span>Paragraphs: <strong>0</strong></span>
-                                    <span>Sentences: <strong>0</strong></span>
-                                    <span>Avg words/sent: <strong>0</strong></span>
+                        <div class="seltai-writing-split">
+                            <!-- LEFT PANE: Writing Task 2 Prompt & Guidelines -->
+                            <div class="seltai-w-pane">
+                                <div class="seltai-w-pane-title">
+                                    <span>📝 Writing Task 2 Prompt &amp; Guidelines</span>
+                                    <span style="font-size:11.5px;color:#c084fc;">40 Mins · 67%</span>
                                 </div>
-                                <span class="word-status insufficient" id="task2-word-status">Need 250+ words</span>
+                                <div style="margin-bottom:12px;">
+                                    <div style="font-size:17px;font-weight:800;color:#ffffff;margin-bottom:4px;">Writing Task 2: Academic Essay</div>
+                                    <div style="font-size:12.5px;color:#94a3b8;">You should spend about 40 minutes on this task. Write at least 250 words.</div>
+                                </div>
+                                <div class="prompt-box" style="border-left-color:#a78bfa !important;margin-bottom:14px;">
+                                    <div id="task2-prompt-text">Loading...</div>
+                                </div>
+                                <div style="background:rgba(30,41,59,0.72);border:1px solid rgba(52,211,153,0.34);border-radius:14px;padding:15px 16px;font-size:13px;color:#e2e8f0;line-height:1.7;">
+                                    <strong style="color:#34d399;display:block;margin-bottom:6px;font-size:13.5px;">🤖 AI Band 8+ Essay Structure Checklist</strong>
+                                    ✓ <strong>Introduction:</strong> Paraphrase topic + clear thesis statement<br>
+                                    ✓ <strong>Body Paragraph 1:</strong> Main idea + explanation + real example<br>
+                                    ✓ <strong>Body Paragraph 2:</strong> Second perspective / counter-argument<br>
+                                    ✓ <strong>Conclusion:</strong> Summarise key points clearly (250+ words)
+                                </div>
+                            </div>
+
+                            <!-- RIGHT PANE: Distraction-Free Essay Editor -->
+                            <div class="seltai-w-pane">
+                                <div class="seltai-w-pane-title">
+                                    <span>✍️ Distraction-Free Essay Editor</span>
+                                    <span style="font-size:12px;color:#34d399;">Auto-Saved</span>
+                                </div>
+                                <div class="seltai-editor-toolbar">
+                                    <button type="button" onclick="seltaiEditorCmd('task2-essay','undo')">↩ Undo</button>
+                                    <button type="button" onclick="seltaiEditorCmd('task2-essay','redo')">↪ Redo</button>
+                                    <button type="button" onclick="seltaiEditorCmd('task2-essay','cut')">✂ Cut</button>
+                                    <button type="button" onclick="seltaiEditorCmd('task2-essay','copy')">📋 Copy</button>
+                                    <button type="button" onclick="seltaiEditorCmd('task2-essay','paste')">📥 Paste</button>
+                                    <button type="button" onclick="seltaiCheckFormat('task2-essay', 250)" style="margin-left:auto;border-color:rgba(52,211,153,0.45);color:#6ee7b7;">✓ Format Check</button>
+                                </div>
+                                <textarea id="task2-essay" class="essay-textarea" placeholder="Give reasons for your answer and include any relevant examples from your own knowledge or experience."></textarea>
+                                <div class="word-count-bar">
+                                    <span>Word Count: <strong id="task2-word-count">0</strong> / 250 Minimum</span>
+                                    <div class="essay-stats" id="task2-stats">
+                                        <span>Paragraphs: <strong>0</strong></span>
+                                        <span>Sentences: <strong>0</strong></span>
+                                        <span>Avg words/sent: <strong>0</strong></span>
+                                    </div>
+                                    <span class="word-status insufficient" id="task2-word-status">Need 250+ words</span>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="page-nav">
-                        <button class="btn btn-outline" onclick="prevPage()">← Back to Task 1</button>
+                    <div class="page-nav" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;">
+                        <button class="btn btn-outline" onclick="prevPage()" style="color:#e2e8f0;border-color:rgba(148,163,184,0.35);">← Back to Task 1</button>
+                        <span style="font-size:12.5px;color:#94a3b8;text-align:center;">Task 2 carries double weight in your Band Score — support every argument clearly.</span>
                         <button class="btn btn-submit" id="submit-btn" onclick="openSubmitModal()">✅ Review &amp; Submit</button>
                     </div>
                 </div>
