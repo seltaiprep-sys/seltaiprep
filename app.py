@@ -621,10 +621,19 @@ def inject_b2b_portal_url():
 
 @app.after_request
 def _clear_legacy_sw(resp):
-    if request.path in ('/', '/admin/login', '/ukvi/b2b/login', '/ukvi/institute/login'):
-        resp.headers['Clear-Site-Data'] = '"cache"'
+    if request.path in ('/admin/login', '/ukvi/b2b/login', '/ukvi/institute/login'):
         resp.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return resp
+
+@app.route('/robots.txt')
+def robots_txt():
+    body = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /ukvi/b2b\nSitemap: https://seltaiprep.com"
+    return body, 200, {'Content-Type': 'text/plain; charset=utf-8'}
+
+@app.route('/.well-known/security.txt')
+def security_txt():
+    body = "Contact: mailto:support@seltaiprep.com\nPreferred-Languages: en, ne\nCanonical: https://seltaiprep.com: 2027-12-31T23:59:59.000Z\n"
+    return body, 200, {'Content-Type': 'text/plain; charset=utf-8'}
 
 
 @app.before_request
@@ -13744,17 +13753,20 @@ def api_ai_chat():
 @app.after_request
 def _add_modern_security_headers(response):
     response.headers.setdefault('Permissions-Policy', 'microphone=(self), camera=(), geolocation=(), payment=(self)')
+    response.headers.setdefault('Cross-Origin-Opener-Policy', 'same-origin-allow-popups')
+    response.headers.setdefault('Cross-Origin-Resource-Policy', 'same-site')
     response.headers.setdefault(
         'Content-Security-Policy',
-        "default-src 'self' https: data: blob:; "
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; "
-        "style-src 'self' 'unsafe-inline' https:; "
+        "default-src 'self' data: blob:; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cloudflare.com https://google.com https://jsdelivr.net blob:; "
+        "style-src 'self' 'unsafe-inline' https://cloudflare.com https://googleapis.com https://google.com; "
         "img-src 'self' data: blob: https:; "
-        "font-src 'self' data: https:; "
-        "connect-src 'self' https: wss: blob: data:; "
+        "font-src 'self' data: https://cloudflare.com https://gstatic.com; "
+        "connect-src 'self' https://google.com https://cloudflare.com https://*.googleapis.com wss: blob: data:; "
         "media-src 'self' blob: data: https:; "
         "worker-src 'self' blob:; "
-        "frame-src 'self' https:; "
+        "frame-src 'self' https://google.com https://*.esewa.com.np https://*.khalti.com; "
+        "form-action 'self' https://*.esewa.com.np https://*.khalti.com https://google.com; "
         "object-src 'none'; "
         "base-uri 'self'; "
         "frame-ancestors 'self';"
