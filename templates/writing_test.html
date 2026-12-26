@@ -1088,7 +1088,7 @@ body {
             const title = chartData.title || '3D Isometric Map Comparison (Before vs After)';
 
             function renderOneIsoPanel(items, positions, label, accent) {
-                const W = 540, H = 430, ox = 270, oy = 96, cosA = 0.866, sinA = 0.45;
+                const W = 560, H = 410, ox = 280, oy = 95, cosA = 0.866, sinA = 0.45;
                 const iso = (x, y, z = 0) => [+(ox + (x - y) * cosA).toFixed(1), +(oy + (x + y) * sinA - z).toFixed(1)];
                 const poly = (pts, fill, stroke = 'none', sw = 1, op = 1) =>
                     `<polygon points="${pts.map(p => p[0]+','+p[1]).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" opacity="${op}" stroke-linejoin="round" />`;
@@ -1096,7 +1096,7 @@ body {
                 let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://w3.org" style="width:100%;height:auto;background:linear-gradient(145deg,#e0f2fe,#eef2ff);border-radius:14px;border:1.5px solid ${accent};">`;
                 s += `<text x="${W/2}" y="26" text-anchor="middle" font-size="14" font-weight="900" fill="#1e1b4b" letter-spacing="1.6">${label}</text>`;
 
-                // Wide 3D Extruded Terrain Plinth (280 x 280)
+                // 3D Extruded Terrain Plinth (280 x 280)
                 const g1 = iso(0, 0, 0), g2 = iso(280, 0, 0), g3 = iso(280, 280, 0), g4 = iso(0, 280, 0);
                 const gb2 = iso(280, 0, -16), gb3 = iso(280, 280, -16), gb4 = iso(0, 280, -16);
                 s += poly([g4, g3, gb3, gb4], '#065f46') + poly([g3, g2, gb2, gb3], '#047857') + poly([g1, g2, g3, g4], '#d1fae5', '#10b981', 1.6);
@@ -1120,22 +1120,21 @@ body {
                     default: ['#a5b4fc', '#4f46e5', 14]
                 };
 
-                // Guaranteed well-separated 3D anchor slots across the 280x280 terrain
-                const safeSlots = [[65, 65], [215, 65], [140, 140], [65, 215], [215, 215], [140, 55], [140, 225], [48, 140]];
-
+                const safeSlots = [[62, 62], [218, 62], [140, 140], [62, 218], [218, 218], [140, 52], [140, 228], [48, 140]];
                 const placed = [];
+                const placedLabels = [];
+
                 items.forEach((rawLabel, idx) => {
                     const pt = positions[idx] || {};
                     let gx, gy;
                     if (typeof pt.x === 'number' && typeof pt.y === 'number') {
-                        gx = Math.max(36, Math.min(244, (pt.x / 520) * 260));
-                        gy = Math.max(36, Math.min(244, 260 - (pt.y / 580) * 260));
+                        gx = Math.max(40, Math.min(240, (pt.x / 520) * 260));
+                        gy = Math.max(40, Math.min(240, 260 - (pt.y / 580) * 260));
                     } else {
                         [gx, gy] = safeSlots[idx % safeSlots.length];
                     }
-                    // Enforce minimum separation of 68 units so no two 3D blocks ever collide
                     for (const prev of placed) {
-                        if (Math.hypot(gx - prev[0], gy - prev[1]) < 68) {
+                        if (Math.hypot(gx - prev[0], gy - prev[1]) < 72) {
                             [gx, gy] = safeSlots[idx % safeSlots.length];
                             break;
                         }
@@ -1152,25 +1151,27 @@ body {
                     s += poly([b3, b2, t2, t3], sideCol, '#0f172a', 0.8, 0.85);
                     s += poly([t1, t2, t3, t4], topCol, '#ffffff', 1.2);
 
-                    // Numbered pin on top of each 3D building + clean side legend callout (zero overlap!)
-                    const [px, py] = iso(gx, gy, h + 2);
-                    const num = idx + 1;
-                    s += `<circle cx="${px}" cy="${py}" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="1.6"/>`;
-                    s += `<text x="${px}" y="${py + 4}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">${num}</text>`;
-                });
+                    // Building name directly above each 3D block with automatic vertical de-overlap
+                    const [bx, by] = iso(gx, gy, h);
+                    let lx = Math.max(76, Math.min(W - 76, bx));
+                    let ly = Math.max(46, by - 22);
+                    for (const pl of placedLabels) {
+                        if (Math.abs(lx - pl[0]) < 115 && Math.abs(ly - pl[1]) < 24) {
+                            ly = Math.max(44, pl[1] - 25);
+                        }
+                    }
+                    placedLabels.push([lx, ly]);
 
-                // Clean 2-column numbered legend below the 3D terrain so every word is 100% crisp & readable
-                const legY0 = 336;
-                s += `<rect x="14" y="${legY0 - 8}" width="${W - 28}" height="${H - legY0}" rx="10" fill="rgba(15,23,42,0.92)" stroke="rgba(129,140,248,0.45)" stroke-width="1"/>`;
-                items.forEach((rawLabel, idx) => {
-                    const col = idx % 2;
-                    const row = Math.floor(idx / 2);
-                    const lx = 26 + col * 256;
-                    const ly = legY0 + 12 + row * 21;
-                    const cleanText = String(rawLabel).slice(0, 32);
-                    s += `<circle cx="${lx + 7}" cy="${ly - 4}" r="8" fill="#38bdf8"/>`;
-                    s += `<text x="${lx + 7}" y="${ly}" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">${idx + 1}</text>`;
-                    s += `<text x="${lx + 21}" y="${ly}" font-size="11.5" font-weight="700" fill="#f8fafc">${escapeHtml(cleanText)}</text>`;
+                    const cleanName = String(rawLabel).replace(/\s*\([^)]*\)/g, '').trim().slice(0, 24);
+                    const dirTagMatch = String(rawLabel).match(/\(([^)]+)\)/);
+                    const dirTag = dirTagMatch ? dirTagMatch[1] : '';
+                    const displayLabel = dirTag ? `${cleanName} (${dirTag})` : cleanName;
+                    const pillW = Math.max(82, displayLabel.length * 6.3 + 16);
+
+                    s += `<circle cx="${bx}" cy="${by}" r="3.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.2"/>`;
+                    s += `<line x1="${bx}" y1="${by}" x2="${lx}" y2="${ly + 10}" stroke="#1e1b4b" stroke-width="1.6"/>`;
+                    s += `<rect x="${lx - pillW/2}" y="${ly - 10}" width="${pillW}" height="21" rx="10.5" fill="#0f172a" stroke="${accent}" stroke-width="1.4"/>`;
+                    s += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${escapeHtml(displayLabel)}</text>`;
                 });
 
                 s += `</svg>`;
