@@ -747,25 +747,60 @@ body {
 
     <!-- Results -->
     <div id="results-screen" class="results-container">
-        <div class="container">
-            <div class="score-card">
-                <div style="font-size:14px;opacity:0.9;text-transform:uppercase;">Overall Band Score</div>
-                <div class="overall-score" id="overall-score">0</div>
-                <div>out of 9.0</div>
+        <div class="container" style="max-width:1280px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+                <div>
+                    <span style="background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#7dd3fc;padding:4px 12px;border-radius:999px;font-size:11.5px;font-weight:800;">✨ AI WRITING EVALUATION REPORT</span>
+                    <h2 style="font-size:26px;font-weight:900;color:#ffffff;margin:6px 0 2px 0;">IELTS Academic Writing Diagnostic</h2>
+                    <p style="font-size:13.5px;color:#94a3b8;margin:0;">Task Achievement · Coherence &amp; Cohesion · Lexical Resource · Grammar</p>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="btn btn-primary" onclick="window.print()">🖨️ Print</button>
+                    <button class="btn btn-submit" onclick="window.location.href='/writing?retake=true'">🔄 Retake</button>
+                    <button class="btn btn-primary" onclick="window.location.href='/writing?new=true'">🆕 New Test</button>
+                    <button class="btn btn-outline" onclick="window.location.href='/dashboard'" style="color:#ffffff !important;border-color:rgba(255,255,255,0.35) !important;">📊 Dashboard</button>
+                </div>
             </div>
-            <div class="task-scores">
-                <div class="task-score-card"><h4>📊 Task 1 Score</h4><div class="score" id="task1-score">0</div></div>
-                <div class="task-score-card"><h4>✍️ Task 2 Score</h4><div class="score" id="task2-score">0</div></div>
+
+            <!-- TOP 3D SCORE RING & TASK 1 / TASK 2 BENTO CARDS -->
+            <div class="score-card" style="background:linear-gradient(145deg,rgba(30,27,75,0.92),rgba(15,23,42,0.96)) !important;border:1.5px solid rgba(129,140,248,0.45) !important;border-radius:24px !important;padding:24px 28px !important;margin-bottom:20px !important;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;text-align:left;">
+                <div style="width:134px;height:134px;border-radius:50%;background:conic-gradient(#38bdf8 0% 82%, #34d399 82% 94%, rgba(255,255,255,0.12) 94% 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 34px rgba(56,189,248,0.42);">
+                    <div style="width:106px;height:106px;border-radius:50%;background:#090e1f;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                        <span style="font-size:10.5px;font-weight:800;color:#94a3b8;letter-spacing:1px;">OVERALL BAND</span>
+                        <div class="overall-score" id="overall-score" style="font-size:36px;font-weight:900;color:#ffffff;line-height:1.05;margin:2px 0;">0</div>
+                        <span style="font-size:11px;color:#38bdf8;font-weight:700;">out of 9.0</span>
+                    </div>
+                </div>
+
+                <div class="task-scores" style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:0 !important;">
+                    <div class="task-score-card" style="background:linear-gradient(145deg,rgba(14,116,144,0.35),rgba(15,23,42,0.88)) !important;border:1.5px solid rgba(56,189,248,0.45) !important;border-radius:18px !important;padding:18px !important;">
+                        <h4 style="color:#7dd3fc !important;font-size:14px;margin-bottom:6px;">📊 Task 1: Visual Report (33%)</h4>
+                        <div class="score" id="task1-score" style="font-size:32px;font-weight:900;color:#38bdf8 !important;">0</div>
+                    </div>
+                    <div class="task-score-card" style="background:linear-gradient(145deg,rgba(109,40,217,0.35),rgba(15,23,42,0.88)) !important;border:1.5px solid rgba(167,139,250,0.45) !important;border-radius:18px !important;padding:18px !important;">
+                        <h4 style="color:#ddd6fe !important;font-size:14px;margin-bottom:6px;">✍️ Task 2: Academic Essay (67%)</h4>
+                        <div class="score" id="task2-score" style="font-size:32px;font-weight:900;color:#34d399 !important;">0</div>
+                    </div>
+                </div>
             </div>
-            <div class="feedback-box"><h3>📋 Detailed Results</h3><div id="feedback-content" style="margin-top:15px;"></div></div>
-            <div style="text-align:center;margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-                <button class="btn btn-primary" onclick="window.print()">🖨️ Print</button>
-                <button class="btn btn-submit" onclick="window.location.href='/writing?retake=true'">🔄 Retake</button>
-                <button class="btn btn-primary" onclick="window.location.href='/writing?new=true'">🆕 New Test</button>
-                <button class="btn btn-outline" onclick="window.location.href='/dashboard'">📊 Dashboard</button>
+
+            <!-- TASK 1 3D VISUAL REFERENCE IN RESULTS -->
+            <div id="result-task1-3d-visual" style="display:none;background:linear-gradient(160deg,rgba(17,24,39,0.92),rgba(15,23,42,0.96));border:1.5px solid rgba(56,189,248,0.38);border-radius:22px;padding:20px;margin-bottom:20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                    <strong style="font-size:16px;color:#38bdf8;">🗺️ Task 1 Reference Visual (3D Studio View)</strong>
+                    <span style="font-size:12px;color:#94a3b8;">Compare key features against your Task 1 essay &amp; Band 8+ Model Answer below</span>
+                </div>
+                <div id="result-task1-3d-slot"></div>
+            </div>
+
+            <!-- DETAILED AI EVALUATION & MODEL ANSWERS -->
+            <div class="feedback-box" style="background:linear-gradient(165deg,rgba(15,23,42,0.94),rgba(17,24,39,0.96)) !important;border:1.5px solid rgba(129,140,248,0.38) !important;border-radius:22px !important;padding:24px !important;">
+                <h3 style="color:#38bdf8 !important;font-size:19px;font-weight:900;margin-bottom:10px;">📋 Detailed AI Evaluation &amp; Band 8+ Model Answers</h3>
+                <div id="feedback-content" style="margin-top:15px;"></div>
             </div>
         </div>
     </div>
+
 
     <!-- Submit Modal -->
     <div class="modal-overlay" id="submit-modal">
@@ -2164,6 +2199,45 @@ function seltaiEditorCmd(id, cmd) {
         });
     });
 })();
+</script>
+<style id="seltai-writing-result-colors">
+#feedback-content > div,
+#feedback-content .task-result-section,
+#feedback-content .criterion-box,
+#feedback-content .essay-comparison,
+#feedback-content pre {
+    background: rgba(30, 41, 59, 0.82) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.32) !important;
+    border-radius: 16px !important;
+    color: #f8fafc !important;
+    padding: 16px !important;
+    margin-bottom: 14px !important;
+}
+#feedback-content h3, #feedback-content h4, #feedback-content strong {
+    color: #7dd3fc !important;
+}
+#feedback-content p, #feedback-content li, #feedback-content span, #feedback-content div {
+    color: #f1f5f9 !important;
+    line-height: 1.7 !important;
+}
+</style>
+<script id="seltai-writing-result-3d-sync">
+document.addEventListener("DOMContentLoaded", function() {
+    var res = document.getElementById("results-screen");
+    if (!res) return;
+    new MutationObserver(function() {
+        if (res.style.display === "block" || getComputedStyle(res).display !== "none") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            var src = document.getElementById("chart-section");
+            var wrap = document.getElementById("result-task1-3d-visual");
+            var slot = document.getElementById("result-task1-3d-slot");
+            if (src && wrap && slot && (src.querySelector("svg") || src.querySelector("img"))) {
+                slot.innerHTML = src.innerHTML;
+                wrap.style.display = "block";
+            }
+        }
+    }).observe(res, { attributes: true, attributeFilter: ["style", "class"] });
+});
 </script>
 </body>
 
