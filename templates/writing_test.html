@@ -1121,9 +1121,7 @@ body {
                 };
 
                 // Guaranteed well-separated 3D anchor slots across the 280x280 terrain
-                const safeSlots = [,   // North-West,  // North-East, // Center,  // South-West, // South-East,  // North, // South
-                    [48, 140]   // West
-                ];
+                const safeSlots = [[65, 65], [215, 65], [140, 140], [65, 215], [215, 215], [140, 55], [140, 225], [48, 140]];
 
                 const placed = [];
                 items.forEach((rawLabel, idx) => {
