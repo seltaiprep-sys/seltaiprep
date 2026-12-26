@@ -756,7 +756,7 @@ class ChartRenderer:
         if not before or not after:
             raise ValueError(" Map missing 'before' or 'after' data")
 
-        has_changes = bool(changes)
+        has_changes = False  # Never leak answer key changes on the exam map image
 
         with _MPL_LOCK:
             fig = plt.figure(figsize=(20, 11.5), facecolor='white')
@@ -773,8 +773,16 @@ class ChartRenderer:
 
             fig.suptitle(title, fontsize=22, fontweight='bold', color='black', y=0.965)
 
-            positions_before = self._grid_positions(len(before))
-            positions_after = self._grid_positions(len(after))
+            raw_pb = chart_data.get("positions_before") or []
+            raw_pa = chart_data.get("positions_after") or []
+            if len(raw_pb) == len(before) and all(isinstance(pt, dict) and "x" in pt and "y" in pt for pt in raw_pb):
+                positions_before = [(float(pt["x"]), float(pt["y"])) for pt in raw_pb]
+            else:
+                positions_before = self._grid_positions(len(before))
+            if len(raw_pa) == len(after) and all(isinstance(pt, dict) and "x" in pt and "y" in pt for pt in raw_pa):
+                positions_after = [(float(pt["x"]), float(pt["y"])) for pt in raw_pa]
+            else:
+                positions_after = self._grid_positions(len(after))
 
             box_w_b, box_h_b = self._grid_box_size(len(before))
             box_w_a, box_h_a = self._grid_box_size(len(after))

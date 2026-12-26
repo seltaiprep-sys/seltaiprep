@@ -156,90 +156,192 @@ CUSTOM_MAP_TEMPLATES = [
     {
         "name": "Greenfield Town Center Development",
         "topic": "town development",
-        "title": "Development of Greenfield Town Center (1990-2020)",
+        "title": "Development of Greenfield Town Center (1990 vs 2020)",
         "prompt": (
-            "The map below shows the development of a small town called "
-            "Greenfield from 1990 to 2020. Summarise the information by "
+            "The maps below show the development of a small town called "
+            "Greenfield between 1990 and 2020. Summarise the information by "
             "selecting and reporting the main features, and make "
             "comparisons where relevant."
         ),
         "chart_type": "map",
         "data": {
-            "title": "Development of Greenfield Town Center (1990-2020)",
+            "title": "Development of Greenfield Town Center (1990 vs 2020)",
             "before": [
-                "Houses (south-west area)", "River (east boundary)",
-                "Open field (north-east)", "Grassland (north-west)",
-                "Vacant land (south-east)",
+                "Houses (South-West)", "River (East)",
+                "Open Field (North-East)", "Grassland (North-West)",
+                "Vacant Land (South-East)",
             ],
             "after": [
-                "Church (south-west area)", "River (east boundary)",
-                "Main Road with housing (north-east)", "Farmland (north-west)",
-                "Park with pond (south-east)",
-            ],
-            "changes": [
-                "Houses demolished and replaced by a new Church",
-                "River remained unchanged",
-                "Open field developed into Main Road with housing",
-                "Grassland converted to Farmland",
-                "Vacant land turned into Park with a pond",
+                "New Church (South-West)", "River (East)",
+                "Main Road & Housing (North-East)", "Farmland (North-West)",
+                "Public Park & Pond (South-East)",
             ],
             "positions_before": [
-                {"x": 150, "y": 420, "type": "house"},
-                {"x": 420, "y": 280, "type": "water"},
-                {"x": 350, "y": 130, "type": "default"},
-                {"x": 150, "y": 140, "type": "default"},
-                {"x": 380, "y": 400, "type": "default"},
+                {"x": 140, "y": 140, "type": "house"},
+                {"x": 430, "y": 290, "type": "water"},
+                {"x": 350, "y": 440, "type": "park"},
+                {"x": 140, "y": 440, "type": "park"},
+                {"x": 350, "y": 140, "type": "default"},
             ],
             "positions_after": [
-                {"x": 150, "y": 420, "type": "church"},
-                {"x": 420, "y": 280, "type": "water"},
-                {"x": 350, "y": 130, "type": "road"},
-                {"x": 150, "y": 140, "type": "farm"},
-                {"x": 380, "y": 400, "type": "park"},
+                {"x": 140, "y": 140, "type": "church"},
+                {"x": 430, "y": 290, "type": "water"},
+                {"x": 350, "y": 440, "type": "road"},
+                {"x": 140, "y": 440, "type": "farm"},
+                {"x": 350, "y": 140, "type": "park"},
             ],
         },
     },
     {
         "name": "Riverside Village Development",
         "topic": "village development",
-        "title": "Riverside Village Development (2000-2020)",
+        "title": "Riverside Village Development (2000 vs 2020)",
         "prompt": (
-            "The map below shows the development of Riverside village "
-            "from 2000 to 2020. Summarise the information by selecting "
+            "The maps below show the changes that took place in Riverside "
+            "village from 2000 to 2020. Summarise the information by selecting "
             "and reporting the main features, and make comparisons where "
             "relevant."
         ),
         "chart_type": "map",
         "data": {
-            "title": "Riverside Village Development (2000-2020)",
+            "title": "Riverside Village Development (2000 vs 2020)",
             "before": [
-                "Farmland (north)", "Woodland (south)", "River (east)",
-                "Village centre (west)", "Small shops (north-west)",
+                "Farmland (North)", "Woodland (South)", "River (East)",
+                "Village Centre (West)", "Small Shops (North-West)",
             ],
             "after": [
-                "Housing estate (north)", "Woodland (south)", "River (east)",
-                "Village centre (west)", "Supermarket (north-west)",
-            ],
-            "changes": [
-                "Farmland converted to Housing estate",
-                "Woodland remained unchanged",
-                "River remained unchanged",
-                "Village centre expanded",
-                "Small shops replaced by Supermarket",
+                "Housing Estate (North)", "Woodland (South)", "River (East)",
+                "Expanded Centre (West)", "Supermarket (North-West)",
             ],
             "positions_before": [
-                {"x": 260, "y": 120, "type": "farm"},
-                {"x": 260, "y": 460, "type": "forest"},
-                {"x": 440, "y": 280, "type": "water"},
-                {"x": 120, "y": 280, "type": "building"},
-                {"x": 160, "y": 140, "type": "shop"},
+                {"x": 270, "y": 450, "type": "farm"},
+                {"x": 270, "y": 120, "type": "forest"},
+                {"x": 440, "y": 290, "type": "water"},
+                {"x": 120, "y": 290, "type": "building"},
+                {"x": 140, "y": 440, "type": "shop"},
             ],
             "positions_after": [
-                {"x": 260, "y": 120, "type": "housing"},
-                {"x": 260, "y": 460, "type": "forest"},
-                {"x": 440, "y": 280, "type": "water"},
-                {"x": 120, "y": 280, "type": "building"},
-                {"x": 160, "y": 140, "type": "supermarket"},
+                {"x": 270, "y": 450, "type": "housing"},
+                {"x": 270, "y": 120, "type": "forest"},
+                {"x": 440, "y": 290, "type": "water"},
+                {"x": 120, "y": 290, "type": "building"},
+                {"x": 140, "y": 440, "type": "supermarket"},
+            ],
+        },
+    },
+    {
+        "name": "Oakwood University Campus Redevelopment",
+        "topic": "campus development",
+        "title": "Oakwood University Campus (2005 vs Present)",
+        "prompt": (
+            "The two maps below illustrate the layout of Oakwood University "
+            "Campus in 2005 and at the present time. Summarise the information "
+            "by selecting and reporting the main features, and make comparisons "
+            "where relevant."
+        ),
+        "chart_type": "map",
+        "data": {
+            "title": "Oakwood University Campus (2005 vs Present)",
+            "before": [
+                "Main Library (North-West)", "Science Block (North-East)",
+                "Student Car Park (South-East)", "Sports Field (South-West)",
+                "Admin Office (Centre)",
+            ],
+            "after": [
+                "Digital Learning Hub (North-West)", "Science & AI Lab (North-East)",
+                "Student Dormitories (South-East)", "Indoor Sports Arena (South-West)",
+                "Student Plaza (Centre)",
+            ],
+            "positions_before": [
+                {"x": 145, "y": 440, "type": "building"},
+                {"x": 375, "y": 440, "type": "building"},
+                {"x": 375, "y": 135, "type": "road"},
+                {"x": 145, "y": 135, "type": "park"},
+                {"x": 260, "y": 290, "type": "building"},
+            ],
+            "positions_after": [
+                {"x": 145, "y": 440, "type": "building"},
+                {"x": 375, "y": 440, "type": "building"},
+                {"x": 375, "y": 135, "type": "housing"},
+                {"x": 145, "y": 135, "type": "building"},
+                {"x": 260, "y": 290, "type": "park"},
+            ],
+        },
+    },
+    {
+        "name": "Harbor Coastal Port Modernization",
+        "topic": "port development",
+        "title": "Harbor Coastal Area Redevelopment (1995 vs 2025)",
+        "prompt": (
+            "The maps below show the changes to a coastal town called Harbor "
+            "between 1995 and 2025. Summarise the information by selecting and "
+            "reporting the main features, and make comparisons where relevant."
+        ),
+        "chart_type": "map",
+        "data": {
+            "title": "Harbor Coastal Area Redevelopment (1995 vs 2025)",
+            "before": [
+                "Fishing Docks (South)", "Open Beach (South-East)",
+                "Fish Market (Centre)", "Pine Forest (North-West)",
+                "Coastal Road (North-East)",
+            ],
+            "after": [
+                "Yacht Marina (South)", "Resort Hotels (South-East)",
+                "Shopping Mall (Centre)", "Eco Nature Park (North-West)",
+                "Dual Highway (North-East)",
+            ],
+            "positions_before": [
+                {"x": 240, "y": 120, "type": "water"},
+                {"x": 410, "y": 135, "type": "park"},
+                {"x": 260, "y": 290, "type": "shop"},
+                {"x": 145, "y": 440, "type": "forest"},
+                {"x": 385, "y": 440, "type": "road"},
+            ],
+            "positions_after": [
+                {"x": 240, "y": 120, "type": "water"},
+                {"x": 410, "y": 135, "type": "housing"},
+                {"x": 260, "y": 290, "type": "supermarket"},
+                {"x": 145, "y": 440, "type": "park"},
+                {"x": 385, "y": 440, "type": "road"},
+            ],
+        },
+    },
+    {
+        "name": "Meadowbrook Public Library Floor Plan",
+        "topic": "floor plan",
+        "title": "Meadowbrook Public Library Floor Plan (2010 vs Today)",
+        "prompt": (
+            "The plans below show the layout of Meadowbrook Public Library in "
+            "2010 and how it looks today. Summarise the information by "
+            "selecting and reporting the main features, and make comparisons "
+            "where relevant."
+        ),
+        "chart_type": "map",
+        "data": {
+            "title": "Meadowbrook Public Library Floor Plan (2010 vs Today)",
+            "before": [
+                "Main Entrance (South)", "Information Desk (Centre)",
+                "Adult Fiction (West)", "Reference Books (East)",
+                "Reading Tables (North)",
+            ],
+            "after": [
+                "Main Entrance (South)", "Self-Service Kiosks (Centre)",
+                "Children's Zone (West)", "Computer & Media Suite (East)",
+                "Quiet Study Pods & Cafe (North)",
+            ],
+            "positions_before": [
+                {"x": 260, "y": 110, "type": "road"},
+                {"x": 260, "y": 290, "type": "building"},
+                {"x": 120, "y": 290, "type": "building"},
+                {"x": 400, "y": 290, "type": "building"},
+                {"x": 260, "y": 455, "type": "building"},
+            ],
+            "positions_after": [
+                {"x": 260, "y": 110, "type": "road"},
+                {"x": 260, "y": 290, "type": "building"},
+                {"x": 120, "y": 290, "type": "park"},
+                {"x": 400, "y": 290, "type": "building"},
+                {"x": 260, "y": 455, "type": "shop"},
             ],
         },
     },
@@ -509,7 +611,7 @@ class PromptsLibrary:
 
         # ── Map: prefer hand-crafted templates sometimes ──────
         if chart_type == 'map' and CUSTOM_MAP_TEMPLATES:
-            if random.random() < 0.6:
+            if True:
                 template = random.choice(CUSTOM_MAP_TEMPLATES)
                 logger.info(
                     f"[PromptsLibrary] Using custom map: {template['name']}"
