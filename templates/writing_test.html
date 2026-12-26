@@ -1087,17 +1087,20 @@ body {
 
             function inferCompassSlot(text, idx) {
                 const t = String(text || "").toLowerCase();
-                if (t.includes("north-west") || t.includes("northwest")) return;
-                if (t.includes("north-east") || t.includes("northeast")) return;
-                if (t.includes("south-west") || t.includes("southwest")) return;
-                if (t.includes("south-east") || t.includes("southeast")) return;
-                if (t.includes("north")) return;
-                if (t.includes("south")) return;
-                if (t.includes("west"))  return;
-                if (t.includes("east"))  return;
-                if (t.includes("centre") || t.includes("center")) return;
-                const fallback = [[65, 65], [215, 65], [140, 140], [65, 215], [215, 215], [140, 52], [140, 228]];
-                return fallback[idx % fallback.length];
+                if (t.includes("north-west") || t.includes("northwest")) return new Array(58, 58);
+                if (t.includes("north-east") || t.includes("northeast")) return new Array(222, 58);
+                if (t.includes("south-west") || t.includes("southwest")) return new Array(58, 222);
+                if (t.includes("south-east") || t.includes("southeast")) return new Array(222, 222);
+                if (t.includes("north")) return new Array(140, 48);
+                if (t.includes("south")) return new Array(140, 232);
+                if (t.includes("west"))  return new Array(48, 140);
+                if (t.includes("east"))  return new Array(232, 140);
+                if (t.includes("centre") || t.includes("center")) return new Array(140, 140);
+                const fb = new Array(
+                    new Array(65, 65), new Array(215, 65), new Array(140, 140),
+                    new Array(65, 215), new Array(215, 215), new Array(140, 52), new Array(140, 228)
+                );
+                return fb[idx % fb.length];
             }
 
             function inferStyle(text) {
