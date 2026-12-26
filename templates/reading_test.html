@@ -2226,20 +2226,39 @@ select.match-select {
                         html += `<div class="passage-section-header">📄 Passage ${currentPassage + 1} (Questions ${range.start}–${range.end})</div>`;
                     }
                     const detail = detailedMap[String(q.id)] || detailedMap[String(q.number)] || detailedMap['q_' + q.number] || {};
-                    const userAns = detail.user_answer || '(not answered)';
-                    const correctAns = detail.correct_answer || q.correctAnswer || '';
+                    const rawUser = detail.user_answer || '(not answered)';
+                    const rawCorrect = String(detail.correct_answer || q.correctAnswer || detail.answer || 'N/A').trim();
+                    const resolveFull = (val) => {
+                        if (!val || val === '(not answered)' || !Array.isArray(q.options)) return val;
+                        const vUp = String(val).trim().toUpperCase();
+                        for (const opt of q.options) {
+                            const oStr = typeof opt === 'string' ? opt : (opt.label || opt.text || opt.value || '');
+                            const oKey = typeof opt === 'object' && opt ? String(opt.letter || opt.key || opt.value || '').toUpperCase() : '';
+                            if (oKey && oKey === vUp && oStr && oStr.toUpperCase() !== vUp) return `${val} — ${oStr}`;
+                            if (typeof oStr === 'string' && (oStr.toUpperCase().startsWith(vUp + '.') || oStr.toUpperCase().startsWith(vUp + ')') || oStr.toUpperCase().startsWith(vUp + ' '))) return oStr;
+                        }
+                        return val;
+                    };
+                    const userAns = resolveFull(rawUser);
+                    const correctAns = resolveFull(rawCorrect);
                     const isCorrect = detail.is_correct;
-                    const isUnanswered = (userAns === '(not answered)' || userAns === '');
+                    const isUnanswered = (rawUser === '(not answered)' || rawUser === '');
                     const statusClass = isCorrect ? 'correct' : (isUnanswered ? 'unanswered' : 'incorrect');
                     const statusText = isCorrect ? '✅ Correct' : (isUnanswered ? '⏳ Unanswered' : '❌ Incorrect');
 
                     html += `
-                        <div class="answer-row ${statusClass}">
-                            <span class="qnum">Q${q.number}</span>
-                            <span class="qtext">${this.escapeHtml(q.text)}</span>
-                            <span class="user-ans">Your: ${this.escapeHtml(userAns)}</span>
-                            <span class="correct-ans">Correct: ${this.escapeHtml(correctAns)}</span>
-                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        <div class="answer-row ${statusClass}" style="display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:10px !important;">
+                            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+                                <div style="display:flex;align-items:flex-start;gap:10px;">
+                                    <span class="qnum">Q${q.number}</span>
+                                    <span class="qtext">${this.escapeHtml(q.text)}</span>
+                                </div>
+                                <span class="status-badge ${statusClass}" style="flex-shrink:0;">${statusText}</span>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;padding-left:54px;">
+                                <span class="user-ans">Your Answer: ${this.escapeHtml(userAns)}</span>
+                                <span class="correct-ans">✅ Correct Answer: ${this.escapeHtml(correctAns)}</span>
+                            </div>
                         </div>
                     `;
                 });
