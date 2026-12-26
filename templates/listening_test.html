@@ -754,6 +754,86 @@ input.blank-input:focus {
     padding: 14px !important;
 }
 </style>
+<style id="seltai-listening-ai-review-cards">
+#detailed-answers {
+    background: rgba(11, 17, 34, 0.92) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.35) !important;
+    border-radius: 22px !important;
+    padding: 22px !important;
+}
+#detailed-answers h3 {
+    color: #38bdf8 !important;
+    font-size: 19px !important;
+    font-weight: 900 !important;
+    margin-bottom: 14px !important;
+}
+.answer-review-item {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 14px 16px !important;
+    margin-bottom: 10px !important;
+    border-radius: 14px !important;
+    background: rgba(30, 41, 59, 0.80) !important;
+    border: 1.5px solid rgba(148, 163, 184, 0.28) !important;
+    color: #f8fafc !important;
+}
+.answer-review-item.correct {
+    background: rgba(6, 78, 59, 0.45) !important;
+    border-color: rgba(52, 211, 153, 0.52) !important;
+}
+.answer-review-item.incorrect {
+    background: rgba(127, 29, 29, 0.42) !important;
+    border-color: rgba(248, 113, 113, 0.52) !important;
+}
+.answer-review-item.unanswered {
+    background: rgba(120, 53, 15, 0.40) !important;
+    border-color: rgba(251, 191, 36, 0.50) !important;
+}
+.answer-review-item .q-number {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: rgba(99, 102, 241, 0.35) !important;
+    border: 1px solid rgba(129, 140, 248, 0.55) !important;
+    color: #ffffff !important;
+    font-weight: 900 !important;
+    font-size: 13px !important;
+    padding: 4px 10px !important;
+    border-radius: 10px !important;
+}
+.answer-review-item .q-text {
+    color: #f8fafc !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+}
+.seltai-lst-user-pill {
+    display: inline-block !important;
+    background: rgba(239, 68, 68, 0.24) !important;
+    border: 1px solid rgba(248, 113, 113, 0.55) !important;
+    color: #fecaca !important;
+    font-weight: 800 !important;
+    padding: 4px 12px !important;
+    border-radius: 999px !important;
+    font-size: 13px !important;
+}
+.answer-review-item.correct .seltai-lst-user-pill {
+    background: rgba(16, 185, 129, 0.24) !important;
+    border-color: rgba(52, 211, 153, 0.55) !important;
+    color: #a7f3d0 !important;
+}
+.seltai-lst-correct-pill {
+    display: inline-block !important;
+    background: rgba(16, 185, 129, 0.30) !important;
+    border: 1.5px solid #34d399 !important;
+    color: #ecfdf5 !important;
+    font-weight: 900 !important;
+    padding: 4px 13px !important;
+    border-radius: 999px !important;
+    font-size: 13.5px !important;
+}
+</style>
 </head>
 
 
@@ -2771,17 +2851,34 @@ input.blank-input:focus {
                         `;
                     }
 
+                    const resolveLstFull = (val) => {
+                        if (!val || !Array.isArray(options) || options.length === 0) return val;
+                        const vUp = String(val).trim().toUpperCase();
+                        for (const opt of options) {
+                            const oStr = typeof opt === 'string' ? opt : (opt.label || opt.text || opt.value || '');
+                            const lettr = extractLetter(opt).toUpperCase();
+                            if (lettr && lettr === vUp && oStr && oStr.toUpperCase() !== vUp) {
+                                return oStr.toUpperCase().startsWith(vUp) ? oStr : `${val} — ${oStr}`;
+                            }
+                        }
+                        return val;
+                    };
+                    const fullUserAns = userAns ? resolveLstFull(userAns) : '(not answered)';
+                    const fullCorrectAns = resolveLstFull(correctAns || 'N/A');
+
                     reviewHtml += `
                         <div class="answer-review-item ${statusClass}">
-                            <div class="q-info">
-                                <span class="q-number">Q${qNumber}</span>
-                                <span class="q-text">${escapeHtml(qText)}</span>
-                                <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:2px; align-items:center;">
-                                    <span>Your answer: ${userAns ? '<strong>' + escapeHtml(userAns) + '</strong>' : '<em style="color:#999;">(not answered)</em>'}</span>
-                                    <span>Correct answer: <span class="correct-answer">${escapeHtml(correctAns)}</span></span>
+                            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+                                <div style="display:flex;align-items:flex-start;gap:10px;">
+                                    <span class="q-number">Q${qNumber}</span>
+                                    <span class="q-text">${escapeHtml(qText)}</span>
                                 </div>
+                                <span class="status-badge ${statusClass}" style="flex-shrink:0;">${statusText}</span>
                             </div>
-                            <span class="status-badge ${statusClass}">${statusText}</span>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;padding-left:48px;">
+                                <span class="seltai-lst-user-pill">Your Answer: ${escapeHtml(fullUserAns)}</span>
+                                <span class="seltai-lst-correct-pill">✅ Correct Answer: ${escapeHtml(fullCorrectAns)}</span>
+                            </div>
                         </div>
                     `;
                 });
