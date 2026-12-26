@@ -1086,16 +1086,16 @@ body {
             const title = chartData.title || '3D Isometric Map Comparison (Before vs After)';
 
             function inferCompassSlot(text, idx) {
-                const t = String(text || '').toLowerCase();
-                if (t.includes('north-west') || t.includes('northwest')) return;
-                if (t.includes('north-east') || t.includes('northeast')) return;
-                if (t.includes('south-west') || t.includes('southwest')) return;
-                if (t.includes('south-east') || t.includes('southeast')) return;
-                if (t.includes('north')) return;
-                if (t.includes('south')) return;
-                if (t.includes('west'))  return;
-                if (t.includes('east'))  return;
-                if (t.includes('centre') || t.includes('center')) return;
+                const t = String(text || "").toLowerCase();
+                if (t.includes("north-west") || t.includes("northwest")) return;
+                if (t.includes("north-east") || t.includes("northeast")) return;
+                if (t.includes("south-west") || t.includes("southwest")) return;
+                if (t.includes("south-east") || t.includes("southeast")) return;
+                if (t.includes("north")) return;
+                if (t.includes("south")) return;
+                if (t.includes("west"))  return;
+                if (t.includes("east"))  return;
+                if (t.includes("centre") || t.includes("center")) return;
                 const fallback = [[65, 65], [215, 65], [140, 140], [65, 215], [215, 215], [140, 52], [140, 228]];
                 return fallback[idx % fallback.length];
             }
