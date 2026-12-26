@@ -4608,6 +4608,22 @@ document.addEventListener("DOMContentLoaded", function() {
             });
         }).observe(qText, { childList: true, characterData: true, subtree: true });
     }
+    // 4) Student Voice Soundwave Visualizer inside live-transcript while speaking
+    var ltBox = document.getElementById("live-transcript");
+    if (ltBox && !document.getElementById("seltai-student-waves")) {
+        var head = ltBox.querySelector(".lt-head");
+        var sw = document.createElement("div");
+        sw.id = "seltai-student-waves";
+        sw.className = "seltai-sp-waves speaking";
+        sw.style.marginTop = "6px";
+        var sbars = "";
+        for (var j = 0; j < 20; j++) {
+            sbars += "<span style=\"animation-delay:" + ((j % 6) * 0.11).toFixed(2) + "s\"></span>";
+        }
+        sw.innerHTML = sbars;
+        if (head) head.insertAdjacentElement("afterend", sw);
+        else ltBox.prepend(sw);
+    }
 });
 </script>
 </body>
