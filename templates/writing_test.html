@@ -401,8 +401,14 @@ body {
     background: rgba(9, 13, 28, 0.85) !important;
     border: 1px solid rgba(148, 163, 184, 0.25) !important;
     border-radius: 14px !important;
-    padding: 12px !important;
-    margin-top: 12px !important;
+    padding: 6px !important;
+    margin-top: 10px !important;
+    width: 100% !important;
+}
+.chart-section svg {
+    width: 100% !important;
+    height: auto !important;
+    display: block !important;
 }
 .chart-section img {
     border-radius: 10px !important;
@@ -1183,7 +1189,7 @@ body {
             }
 
             function renderOneIsoPanel(items, label, accent) {
-                const W = 720, H = 380, ox = 360, oy = 84, cosA = 0.82, sinA = 0.42;
+                const W = 720, H = 430, ox = 360, oy = 62, cosA = 0.92, sinA = 0.48;
                 const iso = (x, y, z = 0) => [+(ox + (x - y) * cosA).toFixed(1), +(oy + (x + y) * sinA - z).toFixed(1)];
                 const poly = (pts, fill, stroke = 'none', sw = 1, op = 1) =>
                     `<polygon points="${pts.map(p => p[0]+','+p[1]).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" opacity="${op}" stroke-linejoin="round" />`;
@@ -1218,7 +1224,7 @@ body {
 
                 nodes.sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy)).forEach(({ rawLbl, gx, gy }) => {
                     const [topCol, sideCol, h] = inferStyle(rawLbl);
-                    const sz = 18;
+                    const sz = 23;
                     const sh = sz + 3;
                     s += poly([iso(gx-sh+3, gy-sh+3, 0), iso(gx+sh+3, gy-sh+3, 0), iso(gx+sh+3, gy+sh+3, 0), iso(gx-sh+3, gy+sh+3, 0)], 'rgba(6,78,59,0.32)');
                     const b1 = iso(gx-sz, gy-sz, 0), b2 = iso(gx+sz, gy-sz, 0), b3 = iso(gx+sz, gy+sz, 0), b4 = iso(gx-sz, gy+sz, 0);
@@ -1283,7 +1289,7 @@ body {
                 return { label: 'Stage ' + (idx + 1), sub: '' };
             }).slice(0, 8);
 
-            const W = 740, H = 410, ox = 370, oy = 84, cosA = 0.82, sinA = 0.42;
+            const W = 740, H = 435, ox = 370, oy = 62, cosA = 0.92, sinA = 0.48;
             const iso = (x, y, z = 0) => [+(ox + (x - y) * cosA).toFixed(1), +(oy + (x + y) * sinA - z).toFixed(1)];
             const poly = (pts, fill, stroke = 'none', sw = 1, op = 1) =>
                 `<polygon points="${pts.map(p => p[0]+','+p[1]).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" opacity="${op}" stroke-linejoin="round" />`;
@@ -1329,7 +1335,7 @@ body {
             // Sort back-to-front so 3D blocks render with proper depth
             nodes.slice().sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy)).forEach((n) => {
                 const [topCol, sideCol] = stageColors[n.idx % stageColors.length];
-                const h = 18, sz = 20, sh = 23;
+                const h = 22, sz = 24, sh = 28;
                 s += poly([iso(n.gx-sh+3, n.gy-sh+3, 0), iso(n.gx+sh+3, n.gy-sh+3, 0), iso(n.gx+sh+3, n.gy+sh+3, 0), iso(n.gx-sh+3, n.gy+sh+3, 0)], 'rgba(30,27,75,0.28)');
                 const b1 = iso(n.gx-sz, n.gy-sz, 0), b2 = iso(n.gx+sz, n.gy-sz, 0), b3 = iso(n.gx+sz, n.gy+sz, 0), b4 = iso(n.gx-sz, n.gy+sz, 0);
                 const t1 = iso(n.gx-sz, n.gy-sz, h), t2 = iso(n.gx+sz, n.gy-sz, h), t3 = iso(n.gx+sz, n.gy+sz, h), t4 = iso(n.gx-sz, n.gy+sz, h);
