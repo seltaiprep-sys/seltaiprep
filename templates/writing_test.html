@@ -282,7 +282,207 @@
 }
 </style>
 
+<style id="seltai-writing-holo-ui">
+/* ═══ 1. DARK HOLOGRAPHIC STUDIO CANVAS & HEADER ═══ */
+body {
+    background:
+        radial-gradient(circle at 18% 20%, rgba(99, 102, 241, 0.34) 0%, transparent 46%),
+        radial-gradient(circle at 82% 24%, rgba(56, 189, 248, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 75% 85%, rgba(16, 185, 129, 0.18) 0%, transparent 48%),
+        linear-gradient(145deg, #070b19 0%, #111633 52%, #091224 100%) !important;
+    color: #f8fafc !important;
+    min-height: 100vh !important;
+}
+.header {
+    background: rgba(10, 15, 32, 0.82) !important;
+    backdrop-filter: blur(24px) saturate(160%) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+}
+.header h1, .header .logo-section h1 { color: #ffffff !important; font-weight: 900 !important; }
+.header .subtitle { color: #38bdf8 !important; font-weight: 600 !important; }
+.header a, .header button { border-radius: 999px !important; }
+
+.main-wrapper {
+    max-width: 1440px !important;
+    margin: 16px auto !important;
+    padding: 0 18px !important;
+    grid-template-columns: 1fr !important;
+}
+.sidebar { display: none !important; }
+
+.test-header, .options-box, .page-indicator, #ready-screen .ready-hero, #ready-screen .ready-preview {
+    background: rgba(15, 23, 42, 0.82) !important;
+    border: 1px solid rgba(129, 140, 248, 0.30) !important;
+    border-radius: 18px !important;
+    color: #f8fafc !important;
+}
+.test-header h2, #ready-screen h1, #ready-screen h2 { color: #ffffff !important; }
+.timer-box {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.38), rgba(56, 189, 248, 0.28)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.5) !important;
+    color: #ffffff !important;
+    border-radius: 999px !important;
+}
+
+/* Task 1 & Task 2 Step Switcher Pills */
+.page-indicator {
+    padding: 10px 18px !important;
+    margin-bottom: 16px !important;
+}
+.step { cursor: pointer !important; }
+.step .step-label { color: #e2e8f0 !important; font-weight: 800 !important; }
+.step.active .step-number {
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9) !important;
+    box-shadow: 0 0 18px rgba(14, 165, 233, 0.5) !important;
+}
+
+/* ═══ 2. DESKTOP SPLIT-SCREEN & MOBILE RESPONSIVE TASK CARDS ═══ */
+.task-card {
+    background: linear-gradient(165deg, rgba(17, 24, 39, 0.92) 0%, rgba(15, 23, 42, 0.95) 100%) !important;
+    backdrop-filter: blur(26px) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.32) !important;
+    border-radius: 24px !important;
+    padding: 22px !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52) !important;
+    color: #f8fafc !important;
+}
+.seltai-writing-split {
+    display: grid !important;
+    grid-template-columns: 0.92fr 1.08fr !important;
+    gap: 20px !important;
+    align-items: stretch !important;
+}
+@media (max-width: 920px) {
+    .seltai-writing-split {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+    .main-wrapper { padding: 0 10px !important; }
+    .task-card { padding: 15px !important; border-radius: 18px !important; }
+    .essay-textarea { min-height: 290px !important; font-size: 15.5px !important; }
+    .page-nav { flex-direction: column !important; gap: 10px !important; }
+    .page-nav button { width: 100% !important; padding: 13px !important; font-size: 15px !important; }
+}
+
+.seltai-w-pane {
+    background: rgba(15, 23, 42, 0.78) !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    border-radius: 18px !important;
+    padding: 18px !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+.seltai-w-pane-title {
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    color: #7dd3fc !important;
+    padding-bottom: 10px !important;
+    margin-bottom: 12px !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+}
+
+/* Prompt & Visual Data Chart Styling */
+.prompt-box {
+    background: rgba(30, 41, 59, 0.75) !important;
+    border: 1px solid rgba(129, 140, 248, 0.32) !important;
+    border-left: 4px solid #38bdf8 !important;
+    border-radius: 14px !important;
+    color: #f8fafc !important;
+    padding: 14px 16px !important;
+    font-size: 14.5px !important;
+    line-height: 1.65 !important;
+}
+.prompt-box strong { color: #38bdf8 !important; }
+.chart-section {
+    background: rgba(9, 13, 28, 0.85) !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+    border-radius: 14px !important;
+    padding: 12px !important;
+    margin-top: 12px !important;
+}
+.chart-section img {
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    padding: 6px !important;
+}
+
+/* Editor Toolbar (Undo / Redo / Cut / Copy / Paste) & Distraction-Free Textarea */
+.seltai-editor-toolbar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    background: rgba(30, 41, 59, 0.85) !important;
+    border: 1px solid rgba(129, 140, 248, 0.3) !important;
+    border-radius: 12px !important;
+    padding: 7px 10px !important;
+    margin-bottom: 12px !important;
+}
+.seltai-editor-toolbar button {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    border-radius: 8px !important;
+    color: #f8fafc !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    cursor: pointer !important;
+}
+.seltai-editor-toolbar button:hover {
+    background: rgba(99, 102, 241, 0.35) !important;
+    border-color: #818cf8 !important;
+}
+
+.essay-textarea {
+    background: rgba(9, 13, 28, 0.92) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.38) !important;
+    border-radius: 14px !important;
+    color: #f8fafc !important;
+    font-size: 16px !important;
+    line-height: 1.78 !important;
+    padding: 16px 18px !important;
+    min-height: 360px !important;
+    flex: 1 !important;
+}
+.essay-textarea:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
+    outline: none !important;
+}
+
+.word-count-bar {
+    background: rgba(30, 41, 59, 0.85) !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+    border-radius: 12px !important;
+    color: #e2e8f0 !important;
+    margin-top: 12px !important;
+    padding: 10px 14px !important;
+}
+.word-count-bar strong { color: #38bdf8 !important; }
+
+/* Primary Buttons & Results Screen */
+.btn-primary, .btn-submit {
+    background: linear-gradient(90deg, #6366f1 0%, #3b82f6 55%, #10b981 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 14px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 10px 26px rgba(99, 102, 241, 0.42) !important;
+}
+#results-screen, .results-card, .criterion-card, .feedback-box, .model-answer-box {
+    background: rgba(15, 23, 42, 0.92) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.32) !important;
+    color: #f8fafc !important;
+    border-radius: 20px !important;
+}
+#results-screen h2, #results-screen h3, #results-screen h4 { color: #7dd3fc !important; }
+#results-screen p, #results-screen li, #results-screen div { color: #f1f5f9 !important; }
+</style>
 </head>
+
 <body>
     <header class="header">
         <div class="header-content">
@@ -1614,5 +1814,35 @@
 </script>
 
 <script src="/static/js/ui-haptics.js?v=1796973106" defer></script>
+<script id="seltai-writing-studio-tools">
+function seltaiEditorCmd(id, cmd) {
+    var ta = document.getElementById(id);
+    if (!ta) return;
+    ta.focus();
+    if (cmd === "paste" && navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(function(t) {
+            var s = ta.selectionStart, e = ta.selectionEnd;
+            ta.value = ta.value.slice(0, s) + t + ta.value.slice(e);
+            ta.dispatchEvent(new Event("input", { bubbles: true }));
+        }).catch(function() { document.execCommand("paste"); });
+    } else {
+        try { document.execCommand(cmd); } catch(e) {}
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+}
+(function() {
+    function scrollTopNow() {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+    }
+    window.addEventListener("load", scrollTopNow);
+    document.addEventListener("click", function(e) {
+        if (e.target.closest(".step, .page-nav button, #submit-modal button")) {
+            setTimeout(scrollTopNow, 40);
+        }
+    });
+})();
+</script>
 </body>
 </html>
