@@ -1180,258 +1180,86 @@ input.blank-input:focus {
         }
 
         function generateRealisticMapSVG(locations, extraSeed) {
-            const letters = (locations || [])
-                .map(l => (l.letter || '').toUpperCase())
-                .filter(Boolean);
+            const letters = (locations || []).map(l => (l.letter || '').toUpperCase()).filter(Boolean);
             if (letters.length === 0) return '<p>No map data</p>';
+            const rng = _mulberry32(_hashSeed(letters.join('|') + '::' + (extraSeed || '')));
+            const W = 740, H = 530, originX = 370, originY = 105, cosA = 0.866, sinA = 0.44;
+            const iso = (x, y, z = 0) => [+(originX + (x - y) * cosA).toFixed(1), +(originY + (x + y) * sinA - z).toFixed(1)];
+            const poly = (pts, fill, stroke = 'none', sw = 1, op = 1) =>
+                `<polygon points="${pts.map(p => p[0]+','+p[1]).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" opacity="${op}" stroke-linejoin="round" />`;
 
-            const seedStr = letters.join('|') + '::' + (extraSeed || '');
-            const rng = _mulberry32(_hashSeed(seedStr));
-
-            const W = 720, H = 520;
-            const bx1 = 60, by1 = 45, bx2 = 660, by2 = 440;
-            const pad = 6;
-            const midX = (bx1 + bx2) / 2;
-            const midY = (by1 + by2) / 2;
-
-            const orientation = rng() < 0.5 ? 'h' : 'v';
-            const corrT = 46 + Math.floor(rng() * 24);
-            const nTop = Math.ceil(letters.length / 2);
-            const nBot = letters.length - nTop;
-            const entranceEdge = orientation === 'h'
-                ? (rng() < 0.5 ? 'bottom' : 'top')
-                : (rng() < 0.5 ? 'left' : 'right');
-
-            let corrX1, corrY1, corrX2, corrY2;
-            if (orientation === 'h') {
-                corrX1 = bx1 + pad; corrX2 = bx2 - pad;
-                corrY1 = midY - corrT / 2; corrY2 = midY + corrT / 2;
-            } else {
-                corrY1 = by1 + pad; corrY2 = by2 - pad;
-                corrX1 = midX - corrT / 2; corrX2 = midX + corrT / 2;
-            }
+            const bx1 = 20, by1 = 20, bx2 = 400, by2 = 300, midX = 210, midY = 160;
+            const orientation = rng() < 0.5 ? 'h' : 'v', corrT = 44 + Math.floor(rng() * 16);
+            const nTop = Math.ceil(letters.length / 2), nBot = letters.length - nTop;
+            const entranceEdge = orientation === 'h' ? (rng() < 0.5 ? 'bottom' : 'top') : (rng() < 0.5 ? 'left' : 'right');
+            let corrX1 = bx1, corrY1 = by1, corrX2 = bx2, corrY2 = by2;
+            if (orientation === 'h') { corrY1 = midY - corrT / 2; corrY2 = midY + corrT / 2; }
+            else { corrX1 = midX - corrT / 2; corrX2 = midX + corrT / 2; }
 
             const rooms = [];
             if (orientation === 'h') {
-                const iX1 = bx1 + pad, iX2 = bx2 - pad;
-                const iY1 = by1 + pad, iY2 = by2 - pad;
-                const wT = (iX2 - iX1) / nTop;
-                for (let i = 0; i < nTop; i++) {
-                    rooms.push({
-                        x1: iX1 + i * wT, y1: iY1,
-                        x2: iX1 + (i + 1) * wT, y2: corrY1,
-                        side: 'top', letter: letters[i]
-                    });
-                }
-                const wB = (iX2 - iX1) / nBot;
-                for (let i = 0; i < nBot; i++) {
-                    rooms.push({
-                        x1: iX1 + i * wB, y1: corrY2,
-                        x2: iX1 + (i + 1) * wB, y2: iY2,
-                        side: 'bottom', letter: letters[nTop + i]
-                    });
-                }
+                const wT = (bx2 - bx1) / nTop, wB = (bx2 - bx1) / nBot;
+                for (let i = 0; i < nTop; i++) rooms.push({ x1: bx1 + i * wT, y1: by1, x2: bx1 + (i + 1) * wT, y2: corrY1, letter: letters[i] });
+                for (let i = 0; i < nBot; i++) rooms.push({ x1: bx1 + i * wB, y1: corrY2, x2: bx1 + (i + 1) * wB, y2: by2, letter: letters[nTop + i] });
             } else {
-                const iX1 = bx1 + pad, iX2 = bx2 - pad;
-                const iY1 = by1 + pad, iY2 = by2 - pad;
-                const hL = (iY2 - iY1) / nTop;
-                for (let i = 0; i < nTop; i++) {
-                    rooms.push({
-                        x1: iX1, y1: iY1 + i * hL,
-                        x2: corrX1, y2: iY1 + (i + 1) * hL,
-                        side: 'left', letter: letters[i]
-                    });
-                }
-                const hR = (iY2 - iY1) / nBot;
-                for (let i = 0; i < nBot; i++) {
-                    rooms.push({
-                        x1: corrX2, y1: iY1 + i * hR,
-                        x2: iX2, y2: iY1 + (i + 1) * hR,
-                        side: 'right', letter: letters[nTop + i]
-                    });
-                }
+                const hL = (by2 - by1) / nTop, hR = (by2 - by1) / nBot;
+                for (let i = 0; i < nTop; i++) rooms.push({ x1: bx1, y1: by1 + i * hL, x2: corrX1, y2: by1 + (i + 1) * hL, letter: letters[i] });
+                for (let i = 0; i < nBot; i++) rooms.push({ x1: corrX2, y1: by1 + i * hR, x2: bx2, y2: by1 + (i + 1) * hR, letter: letters[nTop + i] });
             }
 
-            let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" ` +
-                `style="max-width:100%; height:auto; background:#e9f0e0; border-radius:8px; ` +
-                `border:1px solid #b8c0aa; font-family: Arial, Helvetica, sans-serif;">`;
-            svg += `<defs><marker id="entr-arrow" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto">` +
-                `<polygon points="0 0, 12 5, 0 10" fill="#c0392b" /></marker></defs>`;
-            svg += `<rect width="${W}" height="${H}" fill="#e9f0e0" />`;
+            let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://w3.org" style="max-width:100%;height:auto;background:linear-gradient(145deg,#0b1124,#141e38);border-radius:16px;border:1.5px solid rgba(129,140,248,0.35);font-family:'Segoe UI',Arial,sans-serif;">`;
+            svg += `<defs><linearGradient id="pin3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#6366f1"/></linearGradient><linearGradient id="lawn3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14532d"/><stop offset="100%" stop-color="#064e3b"/></linearGradient><marker id="entr-arrow-3d" markerWidth="11" markerHeight="9" refX="9" refY="4.5" orient="auto"><polygon points="0 0, 11 4.5, 0 9" fill="#f87171"/></marker></defs>`;
+            svg += `<text x="${W/2}" y="30" text-anchor="middle" font-size="14" font-weight="800" fill="#e2e8f0" letter-spacing="2">3D ISOMETRIC FLOOR PLAN</text>`;
 
-            for (let i = 0; i < 10; i++) {
-                const tx = 20 + rng() * (W - 40);
-                const ty = 490 + rng() * 20;
-                svg += `<path d="M ${tx} ${ty} l -3 -6 M ${tx} ${ty} l 0 -8 M ${tx} ${ty} l 3 -6" ` +
-                    `stroke="#a3b18a" stroke-width="1" fill="none" />`;
+            const pad = 26, g1 = iso(bx1-pad, by1-pad, 0), g2 = iso(bx2+pad, by1-pad, 0), g3 = iso(bx2+pad, by2+pad, 0), g4 = iso(bx1-pad, by2+pad, 0);
+            const gb2 = iso(bx2+pad, by1-pad, -14), gb3 = iso(bx2+pad, by2+pad, -14), gb4 = iso(bx1-pad, by2+pad, -14);
+            svg += poly([g4, g3, gb3, gb4], '#062c22') + poly([g3, g2, gb2, gb3], '#042f2e') + poly([g1, g2, g3, g4], 'url(#lawn3d)', '#10b981', 1.5);
+
+            for (const [tx, ty] of [[bx1-13,by1+40],[bx1-13,by2-40],[bx2+13,by1+50],[bx2+13,by2-50],[bx1+60,by1-13],[bx2-60,by2+13]]) {
+                const [sx, sy] = iso(tx, ty, 0);
+                svg += `<ellipse cx="${sx+4}" cy="${sy+3}" rx="10" ry="6" fill="rgba(0,0,0,0.35)" /><circle cx="${sx}" cy="${sy-7}" r="9" fill="#16a34a" /><circle cx="${sx-2}" cy="${sy-10}" r="6" fill="#4ade80" opacity="0.85" />`;
             }
 
-            svg += `<text x="${W/2}" y="26" text-anchor="middle" font-size="14" font-weight="bold" ` +
-                `fill="#2c3e50" letter-spacing="1.5">FLOOR PLAN</text>`;
+            svg += poly([iso(bx1,by1,1), iso(bx2,by1,1), iso(bx2,by2,1), iso(bx1,by2,1)], '#1e293b', '#475569', 1.5);
+            svg += poly([iso(corrX1,corrY1,1.5), iso(corrX2,corrY1,1.5), iso(corrX2,corrY2,1.5), iso(corrX1,corrY2,1.5)], '#334155', '#64748b', 1);
 
-            svg += `<rect x="${bx1+5}" y="${by1+5}" width="${bx2-bx1}" height="${by2-by1}" fill="#00000018" />`;
-            svg += `<rect x="${bx1}" y="${by1}" width="${bx2-bx1}" height="${by2-by1}" ` +
-                `fill="#fdfcf8" stroke="#3d2f1f" stroke-width="4" />`;
+            const tints = ['#1e293b', '#233048', '#1b2840', '#263450'];
+            rooms.forEach((r, idx) => svg += poly([iso(r.x1+2,r.y1+2,1.5), iso(r.x2-2,r.y1+2,1.5), iso(r.x2-2,r.y2-2,1.5), iso(r.x1+2,r.y2-2,1.5)], tints[idx % 4], 'rgba(148,163,184,0.22)', 1));
 
-            svg += `<rect x="${corrX1}" y="${corrY1}" width="${corrX2-corrX1}" height="${corrY2-corrY1}" ` +
-                `fill="#f0e8d8" opacity="0.9" />`;
-
-            for (const r of rooms) {
-                const tone = rng() < 0.5 ? '#f7f3e8' : '#f2ede0';
-                svg += `<rect x="${r.x1}" y="${r.y1}" width="${r.x2-r.x1}" height="${r.y2-r.y1}" ` +
-                    `fill="${tone}" opacity="0.55" />`;
-            }
-
+            const drawWall = (x1, y1, x2, y2, h, topCol, faceCol) => {
+                const b1 = iso(x1, y1, 1), b2 = iso(x2, y2, 1), t1 = iso(x1, y1, h), t2 = iso(x2, y2, h);
+                svg += poly([b1, b2, t2, t1], faceCol, '#0f172a', 0.8, 0.92) + `<line x1="${t1[0]}" y1="${t1[1]}" x2="${t2[0]}" y2="${t2[1]}" stroke="${topCol}" stroke-width="3" stroke-linecap="round" />`;
+            };
+            drawWall(bx1, by1, bx2, by1, 24, '#94a3b8', '#475569'); drawWall(bx1, by1, bx1, by2, 24, '#94a3b8', '#334155');
             if (orientation === 'h') {
-                const iX1 = bx1 + pad, iX2 = bx2 - pad;
-                for (let i = 1; i < nTop; i++) {
-                    const x = iX1 + i * ((iX2 - iX1) / nTop);
-                    svg += `<line x1="${x}" y1="${by1+pad}" x2="${x}" y2="${corrY1}" ` +
-                        `stroke="#3d2f1f" stroke-width="2.4" />`;
-                }
-                for (let i = 1; i < nBot; i++) {
-                    const x = iX1 + i * ((iX2 - iX1) / nBot);
-                    svg += `<line x1="${x}" y1="${corrY2}" x2="${x}" y2="${by2-pad}" ` +
-                        `stroke="#3d2f1f" stroke-width="2.4" />`;
-                }
+                for (let i = 1; i < nTop; i++) { const x = bx1 + i * ((bx2 - bx1) / nTop); drawWall(x, by1, x, corrY1, 20, '#cbd5e1', '#475569'); }
+                for (let i = 1; i < nBot; i++) { const x = bx1 + i * ((bx2 - bx1) / nBot); drawWall(x, corrY2, x, by2, 20, '#cbd5e1', '#475569'); }
             } else {
-                const iY1 = by1 + pad, iY2 = by2 - pad;
-                for (let i = 1; i < nTop; i++) {
-                    const y = iY1 + i * ((iY2 - iY1) / nTop);
-                    svg += `<line x1="${bx1+pad}" y1="${y}" x2="${corrX1}" y2="${y}" ` +
-                        `stroke="#3d2f1f" stroke-width="2.4" />`;
-                }
-                for (let i = 1; i < nBot; i++) {
-                    const y = iY1 + i * ((iY2 - iY1) / nBot);
-                    svg += `<line x1="${corrX2}" y1="${y}" x2="${bx2-pad}" y2="${y}" ` +
-                        `stroke="#3d2f1f" stroke-width="2.4" />`;
-                }
+                for (let i = 1; i < nTop; i++) { const y = by1 + i * ((by2 - by1) / nTop); drawWall(bx1, y, corrX1, y, 20, '#cbd5e1', '#475569'); }
+                for (let i = 1; i < nBot; i++) { const y = by1 + i * ((by2 - by1) / nBot); drawWall(corrX2, y, bx2, y, 20, '#cbd5e1', '#475569'); }
             }
+            drawWall(bx1, by2, bx2, by2, 14, '#cbd5e1', '#64748b'); drawWall(bx2, by1, bx2, by2, 14, '#cbd5e1', '#475569');
+
+            let entX = midX, entY = by2, outX = midX, outY = by2 + 42, inX = midX, inY = by2 - 24;
+            if (entranceEdge === 'top') { entY = by1; outY = by1 - 42; inY = by1 + 24; }
+            else if (entranceEdge === 'left') { entX = bx1; entY = midY; outX = bx1 - 42; outY = midY; inX = bx1 + 24; inY = midY; }
+            else if (entranceEdge === 'right') { entX = bx2; entY = midY; outX = bx2 + 42; outY = midY; inX = bx2 - 24; inY = midY; }
+            const [ea1x, ea1y] = iso(outX, outY, 2), [ea2x, ea2y] = iso(entX, entY, 2), [yx, yy] = iso(inX, inY, 4);
+            svg += `<line x1="${ea1x}" y1="${ea1y}" x2="${ea2x}" y2="${ea2y}" stroke="#f87171" stroke-width="3.5" marker-end="url(#entr-arrow-3d)" />`;
+            svg += `<text x="${ea1x}" y="${ea1y + (entranceEdge === 'top' ? -8 : 16)}" text-anchor="middle" font-size="11" fill="#fca5a5" font-weight="800" letter-spacing="1">ENTRANCE</text>`;
+            svg += `<circle cx="${yx}" cy="${yy}" r="7" fill="#10b981" stroke="#ffffff" stroke-width="2.5" /><text x="${yx+11}" y="${yy+4}" font-size="10.5" fill="#6ee7b7" font-weight="800">★ You are here</text>`;
 
             for (const r of rooms) {
-                const dW = Math.min(36, (r.x2 - r.x1) * 0.5, (r.y2 - r.y1) * 0.5);
-                if (orientation === 'h' && r.side === 'top') {
-                    const cy = corrY1;
-                    const cx = (r.x1 + r.x2) / 2;
-                    svg += `<line x1="${r.x1}" y1="${cy}" x2="${cx-dW/2}" y2="${cy}" stroke="#3d2f1f" stroke-width="2.6" />`;
-                    svg += `<line x1="${cx+dW/2}" y1="${cy}" x2="${r.x2}" y2="${cy}" stroke="#3d2f1f" stroke-width="2.6" />`;
-                    svg += `<path d="M ${cx+dW/2} ${cy} Q ${cx+dW/2} ${cy-dW} ${cx-dW/2} ${cy-dW}" ` +
-                        `fill="none" stroke="#8b7a66" stroke-width="0.9" stroke-dasharray="2,2" />`;
-                    svg += `<circle cx="${cx-dW/2}" cy="${cy}" r="1.6" fill="#8b7a66" />`;
-                } else if (orientation === 'h' && r.side === 'bottom') {
-                    const cy = corrY2;
-                    const cx = (r.x1 + r.x2) / 2;
-                    svg += `<line x1="${r.x1}" y1="${cy}" x2="${cx-dW/2}" y2="${cy}" stroke="#3d2f1f" stroke-width="2.6" />`;
-                    svg += `<line x1="${cx+dW/2}" y1="${cy}" x2="${r.x2}" y2="${cy}" stroke="#3d2f1f" stroke-width="2.6" />`;
-                    svg += `<path d="M ${cx-dW/2} ${cy} Q ${cx-dW/2} ${cy+dW} ${cx+dW/2} ${cy+dW}" ` +
-                        `fill="none" stroke="#8b7a66" stroke-width="0.9" stroke-dasharray="2,2" />`;
-                    svg += `<circle cx="${cx+dW/2}" cy="${cy}" r="1.6" fill="#8b7a66" />`;
-                } else if (orientation === 'v' && r.side === 'left') {
-                    const cx = corrX1;
-                    const cy = (r.y1 + r.y2) / 2;
-                    svg += `<line x1="${cx}" y1="${r.y1}" x2="${cx}" y2="${cy-dW/2}" stroke="#3d2f1f" stroke-width="2.6" />`;
-                    svg += `<line x1="${cx}" y1="${cy+dW/2}" x2="${cx}" y2="${r.y2}" stroke="#3d2f1f" stroke-width="2.6" />`;
-                    svg += `<path d="M ${cx} ${cy-dW/2} Q ${cx-dW} ${cy-dW/2} ${cx-dW} ${cy+dW/2}" ` +
-                        `fill="none" stroke="#8b7a66" stroke-width="0.9" stroke-dasharray="2,2" />`;
-                    svg += `<circle cx="${cx}" cy="${cy+dW/2}" r="1.6" fill="#8b7a66" />`;
-                } else if (orientation === 'v' && r.side === 'right') {
-                    const cx = corrX2;
-                    const cy = (r.y1 + r.y2) / 2;
-                    svg += `<line x1="${cx}" y1="${r.y1}" x2="${cx}" y2="${cy-dW/2}" stroke="#3d2f1f" stroke-width="2.6" />`;
-                    svg += `<line x1="${cx}" y1="${cy+dW/2}" x2="${cx}" y2="${r.y2}" stroke="#3d2f1f" stroke-width="2.6" />`;
-                    svg += `<path d="M ${cx} ${cy-dW/2} Q ${cx+dW} ${cy-dW/2} ${cx+dW} ${cy+dW/2}" ` +
-                        `fill="none" stroke="#8b7a66" stroke-width="0.9" stroke-dasharray="2,2" />`;
-                    svg += `<circle cx="${cx}" cy="${cy-dW/2}" r="1.6" fill="#8b7a66" />`;
-                }
+                const rmx = (r.x1 + r.x2) / 2, rmy = (r.y1 + r.y2) / 2;
+                const [gx, gy] = iso(rmx, rmy, 2), [px, py] = iso(rmx, rmy, 26);
+                svg += `<ellipse cx="${gx}" cy="${gy}" rx="10" ry="5" fill="rgba(0,0,0,0.45)" /><line x1="${gx}" y1="${gy}" x2="${px}" y2="${py}" stroke="#38bdf8" stroke-width="2" />`;
+                svg += `<circle cx="${px}" cy="${py}" r="17" fill="url(#pin3d)" stroke="#ffffff" stroke-width="2.5" /><text x="${px}" y="${py+6}" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff">${r.letter}</text>`;
             }
-
-            const topWins = [180 + Math.floor(rng()*30), 330 + Math.floor(rng()*30), 480 + Math.floor(rng()*30)];
-            for (const wx of topWins) {
-                svg += `<rect x="${wx}" y="${by1-2}" width="30" height="8" fill="#e9f0e0" stroke="#8b7a66" stroke-width="0.8" />`;
-                svg += `<line x1="${wx+15}" y1="${by1-2}" x2="${wx+15}" y2="${by1+6}" stroke="#8b7a66" stroke-width="0.6" />`;
-            }
-            for (const wy of [130 + Math.floor(rng()*30), 320 + Math.floor(rng()*30)]) {
-                svg += `<rect x="${bx1-2}" y="${wy}" width="8" height="30" fill="#e9f0e0" stroke="#8b7a66" stroke-width="0.8" />`;
-                svg += `<line x1="${bx1-2}" y1="${wy+15}" x2="${bx1+6}" y2="${wy+15}" stroke="#8b7a66" stroke-width="0.6" />`;
-            }
-            for (const wy of [130 + Math.floor(rng()*30), 320 + Math.floor(rng()*30)]) {
-                svg += `<rect x="${bx2-6}" y="${wy}" width="8" height="30" fill="#e9f0e0" stroke="#8b7a66" stroke-width="0.8" />`;
-                svg += `<line x1="${bx2-6}" y1="${wy+15}" x2="${bx2+2}" y2="${wy+15}" stroke="#8b7a66" stroke-width="0.6" />`;
-            }
-            for (const wx of [170 + Math.floor(rng()*30), 500 + Math.floor(rng()*30)]) {
-                svg += `<rect x="${wx}" y="${by2-6}" width="30" height="8" fill="#e9f0e0" stroke="#8b7a66" stroke-width="0.8" />`;
-                svg += `<line x1="${wx+15}" y1="${by2-6}" x2="${wx+15}" y2="${by2+2}" stroke="#8b7a66" stroke-width="0.6" />`;
-            }
-
-            let entX, entY, entSide;
-            if (orientation === 'h') {
-                const cx = corrX1 + (corrX2 - corrX1) * (0.3 + rng() * 0.4);
-                if (entranceEdge === 'bottom') { entX = cx; entY = by2; entSide = 'bottom'; }
-                else { entX = cx; entY = by1; entSide = 'top'; }
-            } else {
-                const cy = corrY1 + (corrY2 - corrY1) * (0.3 + rng() * 0.4);
-                if (entranceEdge === 'left') { entX = bx1; entY = cy; entSide = 'left'; }
-                else { entX = bx2; entY = cy; entSide = 'right'; }
-            }
-            const gapW = 44;
-            let erx, ery, erw, erh;
-            if (entSide === 'bottom') { erx = entX - gapW/2; ery = by2 - 4; erw = gapW; erh = 12; }
-            else if (entSide === 'top') { erx = entX - gapW/2; ery = by1 - 4; erw = gapW; erh = 12; }
-            else if (entSide === 'left') { erx = bx1 - 4; ery = entY - gapW/2; erw = 12; erh = gapW; }
-            else { erx = bx2 - 4; ery = entY - gapW/2; erw = 12; erh = gapW; }
-            svg += `<rect x="${erx}" y="${ery}" width="${erw}" height="${erh}" fill="#fdfcf8" />`;
-            if (entSide === 'bottom' || entSide === 'top') {
-                const yy1 = entSide === 'bottom' ? by2 : by1;
-                const dir = entSide === 'bottom' ? 8 : -8;
-                svg += `<line x1="${entX-gapW/2}" y1="${yy1}" x2="${entX-gapW/2}" y2="${yy1+dir}" stroke="#3d2f1f" stroke-width="3" />`;
-                svg += `<line x1="${entX+gapW/2}" y1="${yy1}" x2="${entX+gapW/2}" y2="${yy1+dir}" stroke="#3d2f1f" stroke-width="3" />`;
-            } else {
-                const xx1 = entSide === 'left' ? bx1 : bx2;
-                const dir = entSide === 'left' ? 8 : -8;
-                svg += `<line x1="${xx1}" y1="${entY-gapW/2}" x2="${xx1+dir}" y2="${entY-gapW/2}" stroke="#3d2f1f" stroke-width="3" />`;
-                svg += `<line x1="${xx1}" y1="${entY+gapW/2}" x2="${xx1+dir}" y2="${entY+gapW/2}" stroke="#3d2f1f" stroke-width="3" />`;
-            }
-            let ax1, ay1, ax2, ay2, lx, ly;
-            if (entSide === 'bottom') { ax1 = entX; ay1 = entY + 55; ax2 = entX; ay2 = entY + 5; lx = entX; ly = entY + 78; }
-            else if (entSide === 'top') { ax1 = entX; ay1 = entY - 55; ax2 = entX; ay2 = entY - 5; lx = entX; ly = entY - 68; }
-            else if (entSide === 'left') { ax1 = entX - 55; ay1 = entY; ax2 = entX - 5; ay2 = entY; lx = entX - 68; ly = entY + 4; }
-            else { ax1 = entX + 55; ay1 = entY; ax2 = entX + 5; ay2 = entY; lx = entX + 68; ly = entY + 4; }
-            svg += `<line x1="${ax1}" y1="${ay1}" x2="${ax2}" y2="${ay2}" stroke="#c0392b" stroke-width="3" marker-end="url(#entr-arrow)" />`;
-            svg += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="11" fill="#c0392b" font-weight="700" letter-spacing="1">ENTRANCE</text>`;
-
-            let yx = entX, yy = entY;
-            if (entSide === 'bottom') yy = entY - 32;
-            else if (entSide === 'top') yy = entY + 32;
-            else if (entSide === 'left') yx = entX + 32;
-            else yx = entX - 32;
-            svg += `<circle cx="${yx}" cy="${yy}" r="7" fill="#2ecc71" stroke="#ffffff" stroke-width="2.5" />`;
-            svg += `<text x="${yx+12}" y="${yy+4}" font-size="10" fill="#1e8449" font-weight="700">★ You are here</text>`;
-
-            for (const r of rooms) {
-                const cx = (r.x1 + r.x2) / 2;
-                const cy = (r.y1 + r.y2) / 2;
-                svg += `<circle cx="${cx+1}" cy="${cy+1.5}" r="17" fill="#00000022" />`;
-                svg += `<circle cx="${cx}" cy="${cy}" r="17" fill="#ffffff" stroke="#1f618d" stroke-width="2.5" />`;
-                svg += `<text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="17" font-weight="bold" fill="#1f618d">${r.letter}</text>`;
-            }
-
-            svg += `<g transform="translate(680, 480)">`;
-            svg += `<circle cx="0" cy="0" r="22" fill="#ffffff" stroke="#7f8d8d" stroke-width="1.5" />`;
-            svg += `<polygon points="0,-18 5,-5 0,-8 -5,-5" fill="#c0392b" />`;
-            svg += `<polygon points="0,18 5,5 0,8 -5,5" fill="#7f8d8d" />`;
-            svg += `<text x="0" y="-25" text-anchor="middle" font-size="12" font-weight="bold" fill="#2c3e50">N</text>`;
-            svg += `</g>`;
-
-            const sbX = 45, sbY = 478;
-            svg += `<rect x="${sbX}" y="${sbY}" width="55" height="6" fill="#2c3e50" />`;
-            svg += `<rect x="${sbX+55}" y="${sbY}" width="55" height="6" fill="#ffffff" stroke="#2c3e50" stroke-width="0.8" />`;
-            svg += `<text x="${sbX}" y="${sbY+20}" text-anchor="middle" font-size="9" fill="#2c3e50">0</text>`;
-            svg += `<text x="${sbX+55}" y="${sbY+20}" text-anchor="middle" font-size="9" fill="#2c3e50">10</text>`;
-            svg += `<text x="${sbX+110}" y="${sbY+20}" text-anchor="middle" font-size="9" fill="#2c3e50">20 m</text>`;
-
-            svg += `</svg>`;
+            svg += `<g transform="translate(682,476)"><circle cx="0" cy="0" r="22" fill="rgba(15,23,42,0.85)" stroke="#818cf8" stroke-width="1.5" /><polygon points="0,-17 5,-4 0,-7 -5,-4" fill="#f87171" /><polygon points="0,17 5,4 0,7 -5,4" fill="#94a3b8" /><text x="0" y="-25" text-anchor="middle" font-size="11" font-weight="800" fill="#e2e8f0">N</text></g>`;
+            svg += `<rect x="42" y="482" width="50" height="6" fill="#38bdf8" /><rect x="92" y="482" width="50" height="6" fill="#e2e8f0" /><text x="42" y="501" text-anchor="middle" font-size="9.5" fill="#cbd5e1">0</text><text x="92" y="501" text-anchor="middle" font-size="9.5" fill="#cbd5e1">10</text><text x="142" y="501" text-anchor="middle" font-size="9.5" fill="#cbd5e1">20 m</text></svg>`;
             return svg;
         }
+
 
         // ─── Extract Questions ──────────────────────────────────────────────
         function extractQuestions(data, sectionNum) {
