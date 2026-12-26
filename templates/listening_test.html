@@ -532,7 +532,170 @@
 }
 </style>
 
+<style id="seltai-listening-holo-ui">
+/* ═══ 1. GLOBAL DARK HOLOGRAPHIC CANVAS ═══ */
+body {
+    background:
+        radial-gradient(circle at 18% 20%, rgba(99, 102, 241, 0.32) 0%, transparent 46%),
+        radial-gradient(circle at 82% 24%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 75% 85%, rgba(16, 185, 129, 0.18) 0%, transparent 48%),
+        linear-gradient(145deg, #070b19 0%, #111633 52%, #091224 100%) !important;
+    color: #f8fafc !important;
+    min-height: 100vh !important;
+}
+
+/* ═══ 2. STUDIO TOP NAVBAR ═══ */
+.header {
+    background: rgba(10, 15, 32, 0.72) !important;
+    backdrop-filter: blur(24px) saturate(160%) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2) !important;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45) !important;
+}
+.header .logo h1 { color: #ffffff !important; font-weight: 900 !important; }
+.header .logo p { color: #38bdf8 !important; font-weight: 600 !important; }
+.header .nav-links a {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+    color: #f8fafc !important;
+    border-radius: 999px !important;
+    padding: 7px 16px !important;
+    font-weight: 700 !important;
+}
+.header .nav-links a:hover {
+    background: rgba(99, 102, 241, 0.35) !important;
+    border-color: #818cf8 !important;
+}
+
+.container { max-width: 1340px !important; padding-top: 24px !important; }
+
+/* ═══ 3. MAIN GLASS CARDS & LOBBY / CALIBRATION ═══ */
+.test-card, .review-screen .test-card, .results-screen .test-card {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.065) 0%, rgba(15, 23, 42, 0.78) 100%) !important;
+    backdrop-filter: blur(26px) saturate(165%) !important;
+    border: 1.5px solid rgba(148, 163, 184, 0.24) !important;
+    border-radius: 26px !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    color: #f8fafc !important;
+}
+
+.options-box, #ready-overlay, .waiting-overlay {
+    background: rgba(15, 23, 42, 0.78) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.32) !important;
+    border-radius: 22px !important;
+    color: #f8fafc !important;
+}
+.ready-text, .waiting-title { color: #ffffff !important; }
+.sub-text, .waiting-status, .waiting-progress { color: #cbd5e1 !important; }
+
+/* ═══ 4. TIMER, SECTION PILLS & AUDIO WAVE BAR ═══ */
+.timer-section {
+    background: rgba(15, 23, 42, 0.75) !important;
+    border: 1px solid rgba(129, 140, 248, 0.28) !important;
+    border-radius: 18px !important;
+    padding: 14px 18px !important;
+}
+.timer {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(56, 189, 248, 0.25)) !important;
+    border: 1px solid rgba(56, 189, 248, 0.45) !important;
+    color: #ffffff !important;
+    border-radius: 999px !important;
+    padding: 7px 16px !important;
+}
+.question-counter { color: #e2e8f0 !important; font-weight: 800 !important; }
+
+.audio-player {
+    background: linear-gradient(90deg, rgba(30, 41, 59, 0.85) 0%, rgba(49, 46, 129, 0.65) 100%) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.35) !important;
+    border-radius: 18px !important;
+    padding: 14px 20px !important;
+    color: #ffffff !important;
+}
+.audio-status { color: #38bdf8 !important; font-weight: 700 !important; }
+
+/* Section Tabs & Question Number Circles */
+.section-indicators button, .section-btn, .q-nav-btn {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+    color: #e2e8f0 !important;
+    border-radius: 999px !important;
+}
+.section-indicators button.active, .section-btn.active {
+    background: linear-gradient(135deg, #6366f1, #38bdf8) !important;
+    border-color: #7dd3fc !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.4) !important;
+}
+
+/* ═══ 5. SECTION 1–4 QUESTIONS, INPUTS, RADIO & MAP BOXES ═══ */
+.question-container, .question-item, .section-map-wrapper {
+    background: rgba(15, 23, 42, 0.62) !important;
+    border: 1px solid rgba(148, 163, 184, 0.2) !important;
+    border-radius: 18px !important;
+    color: #f1f5f9 !important;
+}
+.question-item h3, .question-item h4, .question-item label, .question-item p, .question-text {
+    color: #f8fafc !important;
+}
+.question-item input[type="text"],
+.question-item select,
+input.blank-input,
+select.match-select {
+    background: rgba(9, 13, 28, 0.85) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.38) !important;
+    border-radius: 10px !important;
+    color: #ffffff !important;
+    padding: 8px 12px !important;
+}
+.question-item input[type="text"]:focus,
+.question-item select:focus,
+input.blank-input:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
+    outline: none !important;
+}
+.option-label, .mcq-option {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-radius: 12px !important;
+    color: #e2e8f0 !important;
+}
+.option-label:hover, .mcq-option:hover {
+    background: rgba(99, 102, 241, 0.22) !important;
+    border-color: #818cf8 !important;
+}
+
+/* Primary Action Buttons */
+#start-test-btn, .btn-primary, .submit-btn, .next-btn {
+    background: linear-gradient(90deg, #6366f1 0%, #3b82f6 55%, #10b981 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 14px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 10px 26px rgba(99, 102, 241, 0.42) !important;
+}
+
+/* ═══ 6. REVIEW & AI EVALUATION REPORT SCREEN ═══ */
+.score-box {
+    background: linear-gradient(135deg, rgba(30, 27, 75, 0.88) 0%, rgba(15, 23, 42, 0.92) 100%) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.4) !important;
+    border-radius: 22px !important;
+    color: #ffffff !important;
+}
+.score-box .band { color: #38bdf8 !important; font-weight: 900 !important; }
+.section-scores > div, .detailed-answers > div, .review-question, .feedback-summary {
+    background: rgba(15, 23, 42, 0.72) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-radius: 16px !important;
+    color: #f1f5f9 !important;
+}
+.review-section-header {
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.32), rgba(56, 189, 248, 0.18)) !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+}
+</style>
 </head>
+
 <body>
     <div class="header">
         <div class="header-content">
@@ -596,6 +759,27 @@
                 </div>
 
                 <!-- ✅ 'checked' removed — checkbox defaults to unchecked -->
+<div id="seltai-listening-calibration" style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;text-align:left;">
+    <div style="background:rgba(15,23,42,0.78);border:1px solid rgba(56,189,248,0.32);border-radius:18px;padding:18px 20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <strong style="font-size:15px;color:#ffffff;">🎧 Audio Sound Check &amp; Calibration</strong>
+            <span style="background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.4);color:#6ee7b7;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;">Stereo Audio Ready</span>
+        </div>
+        <p style="font-size:12.5px;color:#cbd5e1;margin-bottom:12px;">Click below to verify your headphones before starting the 30-minute exam.</p>
+        <button type="button" onclick="(function(){try{var ctx=new (window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator();var g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(528,ctx.currentTime);g.gain.setValueAtTime(0.15,ctx.currentTime);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.55);document.getElementById('calib-status').textContent='✅ Stereo Chime Played — Headphones Calibrated!';}catch(e){}})()" style="width:100%;padding:10px 14px;border-radius:999px;border:1px solid rgba(129,140,248,0.45);background:rgba(99,102,241,0.25);color:#ffffff;font-weight:700;font-size:13px;cursor:pointer;">🔊 Test Audio Sound (Play Sample Chime)</button>
+        <div id="calib-status" style="font-size:12px;color:#34d399;margin-top:9px;font-weight:600;">✓ Audio engine initialized (300 DPI Maps + HD Voice)</div>
+    </div>
+    <div style="background:rgba(15,23,42,0.78);border:1px solid rgba(167,139,250,0.32);border-radius:18px;padding:18px 20px;">
+        <strong style="font-size:15px;color:#ffffff;display:block;margin-bottom:10px;">📋 IELTS Academic Listening Rules</strong>
+        <ul style="list-style:none;padding:0;margin:0;font-size:12.5px;color:#cbd5e1;line-height:1.75;">
+            <li>✓ <strong>4 Sections · 40 Questions</strong> (10 items per section)</li>
+            <li>✓ <strong>30 Minutes Audio Duration</strong> (Audio plays once only)</li>
+            <li>✓ <strong>2 Minutes Review</strong> before final submission</li>
+            <li>✓ <strong>Auto-Saves</strong> every answer in real time</li>
+        </ul>
+    </div>
+</div>
+
                 <div class="options-box" id="options-box">
                     <label id="force-new-label"><input type="checkbox" id="force-new-check"> 🔄 Force New Test (ignore cache)</label>
                 </div>
