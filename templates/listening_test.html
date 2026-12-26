@@ -3157,5 +3157,38 @@ document.addEventListener("DOMContentLoaded", function() {
     }).observe(res, { attributes: true, attributeFilter: ["style", "class"] });
 });
 </script>
+<script id="seltai-listening-all-pages-top">
+(function() {
+    function scrollTopNow() {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+    }
+    window.addEventListener("load", scrollTopNow);
+    document.addEventListener("DOMContentLoaded", function() {
+        scrollTopNow();
+        // Watch screen switches (Test -> Review -> Results) and section switches (Section 1..4)
+        var targets = [
+            document.getElementById("test-screen"),
+            document.getElementById("review-screen"),
+            document.getElementById("results-screen"),
+            document.getElementById("questions-container")
+        ].filter(Boolean);
+
+        var obs = new MutationObserver(function() {
+            scrollTopNow();
+        });
+        targets.forEach(function(el) {
+            obs.observe(el, { attributes: true, childList: true, attributeFilter: ["style", "class"] });
+        });
+
+        // Also scroll to top whenever user clicks section tabs or Next/Prev/Start/Review buttons
+        document.addEventListener("click", function(e) {
+            var btn = e.target.closest("button, .section-btn, .section-indicators button");
+            if (btn) setTimeout(scrollTopNow, 40);
+        });
+    });
+})();
+</script>
 </body>
 </html>
