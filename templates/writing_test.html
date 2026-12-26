@@ -1270,10 +1270,122 @@ body {
         }
 
 
+        function build3DIsometricFlowChart(chartData) {
+            const rawList = chartData.stages || chartData.steps || [];
+            const title = chartData.title || '3D Isometric Process & Flow Chart';
+            const steps = rawList.map((item, idx) => {
+                if (typeof item === 'string') return { label: item, sub: '' };
+                if (item && typeof item === 'object') {
+                    const lbl = item.label || item.name || item.title || item.step || ('Stage ' + (idx + 1));
+                    const sub = item.description || item.detail || item.note || '';
+                    return { label: String(lbl), sub: String(sub) };
+                }
+                return { label: 'Stage ' + (idx + 1), sub: '' };
+            }).slice(0, 8);
+
+            const W = 740, H = 410, ox = 370, oy = 84, cosA = 0.82, sinA = 0.42;
+            const iso = (x, y, z = 0) => [+(ox + (x - y) * cosA).toFixed(1), +(oy + (x + y) * sinA - z).toFixed(1)];
+            const poly = (pts, fill, stroke = 'none', sw = 1, op = 1) =>
+                `<polygon points="${pts.map(p => p[0]+','+p[1]).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" opacity="${op}" stroke-linejoin="round" />`;
+
+            let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://w3.org" style="width:100%;height:auto;background:linear-gradient(145deg,#e0f2fe,#eef2ff);border-radius:14px;border:1.5px solid #38bdf8;">`;
+            s += `<defs><marker id="flow3d-arrow" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#0284c7"/></marker></defs>`;
+            s += `<text x="${W/2}" y="26" text-anchor="middle" font-size="14" font-weight="900" fill="#1e1b4b" letter-spacing="1.4">⚙️ ${escapeHtml(title).slice(0, 48)} (3D FLOW)</text>`;
+
+            // 3D Extruded Industrial / Studio Platform Plinth (280 x 280)
+            const g1 = iso(0, 0, 0), g2 = iso(280, 0, 0), g3 = iso(280, 280, 0), g4 = iso(0, 280, 0);
+            const gb2 = iso(280, 0, -16), gb3 = iso(280, 280, -16), gb4 = iso(0, 280, -16);
+            s += poly([g4, g3, gb3, gb4], '#1e1b4b', '#0f172a', 1);
+            s += poly([g3, g2, gb2, gb3], '#312e81', '#0f172a', 1);
+            s += poly([g1, g2, g3, g4], '#e0e7ff', '#6366f1', 1.8);
+
+            // S-curve serpentine pipeline coordinates across the 280x280 3D platform
+            const pathSlots = new Array(
+                new Array(56, 56), new Array(140, 56), new Array(224, 56),
+                new Array(224, 140), new Array(140, 140), new Array(56, 140),
+                new Array(56, 224), new Array(224, 224)
+            );
+            const stageColors = [
+                ['#38bdf8', '#0284c7'], ['#818cf8', '#4f46e5'], ['#34d399', '#059669'],
+                ['#fbbf24', '#d97706'], ['#f472b6', '#db2777'], ['#60a5fa', '#2563eb'],
+                ['#a78bfa', '#7c3aed'], ['#2dd4bf', '#0d9488']
+            ];
+
+            const nodes = steps.map((st, idx) => {
+                const slot = pathSlots[idx % pathSlots.length];
+                const gx = slot[0], gy = slot[1];
+                const [bx, by] = iso(gx, gy, 18);
+                return { idx, label: st.label, sub: st.sub, gx, gy, bx, by };
+            });
+
+            // Draw glowing pipeline connectors between consecutive stages on terrain surface
+            for (let i = 0; i < nodes.length - 1; i++) {
+                const a = nodes[i], b = nodes[i + 1];
+                const [ax, ay] = iso(a.gx, a.gy, 2);
+                const [cx, cy] = iso(b.gx, b.gy, 2);
+                s += `<line x1="${ax}" y1="${ay}" x2="${cx}" y2="${cy}" stroke="#0284c7" stroke-width="3.5" stroke-dasharray="6 4" marker-end="url(#flow3d-arrow)"/>`;
+            }
+
+            // Sort back-to-front so 3D blocks render with proper depth
+            nodes.slice().sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy)).forEach((n) => {
+                const [topCol, sideCol] = stageColors[n.idx % stageColors.length];
+                const h = 18, sz = 20, sh = 23;
+                s += poly([iso(n.gx-sh+3, n.gy-sh+3, 0), iso(n.gx+sh+3, n.gy-sh+3, 0), iso(n.gx+sh+3, n.gy+sh+3, 0), iso(n.gx-sh+3, n.gy+sh+3, 0)], 'rgba(30,27,75,0.28)');
+                const b1 = iso(n.gx-sz, n.gy-sz, 0), b2 = iso(n.gx+sz, n.gy-sz, 0), b3 = iso(n.gx+sz, n.gy+sz, 0), b4 = iso(n.gx-sz, n.gy+sz, 0);
+                const t1 = iso(n.gx-sz, n.gy-sz, h), t2 = iso(n.gx+sz, n.gy-sz, h), t3 = iso(n.gx+sz, n.gy+sz, h), t4 = iso(n.gx-sz, n.gy+sz, h);
+                s += poly([b4, b3, t3, t4], sideCol, '#0f172a', 0.9);
+                s += poly([b3, b2, t2, t3], sideCol, '#0f172a', 0.9, 0.88);
+                s += poly([t1, t2, t3, t4], topCol, '#ffffff', 1.3);
+
+                // Step number badge on top of 3D stage cube
+                const [tx, ty] = iso(n.gx, n.gy, h);
+                s += `<circle cx="${tx}" cy="${ty}" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="1.5"/>`;
+                s += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">${n.idx + 1}</text>`;
+            });
+
+            // Non-overlapping Left & Right Callout Cards for each Stage
+            const leftNodes = nodes.filter(n => n.bx < W / 2).sort((a, b) => a.by - b.by);
+            const rightNodes = nodes.filter(n => n.bx >= W / 2).sort((a, b) => a.by - b.by);
+
+            function drawFlowCallouts(list, isLeft) {
+                const stepY = Math.min(68, Math.floor((H - 80) / Math.max(1, list.length)));
+                list.forEach((n, i) => {
+                    const ly = 56 + i * stepY;
+                    const mainTxt = ('Step ' + (n.idx + 1) + ': ' + n.label).slice(0, 26);
+                    const subTxt = n.sub ? n.sub.slice(0, 28) : '';
+                    const boxW = 182, boxH = subTxt ? 38 : 26;
+                    const boxX = isLeft ? 10 : (W - boxW - 10);
+                    const anchorX = isLeft ? (boxX + boxW) : boxX;
+                    const anchorY = ly + boxH / 2;
+
+                    s += `<polyline points="${n.bx},${n.by} ${isLeft ? anchorX + 14 : anchorX - 14},${anchorY} ${anchorX},${anchorY}" fill="none" stroke="#1e1b4b" stroke-width="1.5"/>`;
+                    s += `<rect x="${boxX}" y="${ly}" width="${boxW}" height="${boxH}" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>`;
+                    s += `<text x="${boxX + boxW/2}" y="${ly + 16}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${escapeHtml(mainTxt)}</text>`;
+                    if (subTxt) {
+                        s += `<text x="${boxX + boxW/2}" y="${ly + 30}" text-anchor="middle" font-size="9" font-weight="600" fill="#7dd3fc">${escapeHtml(subTxt)}</text>`;
+                    }
+                });
+            }
+
+            drawFlowCallouts(leftNodes, true);
+            drawFlowCallouts(rightNodes, false);
+
+            s += `</svg>`;
+            return `<div style="width:100%;text-align:center;">
+                <div style="font-size:14px;font-weight:900;color:#7dd3fc;margin-bottom:10px;letter-spacing:0.4px;">⚙️ ${escapeHtml(title)} (3D Isometric Process Flow)</div>
+                ${s}
+            </div>`;
+        }
+
+
         function renderChart(base64Data, chartData) {
             const container = document.getElementById('chart-section');
             if (chartData && Array.isArray(chartData.before) && chartData.before.length > 0 && Array.isArray(chartData.after) && chartData.after.length > 0) {
                 container.innerHTML = build3DIsometricWritingMap(chartData);
+                return;
+            }
+            if (chartData && ((Array.isArray(chartData.stages) && chartData.stages.length > 0) || (Array.isArray(chartData.steps) && chartData.steps.length > 0))) {
+                container.innerHTML = build3DIsometricFlowChart(chartData);
                 return;
             }
             if (base64Data && base64Data.length > 100) {
