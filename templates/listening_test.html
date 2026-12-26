@@ -694,7 +694,68 @@ input.blank-input:focus {
     border-radius: 12px !important;
 }
 </style>
+<style id="seltai-listening-high-contrast">
+/* Keep the sleek dark studio header & outer backdrop, but make Question Cards crisp & ultra-readable */
+.question-container,
+.question-item,
+.section-card,
+.review-question,
+.detailed-answers > div,
+.section-scores > div,
+.feedback-summary {
+    background: #f8fafc !important;
+    border: 1.5px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25) !important;
+}
+.question-item *,
+.section-card *,
+.review-question *,
+.detailed-answers *,
+.feedback-summary * {
+    color: #0f172a !important;
+}
+.question-item h3, .question-item h4, .section-card h2, .section-card h3 {
+    color: #1e1b4b !important;
+    font-weight: 800 !important;
+}
+/* Crisp white input boxes & dropdowns with dark bold text */
+.question-item input[type="text"],
+.question-item select,
+input.blank-input,
+select.match-select {
+    background: #ffffff !important;
+    border: 2px solid #6366f1 !important;
+    color: #0f172a !important;
+    font-weight: 700 !important;
+    padding: 8px 12px !important;
+}
+.question-item input[type="text"]:focus,
+.question-item select:focus,
+input.blank-input:focus {
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22) !important;
+}
+/* MCQ Option pills */
+.option-label, .mcq-option, .options-row label {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    font-weight: 600 !important;
+}
+.option-label:hover, .mcq-option:hover, .options-row label:hover {
+    background: #eef2ff !important;
+    border-color: #6366f1 !important;
+}
+/* Make 3D Floor Plan wrapper bright & super sharp */
+.section-map-wrapper {
+    background: #ffffff !important;
+    border: 2px solid #818cf8 !important;
+    padding: 14px !important;
+}
+</style>
 </head>
+
 
 <body>
     <div class="header">
@@ -1207,9 +1268,9 @@ input.blank-input:focus {
                 for (let i = 0; i < nBot; i++) rooms.push({ x1: corrX2, y1: by1 + i * hR, x2: bx2, y2: by1 + (i + 1) * hR, letter: letters[nTop + i] });
             }
 
-            let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://w3.org" style="max-width:100%;height:auto;background:linear-gradient(145deg,#0b1124,#141e38);border-radius:16px;border:1.5px solid rgba(129,140,248,0.35);font-family:'Segoe UI',Arial,sans-serif;">`;
+            let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://w3.org" style="max-width:100%;height:auto;background:linear-gradient(145deg,#e0f2fe,#eef2ff);border-radius:16px;border:1.5px solid rgba(129,140,248,0.35);font-family:'Segoe UI',Arial,sans-serif;">`;
             svg += `<defs><linearGradient id="pin3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#6366f1"/></linearGradient><linearGradient id="lawn3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14532d"/><stop offset="100%" stop-color="#064e3b"/></linearGradient><marker id="entr-arrow-3d" markerWidth="11" markerHeight="9" refX="9" refY="4.5" orient="auto"><polygon points="0 0, 11 4.5, 0 9" fill="#f87171"/></marker></defs>`;
-            svg += `<text x="${W/2}" y="30" text-anchor="middle" font-size="14" font-weight="800" fill="#e2e8f0" letter-spacing="2">3D ISOMETRIC FLOOR PLAN</text>`;
+            svg += `<text x="${W/2}" y="30" text-anchor="middle" font-size="14" font-weight="800" fill="#1e1b4b" letter-spacing="2">3D ISOMETRIC FLOOR PLAN</text>`;
 
             const pad = 26, g1 = iso(bx1-pad, by1-pad, 0), g2 = iso(bx2+pad, by1-pad, 0), g3 = iso(bx2+pad, by2+pad, 0), g4 = iso(bx1-pad, by2+pad, 0);
             const gb2 = iso(bx2+pad, by1-pad, -14), gb3 = iso(bx2+pad, by2+pad, -14), gb4 = iso(bx1-pad, by2+pad, -14);
@@ -1256,7 +1317,7 @@ input.blank-input:focus {
                 svg += `<circle cx="${px}" cy="${py}" r="17" fill="url(#pin3d)" stroke="#ffffff" stroke-width="2.5" /><text x="${px}" y="${py+6}" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff">${r.letter}</text>`;
             }
             svg += `<g transform="translate(682,476)"><circle cx="0" cy="0" r="22" fill="rgba(15,23,42,0.85)" stroke="#818cf8" stroke-width="1.5" /><polygon points="0,-17 5,-4 0,-7 -5,-4" fill="#f87171" /><polygon points="0,17 5,4 0,7 -5,4" fill="#94a3b8" /><text x="0" y="-25" text-anchor="middle" font-size="11" font-weight="800" fill="#e2e8f0">N</text></g>`;
-            svg += `<rect x="42" y="482" width="50" height="6" fill="#38bdf8" /><rect x="92" y="482" width="50" height="6" fill="#e2e8f0" /><text x="42" y="501" text-anchor="middle" font-size="9.5" fill="#cbd5e1">0</text><text x="92" y="501" text-anchor="middle" font-size="9.5" fill="#cbd5e1">10</text><text x="142" y="501" text-anchor="middle" font-size="9.5" fill="#cbd5e1">20 m</text></svg>`;
+            svg += `<rect x="42" y="482" width="50" height="6" fill="#38bdf8" /><rect x="92" y="482" width="50" height="6" fill="#e2e8f0" /><text x="42" y="501" text-anchor="middle" font-size="9.5" fill="#1e293b">0</text><text x="92" y="501" text-anchor="middle" font-size="9.5" fill="#1e293b">10</text><text x="142" y="501" text-anchor="middle" font-size="9.5" fill="#1e293b">20 m</text></svg>`;
             return svg;
         }
 
