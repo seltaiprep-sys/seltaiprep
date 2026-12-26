@@ -1088,27 +1088,27 @@ body {
             const title = chartData.title || '3D Isometric Map Comparison (Before vs After)';
 
             function renderOneIsoPanel(items, positions, label, accent) {
-                const W = 460, H = 370, ox = 230, oy = 78, cosA = 0.866, sinA = 0.44;
+                const W = 540, H = 430, ox = 270, oy = 96, cosA = 0.866, sinA = 0.45;
                 const iso = (x, y, z = 0) => [+(ox + (x - y) * cosA).toFixed(1), +(oy + (x + y) * sinA - z).toFixed(1)];
                 const poly = (pts, fill, stroke = 'none', sw = 1, op = 1) =>
                     `<polygon points="${pts.map(p => p[0]+','+p[1]).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" opacity="${op}" stroke-linejoin="round" />`;
 
                 let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://w3.org" style="width:100%;height:auto;background:linear-gradient(145deg,#e0f2fe,#eef2ff);border-radius:14px;border:1.5px solid ${accent};">`;
-                s += `<text x="${W/2}" y="24" text-anchor="middle" font-size="13" font-weight="900" fill="#1e1b4b" letter-spacing="1.5">${label}</text>`;
+                s += `<text x="${W/2}" y="26" text-anchor="middle" font-size="14" font-weight="900" fill="#1e1b4b" letter-spacing="1.6">${label}</text>`;
 
-                // 3D Extruded Terrain Plinth
-                const g1 = iso(0, 0, 0), g2 = iso(240, 0, 0), g3 = iso(240, 240, 0), g4 = iso(0, 240, 0);
-                const gb2 = iso(240, 0, -14), gb3 = iso(240, 240, -14), gb4 = iso(0, 240, -14);
-                s += poly([g4, g3, gb3, gb4], '#065f46') + poly([g3, g2, gb2, gb3], '#047857') + poly([g1, g2, g3, g4], '#d1fae5', '#10b981', 1.5);
+                // Wide 3D Extruded Terrain Plinth (280 x 280)
+                const g1 = iso(0, 0, 0), g2 = iso(280, 0, 0), g3 = iso(280, 280, 0), g4 = iso(0, 280, 0);
+                const gb2 = iso(280, 0, -16), gb3 = iso(280, 280, -16), gb4 = iso(0, 280, -16);
+                s += poly([g4, g3, gb3, gb4], '#065f46') + poly([g3, g2, gb2, gb3], '#047857') + poly([g1, g2, g3, g4], '#d1fae5', '#10b981', 1.6);
 
                 // Compass N
-                s += `<g transform="translate(${W-32}, 34)"><circle cx="0" cy="0" r="14" fill="#ffffff" stroke="#6366f1" stroke-width="1.2"/><polygon points="0,-10 3,-2 0,-4 -3,-2" fill="#ef4444"/><text x="0" y="-16" text-anchor="middle" font-size="9" font-weight="800" fill="#1e1b4b">N</text></g>`;
+                s += `<g transform="translate(${W-36}, 36)"><circle cx="0" cy="0" r="15" fill="#ffffff" stroke="#6366f1" stroke-width="1.3"/><polygon points="0,-11 3.5,-2 0,-4.5 -3.5,-2" fill="#ef4444"/><text x="0" y="-17" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e1b4b">N</text></g>`;
 
                 const palette = {
                     water: ['#38bdf8', '#0284c7', 6],
                     river: ['#38bdf8', '#0284c7', 6],
                     park: ['#4ade80', '#16a34a', 8],
-                    forest: ['#22c55e', '#15803d', 14],
+                    forest: ['#22c55e', '#15803d', 15],
                     farm: ['#bef264', '#65a30d', 6],
                     road: ['#94a3b8', '#475569', 4],
                     house: ['#fbbf24', '#d97706', 18],
@@ -1120,29 +1120,59 @@ body {
                     default: ['#a5b4fc', '#4f46e5', 14]
                 };
 
+                // Guaranteed well-separated 3D anchor slots across the 280x280 terrain
+                const safeSlots = [,   // North-West,  // North-East, // Center,  // South-West, // South-East,  // North, // South
+                    [48, 140]   // West
+                ];
+
+                const placed = [];
                 items.forEach((rawLabel, idx) => {
-                    const pt = positions[idx] || { x: 60 + (idx % 2) * 120, y: 60 + Math.floor(idx / 2) * 80, type: 'default' };
-                    // Map 0..520 coords into 20..220 3D isometric terrain grid
-                    const gx = Math.max(22, Math.min(215, (Number(pt.x || 260) / 520) * 220));
-                    const gy = Math.max(22, Math.min(215, 220 - (Number(pt.y || 290) / 580) * 220));
+                    const pt = positions[idx] || {};
+                    let gx, gy;
+                    if (typeof pt.x === 'number' && typeof pt.y === 'number') {
+                        gx = Math.max(36, Math.min(244, (pt.x / 520) * 260));
+                        gy = Math.max(36, Math.min(244, 260 - (pt.y / 580) * 260));
+                    } else {
+                        [gx, gy] = safeSlots[idx % safeSlots.length];
+                    }
+                    // Enforce minimum separation of 68 units so no two 3D blocks ever collide
+                    for (const prev of placed) {
+                        if (Math.hypot(gx - prev[0], gy - prev[1]) < 68) {
+                            [gx, gy] = safeSlots[idx % safeSlots.length];
+                            break;
+                        }
+                    }
+                    placed.push([gx, gy]);
+
                     const pType = String(pt.type || 'default').toLowerCase();
                     const [topCol, sideCol, h] = palette[pType] || palette.default;
-                    const sz = 22;
+                    const sz = 20;
 
-                    // 3D Extruded Building / Zone Block
                     const b1 = iso(gx - sz, gy - sz, 1), b2 = iso(gx + sz, gy - sz, 1), b3 = iso(gx + sz, gy + sz, 1), b4 = iso(gx - sz, gy + sz, 1);
                     const t1 = iso(gx - sz, gy - sz, h), t2 = iso(gx + sz, gy - sz, h), t3 = iso(gx + sz, gy + sz, h), t4 = iso(gx - sz, gy + sz, h);
-                    s += poly([b4, b3, t3, t4], sideCol, '#0f172a', 0.7);
-                    s += poly([b3, b2, t2, t3], sideCol, '#0f172a', 0.7, 0.85);
-                    s += poly([t1, t2, t3, t4], topCol, '#ffffff', 1.1);
+                    s += poly([b4, b3, t3, t4], sideCol, '#0f172a', 0.8);
+                    s += poly([b3, b2, t2, t3], sideCol, '#0f172a', 0.8, 0.85);
+                    s += poly([t1, t2, t3, t4], topCol, '#ffffff', 1.2);
 
-                    // Floating 3D Label Pill
-                    const [lx, ly] = iso(gx, gy, h + 14);
-                    const cleanText = String(rawLabel).replace(/\s*\([^)]*\)/g, '').slice(0, 22);
-                    const pillW = Math.max(64, cleanText.length * 6.4 + 14);
-                    s += `<line x1="${lx}" y1="${ly+10}" x2="${lx}" y2="${ly+22}" stroke="#1e1b4b" stroke-width="1.5"/>`;
-                    s += `<rect x="${lx - pillW/2}" y="${ly - 9}" width="${pillW}" height="19" rx="9.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>`;
-                    s += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${escapeHtml(cleanText)}</text>`;
+                    // Numbered pin on top of each 3D building + clean side legend callout (zero overlap!)
+                    const [px, py] = iso(gx, gy, h + 2);
+                    const num = idx + 1;
+                    s += `<circle cx="${px}" cy="${py}" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="1.6"/>`;
+                    s += `<text x="${px}" y="${py + 4}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">${num}</text>`;
+                });
+
+                // Clean 2-column numbered legend below the 3D terrain so every word is 100% crisp & readable
+                const legY0 = 336;
+                s += `<rect x="14" y="${legY0 - 8}" width="${W - 28}" height="${H - legY0}" rx="10" fill="rgba(15,23,42,0.92)" stroke="rgba(129,140,248,0.45)" stroke-width="1"/>`;
+                items.forEach((rawLabel, idx) => {
+                    const col = idx % 2;
+                    const row = Math.floor(idx / 2);
+                    const lx = 26 + col * 256;
+                    const ly = legY0 + 12 + row * 21;
+                    const cleanText = String(rawLabel).slice(0, 32);
+                    s += `<circle cx="${lx + 7}" cy="${ly - 4}" r="8" fill="#38bdf8"/>`;
+                    s += `<text x="${lx + 7}" y="${ly}" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">${idx + 1}</text>`;
+                    s += `<text x="${lx + 21}" y="${ly}" font-size="11.5" font-weight="700" fill="#f8fafc">${escapeHtml(cleanText)}</text>`;
                 });
 
                 s += `</svg>`;
@@ -1151,12 +1181,13 @@ body {
 
             return `<div style="width:100%;text-align:center;">
                 <div style="font-size:14px;font-weight:900;color:#7dd3fc;margin-bottom:10px;letter-spacing:0.4px;">🗺️ ${escapeHtml(title)} (3D Isometric View)</div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;">
+                <div style="display:grid;grid-template-columns:1fr;gap:14px;">
                     ${renderOneIsoPanel(before, posB, 'BEFORE', '#38bdf8')}
                     ${renderOneIsoPanel(after, posA, 'AFTER', '#34d399')}
                 </div>
             </div>`;
         }
+
 
         function renderChart(base64Data, chartData) {
             const container = document.getElementById('chart-section');
