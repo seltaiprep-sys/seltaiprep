@@ -560,31 +560,59 @@ body {
 
                 <div id="page-1" class="page-container active">
                     <div class="task-card" id="task1-card">
-                        <div class="task-header">
-                            <span class="task-badge task1-badge">TASK 1</span>
-                            <div class="task-meta"><span>⏱️ 20 min</span><span>📝 150+ words</span><span>📊 33%</span></div>
-                        </div>
-                        <div class="chart-section" id="chart-section">
-                            <div class="chart-loading"><div class="spinner"></div><p>Loading chart image...</p></div>
-                        </div>
-                        <div class="prompt-box"><strong>Question:</strong><div id="task1-prompt-text">Loading...</div></div>
-                        <div>
-                            <label style="font-weight:600;display:block;margin-bottom:8px;">Your Response:</label>
-                            <textarea id="task1-essay" class="essay-textarea" placeholder="Summarise the information by selecting and reporting the main features, and make comparisons where relevant."></textarea>
-                            <div class="word-count-bar">
-                                <span>📝 Words: <strong id="task1-word-count">0</strong> / 150 minimum</span>
-                                <div class="essay-stats" id="task1-stats">
-                                    <span>Paragraphs: <strong>0</strong></span>
-                                    <span>Sentences: <strong>0</strong></span>
-                                    <span>Avg words/sent: <strong>0</strong></span>
+                        <div class="seltai-writing-split">
+                            <!-- LEFT PANE: Writing Task 1 Prompt & Visual Data Chart -->
+                            <div class="seltai-w-pane">
+                                <div class="seltai-w-pane-title">
+                                    <span>📊 Writing Task 1 Prompt &amp; Visual Data Chart</span>
+                                    <span style="font-size:11.5px;color:#38bdf8;">20 Mins · 33%</span>
                                 </div>
-                                <span class="word-status insufficient" id="task1-word-status">Need 150+ words</span>
+                                <div style="margin-bottom:12px;">
+                                    <div style="font-size:17px;font-weight:800;color:#ffffff;margin-bottom:4px;">Writing Task 1: Visual Data Report</div>
+                                    <div style="font-size:12.5px;color:#94a3b8;">You should spend about 20 minutes on this task. Write at least 150 words.</div>
+                                </div>
+                                <div class="prompt-box" style="margin-bottom:12px;">
+                                    <div id="task1-prompt-text">Loading...</div>
+                                </div>
+                                <div class="chart-section" id="chart-section">
+                                    <div class="chart-loading"><div class="spinner"></div><p>Loading chart image...</p></div>
+                                </div>
+                                <div style="display:flex;justify-content:center;gap:10px;margin-top:12px;">
+                                    <button type="button" onclick="seltaiZoomTask1Chart()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(129,140,248,0.4);color:#e2e8f0;padding:7px 14px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;">🔍 Zoom Chart</button>
+                                </div>
+                            </div>
+
+                            <!-- RIGHT PANE: Task 1 Report Editor -->
+                            <div class="seltai-w-pane">
+                                <div class="seltai-w-pane-title">
+                                    <span>✍️ Task 1 Report Editor</span>
+                                    <span style="font-size:12px;color:#34d399;">Auto-Saved</span>
+                                </div>
+                                <div class="seltai-editor-toolbar">
+                                    <button type="button" onclick="seltaiEditorCmd('task1-essay','undo')">↩ Undo</button>
+                                    <button type="button" onclick="seltaiEditorCmd('task1-essay','redo')">↪ Redo</button>
+                                    <button type="button" onclick="seltaiEditorCmd('task1-essay','cut')">✂ Cut</button>
+                                    <button type="button" onclick="seltaiEditorCmd('task1-essay','copy')">📋 Copy</button>
+                                    <button type="button" onclick="seltaiEditorCmd('task1-essay','paste')">📥 Paste</button>
+                                    <button type="button" onclick="seltaiCheckFormat('task1-essay', 150)" style="margin-left:auto;border-color:rgba(52,211,153,0.45);color:#6ee7b7;">✓ Format Check</button>
+                                </div>
+                                <textarea id="task1-essay" class="essay-textarea" placeholder="Summarise the information by selecting and reporting the main features, and make comparisons where relevant."></textarea>
+                                <div class="word-count-bar">
+                                    <span>Word Count: <strong id="task1-word-count">0</strong> / 150 Minimum</span>
+                                    <div class="essay-stats" id="task1-stats">
+                                        <span>Paragraphs: <strong>0</strong></span>
+                                        <span>Sentences: <strong>0</strong></span>
+                                        <span>Avg words/sent: <strong>0</strong></span>
+                                    </div>
+                                    <span class="word-status insufficient" id="task1-word-status">Need 150+ words</span>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="page-nav">
-                        <div class="spacer"></div>
-                        <button class="btn btn-primary" onclick="nextPage()">Next: Task 2 →</button>
+                    <div class="page-nav" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;">
+                        <button type="button" class="btn btn-outline" onclick="document.getElementById('ready-screen').style.display='block';window.scrollTo(0,0);" style="color:#e2e8f0;border-color:rgba(148,163,184,0.35);">← Previous: Overview Instructions</button>
+                        <span style="font-size:12.5px;color:#94a3b8;text-align:center;">Ensure you report key trends, highs, and lows without giving personal opinions.</span>
+                        <button class="btn btn-primary" onclick="nextPage()">Next: Task 2 (Essay Writing) →</button>
                     </div>
                 </div>
 
