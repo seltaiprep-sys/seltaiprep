@@ -1080,11 +1080,93 @@ body {
         function prevPage() { showPage(1); }
 
         // ─── Chart rendering ───
+        function build3DIsometricWritingMap(chartData) {
+            const before = chartData.before || [];
+            const after = chartData.after || [];
+            const posB = chartData.positions_before || [];
+            const posA = chartData.positions_after || [];
+            const title = chartData.title || '3D Isometric Map Comparison (Before vs After)';
+
+            function renderOneIsoPanel(items, positions, label, accent) {
+                const W = 460, H = 370, ox = 230, oy = 78, cosA = 0.866, sinA = 0.44;
+                const iso = (x, y, z = 0) => [+(ox + (x - y) * cosA).toFixed(1), +(oy + (x + y) * sinA - z).toFixed(1)];
+                const poly = (pts, fill, stroke = 'none', sw = 1, op = 1) =>
+                    `<polygon points="${pts.map(p => p[0]+','+p[1]).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" opacity="${op}" stroke-linejoin="round" />`;
+
+                let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://w3.org" style="width:100%;height:auto;background:linear-gradient(145deg,#e0f2fe,#eef2ff);border-radius:14px;border:1.5px solid ${accent};">`;
+                s += `<text x="${W/2}" y="24" text-anchor="middle" font-size="13" font-weight="900" fill="#1e1b4b" letter-spacing="1.5">${label}</text>`;
+
+                // 3D Extruded Terrain Plinth
+                const g1 = iso(0, 0, 0), g2 = iso(240, 0, 0), g3 = iso(240, 240, 0), g4 = iso(0, 240, 0);
+                const gb2 = iso(240, 0, -14), gb3 = iso(240, 240, -14), gb4 = iso(0, 240, -14);
+                s += poly([g4, g3, gb3, gb4], '#065f46') + poly([g3, g2, gb2, gb3], '#047857') + poly([g1, g2, g3, g4], '#d1fae5', '#10b981', 1.5);
+
+                // Compass N
+                s += `<g transform="translate(${W-32}, 34)"><circle cx="0" cy="0" r="14" fill="#ffffff" stroke="#6366f1" stroke-width="1.2"/><polygon points="0,-10 3,-2 0,-4 -3,-2" fill="#ef4444"/><text x="0" y="-16" text-anchor="middle" font-size="9" font-weight="800" fill="#1e1b4b">N</text></g>`;
+
+                const palette = {
+                    water: ['#38bdf8', '#0284c7', 6],
+                    river: ['#38bdf8', '#0284c7', 6],
+                    park: ['#4ade80', '#16a34a', 8],
+                    forest: ['#22c55e', '#15803d', 14],
+                    farm: ['#bef264', '#65a30d', 6],
+                    road: ['#94a3b8', '#475569', 4],
+                    house: ['#fbbf24', '#d97706', 18],
+                    housing: ['#f59e0b', '#b45309', 20],
+                    church: ['#c084fc', '#7e22ce', 26],
+                    shop: ['#f472b6', '#be185d', 18],
+                    supermarket: ['#fb7185', '#e11d48', 22],
+                    building: ['#60a5fa', '#2563eb', 22],
+                    default: ['#a5b4fc', '#4f46e5', 14]
+                };
+
+                items.forEach((rawLabel, idx) => {
+                    const pt = positions[idx] || { x: 60 + (idx % 2) * 120, y: 60 + Math.floor(idx / 2) * 80, type: 'default' };
+                    // Map 0..520 coords into 20..220 3D isometric terrain grid
+                    const gx = Math.max(22, Math.min(215, (Number(pt.x || 260) / 520) * 220));
+                    const gy = Math.max(22, Math.min(215, 220 - (Number(pt.y || 290) / 580) * 220));
+                    const pType = String(pt.type || 'default').toLowerCase();
+                    const [topCol, sideCol, h] = palette[pType] || palette.default;
+                    const sz = 22;
+
+                    // 3D Extruded Building / Zone Block
+                    const b1 = iso(gx - sz, gy - sz, 1), b2 = iso(gx + sz, gy - sz, 1), b3 = iso(gx + sz, gy + sz, 1), b4 = iso(gx - sz, gy + sz, 1);
+                    const t1 = iso(gx - sz, gy - sz, h), t2 = iso(gx + sz, gy - sz, h), t3 = iso(gx + sz, gy + sz, h), t4 = iso(gx - sz, gy + sz, h);
+                    s += poly([b4, b3, t3, t4], sideCol, '#0f172a', 0.7);
+                    s += poly([b3, b2, t2, t3], sideCol, '#0f172a', 0.7, 0.85);
+                    s += poly([t1, t2, t3, t4], topCol, '#ffffff', 1.1);
+
+                    // Floating 3D Label Pill
+                    const [lx, ly] = iso(gx, gy, h + 14);
+                    const cleanText = String(rawLabel).replace(/\s*\([^)]*\)/g, '').slice(0, 22);
+                    const pillW = Math.max(64, cleanText.length * 6.4 + 14);
+                    s += `<line x1="${lx}" y1="${ly+10}" x2="${lx}" y2="${ly+22}" stroke="#1e1b4b" stroke-width="1.5"/>`;
+                    s += `<rect x="${lx - pillW/2}" y="${ly - 9}" width="${pillW}" height="19" rx="9.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>`;
+                    s += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${escapeHtml(cleanText)}</text>`;
+                });
+
+                s += `</svg>`;
+                return s;
+            }
+
+            return `<div style="width:100%;text-align:center;">
+                <div style="font-size:14px;font-weight:900;color:#7dd3fc;margin-bottom:10px;letter-spacing:0.4px;">🗺️ ${escapeHtml(title)} (3D Isometric View)</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;">
+                    ${renderOneIsoPanel(before, posB, 'BEFORE', '#38bdf8')}
+                    ${renderOneIsoPanel(after, posA, 'AFTER', '#34d399')}
+                </div>
+            </div>`;
+        }
+
         function renderChart(base64Data, chartData) {
             const container = document.getElementById('chart-section');
+            if (chartData && Array.isArray(chartData.before) && chartData.before.length > 0 && Array.isArray(chartData.after) && chartData.after.length > 0) {
+                container.innerHTML = build3DIsometricWritingMap(chartData);
+                return;
+            }
             if (base64Data && base64Data.length > 100) {
                 let imgSrc = base64Data.startsWith('data:image') ? base64Data : 'data:image/png;base64,' + base64Data;
-                container.innerHTML = '<img src="' + imgSrc + '" alt="Task 1 Chart" onclick="openChartFullscreen(this.src)" onerror="this.style.display=\'none\';showChartError();">';
+                container.innerHTML = '<div style="perspective:1100px;width:100%;"><img src="' + imgSrc + '" alt="Task 1 Chart" onclick="openChartFullscreen(this.src)" style="transform:perspective(1100px) rotateX(2deg);box-shadow:0 20px 45px rgba(0,0,0,0.55),0 0 24px rgba(56,189,248,0.28);border:2px solid rgba(129,140,248,0.45);transition:transform 0.3s ease;" onmouseover="this.style.transform=\'perspective(1100px) rotateX(0deg) scale(1.02)\'" onmouseout="this.style.transform=\'perspective(1100px) rotateX(2deg)\'" onerror="this.style.display=\'none\';showChartError();"></div>';
                 return;
             }
             if (chartData && chartData.labels && chartData.values) {
@@ -1098,6 +1180,7 @@ body {
             }
             container.innerHTML = '<div class="chart-placeholder"><div class="icon">📊</div><p><strong>No chart provided</strong></p></div>';
         }
+
 
         function showChartError() {
             document.getElementById('chart-section').innerHTML = '<div style="background:#fff3cd;color:#856404;padding:20px;border-radius:8px;">⚠️ Chart could not be loaded. Proceed with the prompt.</div>';
