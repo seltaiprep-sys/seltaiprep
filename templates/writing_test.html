@@ -1931,19 +1931,22 @@ function seltaiEditorCmd(id, cmd) {
 
 <script id="seltai-writing-3d-word-stream">
 (function() {
-    function animate3DWords(el, stepMs) {
+    function animate3DSentences(el, stepMs) {
         if (!el) return;
         var raw = el.textContent.trim();
         if (!raw || raw === "Loading…" || raw === "Loading..." || el.dataset.animated3d === raw) return;
         el.dataset.animated3d = raw;
-        var words = raw.split(/\s+/);
+        var sentences = raw.match(/[^.!?]+[.!?]+\s*|[^.!?]+$/g) || [raw];
         el.innerHTML = "";
-        words.forEach(function(w, idx) {
+        sentences.forEach(function(sent, idx) {
             var sp = document.createElement("span");
             sp.className = "w-3d-word";
-            sp.textContent = w;
-            sp.style.animationDelay = Math.min(idx * stepMs, 2600) + "ms";
+            sp.style.display = "inline";
+            sp.style.marginRight = "0.3em";
+            sp.textContent = sent.trim();
+            sp.style.animationDelay = Math.min(idx * stepMs, 1800) + "ms";
             el.appendChild(sp);
+            el.appendChild(document.createTextNode(" "));
         });
     }
 
@@ -1952,13 +1955,12 @@ function seltaiEditorCmd(id, cmd) {
         ids.forEach(function(id) {
             var el = document.getElementById(id);
             if (!el) return;
-            animate3DWords(el, 32);
+            animate3DSentences(el, 180);
             new MutationObserver(function() {
-                animate3DWords(el, 32);
+                animate3DSentences(el, 180);
             }).observe(el, { childList: true, characterData: true, subtree: true });
         });
 
-        // Interactive 3D mouse tilt on Test Overview cards
         document.querySelectorAll("#ready-screen .ready-hero, #ready-screen .ready-preview, #ready-screen .task-preview").forEach(function(card) {
             card.addEventListener("mousemove", function(e) {
                 var r = card.getBoundingClientRect();
