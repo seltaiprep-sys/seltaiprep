@@ -1384,6 +1384,170 @@ body {
         }
 
 
+        function buildUniversal3DWritingChart(chartData) {
+            if (!chartData || typeof chartData !== 'object') return null;
+            const cType = String(chartData.chart_type || chartData.type || '').toLowerCase();
+            const title = chartData.title || '3D Data Visualization';
+            const unit = chartData.unit || chartData.y_label || '';
+            const colors = new Array(
+                new Array('#38bdf8', '#0284c7'), new Array('#818cf8', '#4f46e5'),
+                new Array('#34d399', '#059669'), new Array('#fbbf24', '#d97706'),
+                new Array('#f472b6', '#db2777'), new Array('#a78bfa', '#7c3aed'),
+                new Array('#2dd4bf', '#0d9488'), new Array('#fb7185', '#e11d48')
+            );
+
+            if (cType === 'table' || (Array.isArray(chartData.rows) && chartData.rows.length > 0)) {
+                const headers = chartData.headers || (chartData.labels ? new Array('Category', 'Value') : new Array());
+                const rows = chartData.rows || (chartData.labels ? chartData.labels.map((l, i) => new Array(l, (chartData.values || new Array())[i])) : new Array());
+                let thHtml = headers.map(h => `<th style="padding:11px 14px;background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#ffffff;font-weight:800;text-align:left;border-bottom:1px solid rgba(255,255,255,0.2);">${escapeHtml(String(h))}</th>`).join('');
+                let trHtml = rows.map((r, ri) => {
+                    const cells = Array.isArray(r) ? r : Object.values(r);
+                    const bg = ri % 2 === 0 ? 'rgba(30,41,59,0.88)' : 'rgba(15,23,42,0.92)';
+                    return `<tr style="background:${bg};">${cells.map((c, ci) => `<td style="padding:10px 14px;color:${ci === 0 ? '#7dd3fc' : '#f8fafc'};font-weight:${ci === 0 ? '700' : '600'};border-bottom:1px solid rgba(148,163,184,0.18);">${escapeHtml(String(c ?? ''))}</td>`).join('')}</tr>`;
+                }).join('');
+                return `<div style="width:100%;perspective:1100px;">
+                    <div style="font-size:14px;font-weight:900;color:#7dd3fc;margin-bottom:10px;">📊 ${escapeHtml(title)} ${unit ? '(' + escapeHtml(unit) + ')' : ''}</div>
+                    <div style="overflow-x:auto;border-radius:16px;border:1.5px solid rgba(56,189,248,0.45);box-shadow:0 20px 45px rgba(0,0,0,0.55);transform:rotateX(2deg);">
+                        <table style="width:100%;border-collapse:collapse;font-size:13.5px;"><thead><tr>${thHtml}</tr></thead><tbody>${trHtml}</tbody></table>
+                    </div>
+                </div>`;
+            }
+
+            const labels = Array.isArray(chartData.labels) ? chartData.labels : new Array();
+            let datasets = new Array();
+            if (Array.isArray(chartData.datasets) && chartData.datasets.length > 0) {
+                datasets = chartData.datasets.map((ds, i) => ({
+                    label: ds.label || ds.name || ('Series ' + (i + 1)),
+                    data: Array.isArray(ds.data) ? ds.data.map(Number) : new Array()
+                }));
+            } else if (Array.isArray(chartData.values) && chartData.values.length > 0) {
+                datasets = new Array({ label: unit || 'Value', data: chartData.values.map(Number) });
+            }
+            if (!labels.length || !datasets.length || !datasets[0].data.length) return null;
+
+            if (cType.includes('pie')) {
+                const vals = datasets[0].data.map(v => Math.max(0, Number(v) || 0));
+                const total = vals.reduce((a, b) => a + b, 0) || 1;
+                const W = 720, H = 410, cx = 230, cy = 195, rx = 148, ry = 92, depth = 28;
+                let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://w3.org" style="width:100%;height:auto;background:linear-gradient(145deg,#0b1124,#162040);border-radius:16px;border:1.5px solid rgba(56,189,248,0.45);">`;
+                s += `<text x="${W/2}" y="28" text-anchor="middle" font-size="14.5" font-weight="900" fill="#e2e8f0">🥧 ${escapeHtml(title)} (3D)</text>`;
+                let startAng = -Math.PI / 2;
+                const slices = vals.map((v, i) => {
+                    const ang = (v / total) * Math.PI * 2;
+                    const endAng = startAng + ang;
+                    const midAng = (startAng + endAng) / 2;
+                    const pair = colors[i % colors.length];
+                    const item = { v, pct: ((v / total) * 100).toFixed(1), label: labels[i] || ('Item ' + (i + 1)), startAng, endAng, midAng, topCol: pair[0], sideCol: pair[1] };
+                    startAng = endAng;
+                    return item;
+                });
+                slices.forEach(sl => {
+                    if (sl.v <= 0) return;
+                    const x1 = cx + rx * Math.cos(sl.startAng), y1 = cy + ry * Math.sin(sl.startAng);
+                    const x2 = cx + rx * Math.cos(sl.endAng), y2 = cy + ry * Math.sin(sl.endAng);
+                    const large = (sl.endAng - sl.startAng) > Math.PI ? 1 : 0;
+                    s += `<path d="M ${x1} ${y1} A ${rx} ${ry} 0 ${large} 1 ${x2} ${y2} L ${x2} ${y2 + depth} A ${rx} ${ry} 0 ${large} 0 ${x1} ${y1 + depth} Z" fill="${sl.sideCol}" stroke="#090d1c" stroke-width="1"/>`;
+                });
+                slices.forEach((sl, idx) => {
+                    if (sl.v <= 0) return;
+                    const x1 = cx + rx * Math.cos(sl.startAng), y1 = cy + ry * Math.sin(sl.startAng);
+                    const x2 = cx + rx * Math.cos(sl.endAng), y2 = cy + ry * Math.sin(sl.endAng);
+                    const large = (sl.endAng - sl.startAng) > Math.PI ? 1 : 0;
+                    s += `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${rx} ${ry} 0 ${large} 1 ${x2} ${y2} Z" fill="${sl.topCol}" stroke="#ffffff" stroke-width="1.4"/>`;
+                    const tx = cx + (rx * 0.64) * Math.cos(sl.midAng), ty = cy + (ry * 0.64) * Math.sin(sl.midAng);
+                    s += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#090d1c">${sl.pct}%</text>`;
+                    const ly = 64 + idx * Math.min(42, Math.floor(310 / Math.max(1, slices.length)));
+                    s += `<rect x="425" y="${ly}" width="275" height="30" rx="8" fill="rgba(15,23,42,0.88)" stroke="${sl.topCol}" stroke-width="1.2"/>`;
+                    s += `<circle cx="442" cy="${ly + 15}" r="6" fill="${sl.topCol}"/>`;
+                    s += `<text x="456" y="${ly + 19}" font-size="11.5" font-weight="700" fill="#f8fafc">${escapeHtml(String(sl.label).slice(0, 22))}: ${sl.pct}%</text>`;
+                });
+                s += `</svg>`;
+                return s;
+            }
+            if (cType.includes('line')) {
+                const W = 740, H = 420, padL = 72, padR = 40, padT = 56, padB = 82;
+                const plotW = W - padL - padR, plotH = H - padT - padB;
+                const allVals = datasets.flatMap(d => d.data);
+                const maxV = Math.max(...allVals, 1) * 1.12;
+                const minV = Math.min(0, ...allVals);
+                const span = (maxV - minV) || 1;
+                let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://w3.org" style="width:100%;height:auto;background:linear-gradient(145deg,#0b1124,#162040);border-radius:16px;border:1.5px solid rgba(56,189,248,0.45);">`;
+                s += `<text x="${W/2}" y="28" text-anchor="middle" font-size="14.5" font-weight="900" fill="#e2e8f0">📈 ${escapeHtml(title)} ${unit ? '(' + escapeHtml(unit) + ')' : ''}</text>`;
+                for (let g = 0; g <= 5; g++) {
+                    const gy = padT + (plotH * g) / 5;
+                    const valLbl = (maxV - (span * g) / 5).toFixed(maxV >= 20 ? 0 : 1);
+                    s += `<line x1="${padL}" y1="${gy}" x2="${padL+plotW}" y2="${gy}" stroke="rgba(148,163,184,0.22)" stroke-dasharray="4 4"/>`;
+                    s += `<text x="${padL - 10}" y="${gy + 4}" text-anchor="end" font-size="11" font-weight="700" fill="#94a3b8">${valLbl}</text>`;
+                }
+                const stepX = labels.length > 1 ? plotW / (labels.length - 1) : plotW / 2;
+                labels.forEach((lbl, i) => {
+                    const lx = padL + (labels.length > 1 ? i * stepX : plotW / 2);
+                    s += `<text x="${lx}" y="${padT + plotH + 22}" text-anchor="middle" font-size="11" font-weight="700" fill="#cbd5e1">${escapeHtml(String(lbl).slice(0, 12))}</text>`;
+                });
+                datasets.forEach((ds, dIdx) => {
+                    const pair = colors[dIdx % colors.length];
+                    const topCol = pair[0], sideCol = pair[1];
+                    const pts = ds.data.map((v, i) => new Array(padL + (labels.length > 1 ? i * stepX : plotW / 2), padT + plotH - ((v - minV) / span) * plotH, v));
+                    for (let i = 0; i < pts.length - 1; i++) {
+                        const p1 = pts[i], p2 = pts[i + 1];
+                        s += `<polygon points="${p1[0]},${p1[1]} ${p1[0]+12},${p1[1]-8} ${p2[0]+12},${p2[1]-8} ${p2[0]},${p2[1]}" fill="${sideCol}" opacity="0.85"/>`;
+                    }
+                    s += `<polyline points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}" fill="none" stroke="${topCol}" stroke-width="3.5" stroke-linecap="round"/>`;
+                    pts.forEach(p => {
+                        s += `<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="${topCol}" stroke="#ffffff" stroke-width="2"/>`;
+                        s += `<text x="${p[0]}" y="${p[1] - 11}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${p[2]}</text>`;
+                    });
+                    const legX = 72 + dIdx * 175;
+                    s += `<rect x="${legX}" y="${H - 34}" width="162" height="22" rx="11" fill="rgba(15,23,42,0.9)" stroke="${topCol}" stroke-width="1.2"/>`;
+                    s += `<circle cx="${legX + 12}" cy="${H - 23}" r="5" fill="${topCol}"/>`;
+                    s += `<text x="${legX + 24}" y="${H - 19}" font-size="11" font-weight="700" fill="#f8fafc">${escapeHtml(String(ds.label).slice(0, 18))}</text>`;
+                });
+                s += `</svg>`;
+                return s;
+            }
+
+            const W = 740, H = 420, padL = 72, padR = 40, padT = 56, padB = 82;
+            const plotW = W - padL - padR, plotH = H - padT - padB;
+            const allVals = datasets.flatMap(d => d.data);
+            const maxV = Math.max(...allVals, 1) * 1.15;
+            let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://w3.org" style="width:100%;height:auto;background:linear-gradient(145deg,#0b1124,#162040);border-radius:16px;border:1.5px solid rgba(56,189,248,0.45);">`;
+            s += `<text x="${W/2}" y="28" text-anchor="middle" font-size="14.5" font-weight="900" fill="#e2e8f0">📊 ${escapeHtml(title)} ${unit ? '(' + escapeHtml(unit) + ')' : ''}</text>`;
+            for (let g = 0; g <= 5; g++) {
+                const gy = padT + (plotH * g) / 5;
+                const valLbl = (maxV * (1 - g / 5)).toFixed(maxV >= 20 ? 0 : 1);
+                s += `<line x1="${padL}" y1="${gy}" x2="${padL+plotW}" y2="${gy}" stroke="rgba(148,163,184,0.22)" stroke-dasharray="4 4"/>`;
+                s += `<text x="${padL - 10}" y="${gy + 4}" text-anchor="end" font-size="11" font-weight="700" fill="#94a3b8">${valLbl}</text>`;
+            }
+            const groupW = plotW / labels.length;
+            const barW = Math.min(34, (groupW * 0.72) / datasets.length);
+            const dx = 10, dy = -7;
+            labels.forEach((lbl, i) => {
+                const gx = padL + i * groupW + (groupW - barW * datasets.length) / 2;
+                s += `<text x="${padL + i * groupW + groupW / 2}" y="${padT + plotH + 22}" text-anchor="middle" font-size="11" font-weight="700" fill="#cbd5e1">${escapeHtml(String(lbl).slice(0, 13))}</text>`;
+                datasets.forEach((ds, dIdx) => {
+                    const val = Math.max(0, Number(ds.data[i]) || 0);
+                    const bh = Math.max(4, (val / maxV) * plotH);
+                    const bx = gx + dIdx * (barW + 3);
+                    const by = padT + plotH - bh;
+                    const pair = colors[dIdx % colors.length];
+                    s += `<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" fill="${pair[0]}" stroke="#090d1c" stroke-width="0.8"/>`;
+                    s += `<polygon points="${bx},${by} ${bx+dx},${by+dy} ${bx+barW+dx},${by+dy} ${bx+barW},${by}" fill="#ffffff" opacity="0.45"/>`;
+                    s += `<polygon points="${bx+barW},${by} ${bx+barW+dx},${by+dy} ${bx+barW+dx},${by+bh+dy} ${bx+barW},${by+bh}" fill="${pair[1]}"/>`;
+                    s += `<text x="${bx + barW/2 + 4}" y="${by + dy - 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">${val}</text>`;
+                });
+            });
+            datasets.forEach((ds, dIdx) => {
+                const topCol = colors[dIdx % colors.length][0];
+                const legX = 72 + dIdx * 175;
+                s += `<rect x="${legX}" y="${H - 34}" width="162" height="22" rx="11" fill="rgba(15,23,42,0.9)" stroke="${topCol}" stroke-width="1.2"/>`;
+                s += `<circle cx="${legX + 12}" cy="${H - 23}" r="5" fill="${topCol}"/>`;
+                s += `<text x="${legX + 24}" y="${H - 19}" font-size="11" font-weight="700" fill="#f8fafc">${escapeHtml(String(ds.label).slice(0, 18))}</text>`;
+            });
+            s += `</svg>`;
+            return s;
+        }
+
+
         function renderChart(base64Data, chartData) {
             const container = document.getElementById('chart-section');
             if (chartData && Array.isArray(chartData.before) && chartData.before.length > 0 && Array.isArray(chartData.after) && chartData.after.length > 0) {
@@ -1392,6 +1556,11 @@ body {
             }
             if (chartData && ((Array.isArray(chartData.stages) && chartData.stages.length > 0) || (Array.isArray(chartData.steps) && chartData.steps.length > 0))) {
                 container.innerHTML = build3DIsometricFlowChart(chartData);
+                return;
+            }
+            const universal3D = buildUniversal3DWritingChart(chartData);
+            if (universal3D) {
+                container.innerHTML = universal3D;
                 return;
             }
             if (base64Data && base64Data.length > 100) {
