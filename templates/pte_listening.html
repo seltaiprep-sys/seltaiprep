@@ -2126,7 +2126,10 @@
                 startTotal.textContent = questions.length;
                 startDuration.textContent = formatDuration(totalExamTime);
                 timerEl.textContent = formatTime(timeLeft);
+                testStarted = false;
                 startOverlay.classList.add('show');
+                const sBtn = document.getElementById('btn-start-test');
+                if (sBtn) sBtn.textContent = '▶ Resume Listening Test';
                 testLoaded = true;
                 renderQuestion(currentIndex);
                 stopQuestionTimer();
@@ -2195,6 +2198,14 @@
                 if (curQ && getPlayCount(curQ.id) < getMaxPlaysForQid(curQ.id)) {
                     playQuestionAudio(true);
                 }
+                const unlockOnce = () => {
+                    document.removeEventListener('pointerdown', unlockOnce);
+                    const qNow = questions[currentIndex];
+                    if (testStarted && !isAudioPlaying && qNow && getPlayCount(qNow.id) === 0) {
+                        playQuestionAudio(true);
+                    }
+                };
+                document.addEventListener('pointerdown', unlockOnce, { once: true });
             }
 
             async function loadSubscriptionStatus() {
