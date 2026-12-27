@@ -1448,8 +1448,8 @@
                     stopAudio();
                     renderQuestion(currentIndex + 1);
                     const nextItem = questions[currentIndex];
-                    if (testStarted && nextItem && getPlayCount(nextItem.id) === 0) {
-                        setTimeout(() => playQuestionAudio(true), 250);
+                    if (testStarted && nextItem && getPlayCount(nextItem.id) < getMaxPlaysForQid(nextItem.id)) {
+                        playQuestionAudio(true);
                     }
                 }
             }
@@ -2203,8 +2203,8 @@
                 startQuestionTimer();
                 updateProgress();
                 const curQ = questions[currentIndex];
-                if (curQ && getPlayCount(curQ.id) === 0) {
-                    setTimeout(() => playQuestionAudio(true), 200);
+                if (curQ && getPlayCount(curQ.id) < getMaxPlaysForQid(curQ.id)) {
+                    playQuestionAudio(true);
                 }
             }
 
