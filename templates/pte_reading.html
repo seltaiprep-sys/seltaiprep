@@ -1056,14 +1056,13 @@ document.addEventListener('click', function(e) {
 
                     if (loading) loading.style.display = 'none';
                     if (testContent) testContent.style.display = 'block';
-                    if (startOverlay) startOverlay.classList.remove('show');
                     if (startTotal) startTotal.textContent = questions.length;
                     if (startDuration) startDuration.textContent = '30 min';
-                    testStarted = true;
+                    testStarted = false;
+                    if (startOverlay) startOverlay.classList.add('show');
+                    if (startBtn) startBtn.textContent = '▶ Resume Reading Test';
                     renderQuestion(currentIndex);
                     updateProgress();
-                    startTimer(timeLeft);
-                    startQuestionTimer();
 
                     console.log('[PTE-R] 📌 Silently resumed at Q' + (currentIndex + 1));
 
