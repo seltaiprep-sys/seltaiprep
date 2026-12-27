@@ -5689,6 +5689,9 @@ def ws_transcribe(ws):
         "filler_words": "true",
     }
     # Client may override model/language
+    if request.args.get('endpointing') and request.args.get('endpointing').isdigit():
+        params['endpointing'] = request.args.get('endpointing')
+    _kw_list = request.args.getlist('keywords')
     for _k in ('model', 'language', 'sample_rate'):
         _v = request.args.get(_k)
         if _v:
@@ -5696,7 +5699,7 @@ def ws_transcribe(ws):
                 continue
             params[_k] = _v
 
-    query = '&'.join(f'{k}={v}' for k, v in params.items())
+    query = '&'.join([f'{k}={v}' for k, v in params.items()] + [f'keywords={w}:2' for w in _kw_list[:25] if w.isalnum()])
     url = f'{DEEPGRAM_WS_URL}?{query}'
     headers = {'Authorization': f'Token {DEEPGRAM_API_KEY}'}
 

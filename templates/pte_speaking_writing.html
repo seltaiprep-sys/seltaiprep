@@ -1336,8 +1336,14 @@ body.exam-focus #question-container textarea.answer-input {
     function startLiveTranscription(sharedStream) {
         if (isLiveActive) return;
         liveFinalTranscript = '';
+        var q = questions[currentIndex] || {};
+        var pObj = q.prompt || {};
+        var refText = String(pObj.text || pObj.passage || pObj.sentence || q.text || '');
+        var kwWords = Array.from(new Set(refText.replace(/[^a-zA-Z\s]/g, ' ').split(/\s+/).filter(function(w) { return w.length >= 4; }))).slice(0, 20);
+        var kwQuery = kwWords.map(function(w) { return '&keywords=' + encodeURIComponent(w); }).join('');
+
         var wsProto = (window.location.protocol === 'https:') ? 'wss://' : 'ws://';
-        var wsUrl = wsProto + window.location.host + '/ws/transcribe?sample_rate=16000';
+        var wsUrl = wsProto + window.location.host + '/ws/transcribe?sample_rate=16000&endpointing=300' + kwQuery;
         try {
             var ws = new WebSocket(wsUrl);
             ws.binaryType = 'arraybuffer';
@@ -1347,14 +1353,22 @@ body.exam-focus #question-container textarea.answer-input {
                 streamPromise.then(function(stream) {
                     var AC = window.AudioContext || window.webkitAudioContext;
                     var actx = new AC({ sampleRate: 16000 });
+                    var inRate = actx.sampleRate || 16000;
                     var src = actx.createMediaStreamSource(stream);
-                    var proc = actx.createScriptProcessor(4096, 1, 1);
+                    var proc = actx.createScriptProcessor(2048, 1, 1);
                     proc.onaudioprocess = function(ev) {
                         if (!liveWs || liveWs.readyState !== WebSocket.OPEN) return;
                         var f32 = ev.inputBuffer.getChannelData(0);
-                        var i16 = new Int16Array(f32.length);
-                        for (var i = 0; i < f32.length; i++) {
-                            var s = Math.max(-1, Math.min(1, f32[i]));
+                        var samples = f32;
+                        if (inRate > 16000) {
+                            var ratio = inRate / 16000;
+                            var newLen = Math.floor(f32.length / ratio);
+                            samples = new Float32Array(newLen);
+                            for (var j = 0; j < newLen; j++) samples[j] = f32[Math.floor(j * ratio)];
+                        }
+                        var i16 = new Int16Array(samples.length);
+                        for (var i = 0; i < samples.length; i++) {
+                            var s = Math.max(-1, Math.min(1, samples[i]));
                             i16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
                         }
                         try { liveWs.send(i16.buffer); } catch(e) {}
@@ -1365,7 +1379,7 @@ body.exam-focus #question-container textarea.answer-input {
                     window._pteLiveProc = proc;
                     isLiveActive = true;
                     if (liveContainer) liveContainer.style.setProperty('display', 'block', 'important');
-                    if (liveText) liveText.textContent = '🔴 Listening... speak clearly into your microphone';
+                    if (liveText) liveText.innerHTML = '<span style="color:#38bdf8;">⚡ Ultra-Fast Live STT Ready — speak now...</span>';
                 });
             };
             ws.onmessage = function(msg) {
@@ -1376,9 +1390,10 @@ body.exam-focus #question-container textarea.answer-input {
                         if (alt && alt.transcript) {
                             if (data.is_final) {
                                 liveFinalTranscript = (liveFinalTranscript + ' ' + alt.transcript).trim();
+                                if (liveText) liveText.innerHTML = '<span style="color:#6ee7b7;">🎙️ ' + escapeHtml(liveFinalTranscript) + '</span>';
+                            } else if (liveText) {
+                                liveText.innerHTML = '<span style="color:#6ee7b7;">🎙️ ' + escapeHtml(liveFinalTranscript) + '</span> <span style="color:#7dd3fc;opacity:0.85;">' + escapeHtml(alt.transcript) + '</span>';
                             }
-                            var display = data.is_final ? liveFinalTranscript : (liveFinalTranscript + ' ' + alt.transcript).trim();
-                            if (liveText && display) liveText.textContent = '🎙️ ' + display;
                         }
                     }
                 } catch(e) {}
