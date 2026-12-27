@@ -891,3 +891,39 @@ body.exam-focus #question-container textarea.answer-input,
     min-height: 145px !important;
     padding: 12px 14px !important;
 }
+
+/* ═══ CLEAN COMPACT READ ALOUD / SPEAKING CARD (ONLY QUESTION TYPE + QUESTION TEXT) ═══ */
+body.exam-focus .seltai-pte-split-wrap {
+    max-width: 980px !important;
+    grid-template-columns: 265px minmax(0, 620px) !important;
+    gap: 18px !important;
+}
+body.exam-focus #question-container,
+#question-container {
+    max-width: 620px !important;
+    padding: 12px 14px !important;
+}
+#question-container .question-card {
+    padding: 18px 20px !important;
+    min-height: auto !important;
+}
+#question-container .question-card .question-index,
+#question-container .question-card .badge-speaking,
+#question-container .question-card .record-section,
+#question-container .question-card .transcript-box,
+#live-transcript-container {
+    display: none !important;
+}
+#question-container .question-card .sw-task-title {
+    font-size: 16px !important;
+    font-weight: 900 !important;
+    color: #38bdf8 !important;
+    margin-bottom: 12px !important;
+    letter-spacing: 0.4px !important;
+}
+#question-container .question-card .prompt-text {
+    font-size: 16px !important;
+    line-height: 1.85 !important;
+    padding: 16px 18px !important;
+    margin-bottom: 0 !important;
+}
