@@ -2182,6 +2182,10 @@
                 startOverallTimer(timeLeft);
                 startQuestionTimer();
                 updateProgress();
+                const curQ = questions[currentIndex];
+                if (curQ && getPlayCount(curQ.id) === 0) {
+                    setTimeout(() => playQuestionAudio(true), 200);
+                }
             }
 
             async function loadSubscriptionStatus() {
@@ -2424,6 +2428,9 @@
                     }
                     currentIndex = 0;
                     renderQuestion(0);
+                    if (testStarted && questions[0] && getPlayCount(questions[0].id) === 0) {
+                        setTimeout(() => playQuestionAudio(true), 300);
+                    }
                     stopQuestionTimer();
                     cancelPendingAutoPlay();
                     if (overallTimerInterval) { clearInterval(overallTimerInterval); overallTimerInterval = null; }
