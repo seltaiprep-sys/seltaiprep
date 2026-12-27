@@ -1143,7 +1143,7 @@ document.addEventListener('click', function(e) {
                 if (!q) return;
                 const qid = getQuestionId(q, currentIndex);
 
-                if (questionTimeRemaining[qid] === undefined) {
+                if (questionTimeRemaining[qid] === undefined || questionTimeRemaining[qid] <= 0) {
                     const baseLimit = getBaseQuestionTimeLimit(q);
                     const adaptiveLimit = getAdaptiveQuestionTime(q, baseLimit);
                     questionTimeRemaining[qid] = adaptiveLimit;
