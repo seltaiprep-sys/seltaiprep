@@ -347,3 +347,27 @@ textarea:focus, input[type="text"]:focus, select:focus {
     font-weight: 800 !important;
     padding: 5px 14px !important;
 }
+
+/* ═══ FIX WRITE FROM DICTATION & SUMMARIZE SPOKEN TEXT INPUTS ═══ */
+.answer-input, input.answer-input, .answer-textarea, textarea.answer-textarea {
+    background: rgba(7, 11, 25, 0.95) !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 14px !important;
+    color: #ffffff !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    padding: 14px 16px !important;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.16) !important;
+}
+.answer-input::placeholder, .answer-textarea::placeholder {
+    color: #94a3b8 !important;
+}
+.answer-input:focus, .answer-textarea:focus {
+    border-color: #34d399 !important;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25) !important;
+    outline: none !important;
+}
+.q-content p {
+    color: #cbd5e1 !important;
+    font-weight: 600 !important;
+}
