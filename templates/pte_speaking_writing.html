@@ -1415,6 +1415,8 @@ body.exam-focus #question-container textarea.answer-input {
             var q = questions[currentIndex];
             if (q && (!answers[q.id] || !answers[q.id].trim())) answers[q.id] = liveFinalTranscript;
         }
+        liveFinalTranscript = '';
+        if (liveText) liveText.innerHTML = '';
         if (liveContainer) liveContainer.style.display = 'none';
     }
 
@@ -1439,6 +1441,9 @@ body.exam-focus #question-container textarea.answer-input {
 
         if (currentPhase.name === 'audio' && currentPhase.autoAudio) {
             stopAllAudio();
+        liveFinalTranscript = '';
+        if (liveText) liveText.innerHTML = '';
+        if (liveContainer) liveContainer.style.display = 'none';
             phaseTimerEl.textContent          = '🔊 Loading...';
             phaseOverlayCountdown.textContent = '🔊';
             var audioUrl = q.prompt && (q.prompt.audio_url || q.prompt.audio);
