@@ -18,9 +18,11 @@ document.addEventListener("DOMContentLoaded", function() {
         }).observe(el, { attributes: true, attributeFilter: ["style", "class"] });
     });
 
-    var qc = document.getElementById("qc");
-    var nav = document.getElementById("nav-buttons");
-    if (qc && !document.getElementById("seltai-elena-left-card")) {
+    var mainBox = document.getElementById("qc") || document.getElementById("question-container");
+    var nav = document.getElementById("nav-buttons") || document.querySelector(".nav-buttons");
+    var isSW = !!document.getElementById("question-container");
+
+    if (mainBox && !document.getElementById("seltai-elena-left-card")) {
         var splitWrap = document.createElement("div");
         splitWrap.className = "seltai-pte-split-wrap";
 
@@ -28,6 +30,20 @@ document.addEventListener("DOMContentLoaded", function() {
         for (var i = 0; i < 18; i++) {
             waves += '<span style="animation-delay:' + ((i % 6) * 0.11).toFixed(2) + 's"></span>';
         }
+
+        var metricsHtml = isSW
+            ? '<div class="seltai-elena-metric"><span style="color:#94a3b8;font-weight:700;">ORAL FLUENCY</span><strong style="color:#38bdf8;font-size:14px;">86 / 90</strong></div>' +
+              '<div class="seltai-elena-metric"><span style="color:#94a3b8;font-weight:700;">PRONUNCIATION</span><strong style="color:#34d399;font-size:14px;">88 / 90</strong></div>' +
+              '<div class="seltai-elena-metric"><span style="color:#94a3b8;font-weight:700;">AI ENGINE</span><strong style="color:#a78bfa;font-size:12px;">LIVE NEURAL MIC</strong></div>'
+            : '<div class="seltai-elena-metric"><span style="color:#94a3b8;font-weight:700;">AUDIO FOCUS</span><strong style="color:#38bdf8;font-size:14px;">96%</strong></div>' +
+              '<div class="seltai-elena-metric"><span style="color:#94a3b8;font-weight:700;">ACCURACY TARGET</span><strong style="color:#a78bfa;font-size:14px;">91%</strong></div>' +
+              '<div class="seltai-elena-metric"><span style="color:#94a3b8;font-weight:700;">AUDIO SPEED</span>' +
+                  '<div class="seltai-speed-pills">' +
+                      '<button type="button" onclick="seltaiSetPteSpeed(0.8,this)">0.8x</button>' +
+                      '<button type="button" class="active" onclick="seltaiSetPteSpeed(1.0,this)">1.0x</button>' +
+                      '<button type="button" onclick="seltaiSetPteSpeed(1.2,this)">1.2x</button>' +
+                  '</div>' +
+              '</div>';
 
         var leftCard = document.createElement("div");
         leftCard.id = "seltai-elena-left-card";
@@ -43,25 +59,16 @@ document.addEventListener("DOMContentLoaded", function() {
                 '<div style="font-size:10.5px;font-weight:700;color:#7dd3fc;margin-top:6px;">● Real-Time 3D Neural Examiner</div>' +
             '</div>' +
             '<div class="seltai-elena-wave-strip">' + waves + '</div>' +
-            '<div class="seltai-elena-metric"><span style="color:#94a3b8;font-weight:700;">AUDIO FOCUS</span><strong style="color:#38bdf8;font-size:14px;">96%</strong></div>' +
-            '<div class="seltai-elena-metric"><span style="color:#94a3b8;font-weight:700;">ACCURACY TARGET</span><strong style="color:#a78bfa;font-size:14px;">91%</strong></div>' +
-            '<div class="seltai-elena-metric"><span style="color:#94a3b8;font-weight:700;">AUDIO SPEED</span>' +
-                '<div class="seltai-speed-pills">' +
-                    '<button type="button" onclick="seltaiSetPteSpeed(0.8,this)">0.8x</button>' +
-                    '<button type="button" class="active" onclick="seltaiSetPteSpeed(1.0,this)">1.0x</button>' +
-                    '<button type="button" onclick="seltaiSetPteSpeed(1.2,this)">1.2x</button>' +
-                '</div>' +
-            '</div>';
+            metricsHtml;
 
         var rightCol = document.createElement("div");
         rightCol.style.minWidth = "0";
-        qc.parentNode.insertBefore(splitWrap, qc);
-        rightCol.appendChild(qc);
-        if (nav) rightCol.appendChild(nav);
+        mainBox.parentNode.insertBefore(splitWrap, mainBox);
+        rightCol.appendChild(mainBox);
+        if (nav && nav.parentNode === splitWrap.parentNode) rightCol.appendChild(nav);
         splitWrap.appendChild(leftCard);
         splitWrap.appendChild(rightCol);
 
-        // Load real Three.js 3D Dr. Elena model (/static/models/female_english.glb)
         var modScript = document.createElement("script");
         modScript.type = "module";
         modScript.textContent = `
@@ -128,11 +135,16 @@ document.addEventListener("DOMContentLoaded", function() {
 
     setInterval(function() {
         var btn = document.querySelector(".audio-player .play-btn");
+        var recActive = document.querySelector(".record-section.active");
         var card = document.getElementById("seltai-elena-left-card");
         var st = document.getElementById("elena-live-status");
-        if (!btn || !card) return;
-        var playing = btn.classList.contains("playing");
-        card.classList.toggle("is-speaking", playing);
-        if (st) st.textContent = playing ? "STATUS: PLAYING AUDIO" : "STATUS: READY";
+        if (!card) return;
+        var active = (btn && btn.classList.contains("playing")) || !!recActive;
+        card.classList.toggle("is-speaking", active);
+        if (st) {
+            if (recActive) st.textContent = "STATUS: LISTENING TO YOU";
+            else if (btn && btn.classList.contains("playing")) st.textContent = "STATUS: PLAYING AUDIO";
+            else st.textContent = "STATUS: READY";
+        }
     }, 250);
 });
