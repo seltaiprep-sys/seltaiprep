@@ -1,0 +1,161 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   SELTAI PREP — PTE ACADEMIC 3D DARK HOLOGRAPHIC STUDIO THEME
+   Applies cleanly across Start Hub, Live Exam & AI Score Report (/90)
+   ═══════════════════════════════════════════════════════════════════════ */
+body {
+    background:
+        radial-gradient(circle at 18% 18%, rgba(99, 102, 241, 0.34) 0%, transparent 46%),
+        radial-gradient(circle at 82% 22%, rgba(56, 189, 248, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 75% 85%, rgba(16, 185, 129, 0.18) 0%, transparent 48%),
+        linear-gradient(145deg, #070b19 0%, #111633 52%, #091224 100%) !important;
+    color: #f8fafc !important;
+    min-height: 100vh !important;
+}
+
+/* 1. TOP NAVBAR */
+.header, .pte-header, header {
+    background: rgba(9, 14, 30, 0.84) !important;
+    backdrop-filter: blur(24px) saturate(160%) !important;
+    border-bottom: 1px solid rgba(129, 140, 248, 0.28) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+    color: #ffffff !important;
+}
+.header h1, .pte-header h1, header h1 { color: #ffffff !important; font-weight: 900 !important; }
+.header p, .pte-header p, header p { color: #38bdf8 !important; }
+.header a, .pte-header a, header a { border-radius: 999px !important; }
+
+/* 2. START / HUB OVERLAY & MODULE CARDS */
+#start-overlay, .start-card, .module-card, .task-card, .pte-card, .card, .panel, .container > div {
+    color: #f8fafc !important;
+}
+#start-overlay {
+    background: radial-gradient(circle at 25% 20%, rgba(99, 102, 241, 0.32), rgba(7, 11, 25, 0.96)) !important;
+    backdrop-filter: blur(22px) !important;
+}
+.start-box, .start-modal, .start-content, #start-overlay > div {
+    background: linear-gradient(160deg, rgba(17, 24, 39, 0.92) 0%, rgba(15, 23, 42, 0.95) 100%) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.38) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 26px 68px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    color: #f8fafc !important;
+}
+
+/* Dashboard & Practice Hub 3D Cards */
+.module-card, .skill-card, .type-card, .stat-card, .dashboard-card {
+    background: linear-gradient(160deg, rgba(30, 41, 59, 0.82) 0%, rgba(15, 23, 42, 0.92) 100%) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.30) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45) !important;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+.module-card:hover, .skill-card:hover, .type-card:hover, .stat-card:hover {
+    transform: translateY(-5px) scale(1.015) !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 24px 54px rgba(56, 189, 248, 0.26) !important;
+}
+
+/* 3. LIVE EXAM STUDIO CARDS & QUESTION CONTAINERS */
+#test-screen, #test-content, .test-container, .question-container, .question-card, .question-box, .passage-box, .audio-card, .recorder-box {
+    background: linear-gradient(165deg, rgba(17, 24, 39, 0.90) 0%, rgba(15, 23, 42, 0.95) 100%) !important;
+    backdrop-filter: blur(24px) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.32) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 22px 56px rgba(0, 0, 0, 0.52) !important;
+    color: #f8fafc !important;
+}
+.question-text, .passage-text, .prompt-text, .transcript-text {
+    color: #ffffff !important;
+    line-height: 1.78 !important;
+}
+
+/* Interactive Inputs, Textareas, Blanks & Option Pills */
+textarea, input[type="text"], select {
+    background: rgba(9, 13, 28, 0.92) !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 12px !important;
+    color: #f8fafc !important;
+    font-weight: 600 !important;
+}
+textarea:focus, input[type="text"]:focus, select:focus {
+    border-color: #a78bfa !important;
+    box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.28) !important;
+    outline: none !important;
+}
+.option-item, .mcq-option, .choice-item, .reorder-item, .word-token {
+    background: rgba(30, 41, 59, 0.78) !important;
+    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    border-radius: 12px !important;
+    color: #f8fafc !important;
+    transition: all 0.2s ease !important;
+}
+.option-item:hover, .mcq-option:hover, .choice-item:hover, .reorder-item:hover, .word-token:hover {
+    background: rgba(99, 102, 241, 0.30) !important;
+    border-color: #38bdf8 !important;
+}
+.word-token.selected, .word-token.highlighted {
+    background: rgba(244, 63, 94, 0.32) !important;
+    border-color: #fb7185 !important;
+    color: #fecdd3 !important;
+}
+
+/* Primary Buttons */
+.btn-primary, .btn-start, .btn-submit, .submit-btn, .record-btn {
+    background: linear-gradient(90deg, #6366f1 0%, #3b82f6 55%, #10b981 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 14px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 10px 26px rgba(99, 102, 241, 0.42) !important;
+}
+
+/* Dr. Elena 3D AI Examiner Banner Strip */
+.seltai-pte-elena-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: linear-gradient(90deg, rgba(30, 27, 75, 0.88), rgba(14, 116, 144, 0.52));
+    border: 1.5px solid rgba(56, 189, 248, 0.42);
+    border-radius: 18px;
+    padding: 12px 18px;
+    margin: 12px auto;
+    max-width: 1280px;
+}
+.seltai-pte-waves {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+}
+.seltai-pte-waves span {
+    display: inline-block;
+    width: 3.5px;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #38bdf8, #34d399);
+    animation: pteWavePulse 0.95s ease-in-out infinite;
+}
+@keyframes pteWavePulse {
+    0%, 100% { height: 5px; opacity: 0.55; }
+    50%      { height: 22px; opacity: 1; }
+}
+
+/* 4. PTE AI SCORE REPORT (/90) & QUESTION-BY-QUESTION REVIEW */
+#results, #results-screen, .results-container, .results-card {
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.94), rgba(17, 24, 39, 0.96)) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.40) !important;
+    border-radius: 24px !important;
+    color: #f8fafc !important;
+}
+#results h2, #results h3, #results-screen h2, #results-screen h3 { color: #38bdf8 !important; }
+#results p, #results li, #results div, #results-screen p, #results-screen li, #results-screen div {
+    color: #f1f5f9 !important;
+}
+.review-item, .answer-card, .result-row, .score-breakdown-item {
+    background: rgba(30, 41, 59, 0.82) !important;
+    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    border-radius: 14px !important;
+    padding: 14px 16px !important;
+    margin-bottom: 10px !important;
+}
