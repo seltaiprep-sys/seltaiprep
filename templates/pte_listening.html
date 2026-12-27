@@ -1086,7 +1086,10 @@
                     updateAudioPlayCountDisplay(qid);
                     setTimeout(() => { btn.textContent = '▶'; }, 3000);
                 };
-                window.speechSynthesis.speak(utt);
+                try { window.speechSynthesis.resume(); } catch(e) {}
+                setTimeout(function() {
+                    try { window.speechSynthesis.speak(utt); } catch(e) {}
+                }, 80);
             }
 
             function stopAudio() {
