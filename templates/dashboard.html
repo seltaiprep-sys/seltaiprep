@@ -1487,11 +1487,12 @@ body {
 
         {% endif %}
 
-            <!-- Full Test Card (hidden for UKVI) -->
+            <!-- Full Mock Test with AI Card (hidden for UKVI) -->
             {% if selected_module != 'ukvi' %}
-            <div class="full-test-card" id="full-test-card">
-                <h4>📝 Full {{ selected_module.upper() }} Test</h4>
-                <p>Complete all sections in one sitting · Get a full band score</p>
+            <div class="full-test-card" id="full-test-card" style="background: linear-gradient(145deg, rgba(17, 24, 39, 0.95) 0%, rgba(30, 27, 75, 0.92) 55%, rgba(15, 23, 42, 0.98) 100%) !important; border: 1.5px solid rgba(56, 189, 248, 0.45) !important; border-radius: 22px !important; padding: 26px 28px !important; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5) !important; color: #ffffff !important;">
+                <div style="display:inline-block;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#7dd3fc;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:0.6px;margin-bottom:8px;">🤖 AI EXAMINER SIMULATION</div>
+                <h4 style="color:#ffffff !important;font-size:21px !important;font-weight:900 !important;">🤖 Mock Test with AI ({{ selected_module.upper() }})</h4>
+                <p style="color:#cbd5e1 !important;font-size:14px !important;">Complete all sections in one sitting with Dr. Elena 3D AI Examiner · Instant Full Score Report</p>
                 <div class="full-test-btn-wrapper">
                     {% if selected_module == 'ielts' %}
                         {% set has_sub = module_status.has_subscription %}
@@ -1500,14 +1501,14 @@ body {
                             {% set free_remaining = free_remaining + (data.free_limit - data.free_used) %}
                         {% endfor %}
                         {% set locked = not has_sub and free_remaining <= 0 %}
-                        <a href="/ielts-full-test" class="btn-full-test {% if locked %}locked{% endif %}" id="full-test-btn">Start Full Test →</a>
+                        <a href="/ielts-full-test" class="btn-full-test {% if locked %}locked{% endif %}" id="full-test-btn">Start Mock Test with AI →</a>
                         <span class="lock-icon {% if locked %}visible{% endif %}" id="lock-icon">🔒</span>
                         <div class="subscription-warning {% if locked %}visible{% endif %}" id="subscription-warning">
                             ⚠️ Free tests exhausted. <a href="{{ url_for('subscription_page', module=selected_module) }}">Subscribe</a> to unlock.
                         </div>
                     {% elif selected_module == 'pte' %}
                         {% set pte_locked = (not module_status.has_subscription) and (module_status.free_tests_remaining <= 0) %}
-                        <a href="/pte/real-test" class="btn-full-test {% if pte_locked %}locked{% endif %}" id="full-test-btn">Start Full Test →</a>
+                        <a href="/pte/real-test" class="btn-full-test {% if pte_locked %}locked{% endif %}" id="full-test-btn">Start Mock Test with AI →</a>
                         <span class="lock-icon {% if pte_locked %}visible{% endif %}" id="lock-icon">🔒</span>
                         <div class="subscription-warning {% if pte_locked %}visible{% endif %}" id="subscription-warning">
                             ⚠️ Free tests exhausted. <a href="{{ url_for('subscription_page', module=selected_module) }}">Subscribe</a> to unlock.
