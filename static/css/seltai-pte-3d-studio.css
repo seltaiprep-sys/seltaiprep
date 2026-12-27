@@ -569,3 +569,51 @@ textarea:focus, input[type="text"]:focus, select:focus {
 .review-header h2 {
     color: #ffffff !important;
 }
+
+/* ═══ PTE READING TEST GENERATION LOADING (#loading) & TEST CARD 3D UPGRADE ═══ */
+#loading,
+.loading,
+.test-card {
+    background: linear-gradient(155deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 27, 75, 0.92) 60%, rgba(9, 13, 28, 0.98) 100%) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 26px 68px rgba(0, 0, 0, 0.65), 0 0 36px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    color: #f8fafc !important;
+}
+#loading .spinner,
+.loading .spinner {
+    width: 58px !important;
+    height: 58px !important;
+    border: 4px solid rgba(56, 189, 248, 0.18) !important;
+    border-top-color: #38bdf8 !important;
+    border-right-color: #a78bfa !important;
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.45) !important;
+    margin: 20px auto !important;
+}
+#loading p,
+.loading p {
+    color: #e0f2fe !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+}
+.timer-bar {
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.94), rgba(30, 27, 75, 0.88)) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.36) !important;
+    border-radius: 16px !important;
+    padding: 12px 18px !important;
+    color: #ffffff !important;
+}
+.timer-bar .timer,
+.timer-bar .q-timer {
+    background: rgba(9, 13, 28, 0.92) !important;
+    border: 1px solid #38bdf8 !important;
+    color: #7dd3fc !important;
+    border-radius: 999px !important;
+    padding: 5px 14px !important;
+}
+#section-scores > div {
+    background: rgba(30, 41, 59, 0.85) !important;
+    border: 1px solid rgba(129, 140, 248, 0.32) !important;
+    border-radius: 14px !important;
+    color: #f8fafc !important;
+}
