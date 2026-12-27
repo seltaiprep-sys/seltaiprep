@@ -1608,8 +1608,8 @@ document.addEventListener('click', function(e) {
                     if (i < blanks.length) {
                         const blankId = questionId + '_' + i;
                         const saved = userAnswers[blankId] || '';
-                        html += `<span style="font-weight:700;color:#003d6b;">${i+1}.</span>`;
-                        html += `<span class="blank-placeholder ${saved ? 'filled' : ''}" data-qid="${qidEsc}" data-bid="${escapeHtml(String(blankId))}" data-bidx="${i}" title="Click to remove this word">${escapeHtml(saved || '______')}</span>`;
+                        html += `<span style="font-weight:800;color:#38bdf8;margin-right:3px;">${i+1}.</span>`;
+                        html += `<span class="blank-placeholder ${saved ? 'filled' : ''}" data-qid="${qidEsc}" data-bid="${escapeHtml(String(blankId))}" data-bidx="${i}" title="Click to remove this word">${saved ? escapeHtml(saved) : '&nbsp;'}</span>`;
                     }
                 });
                 html += `</div>`;
