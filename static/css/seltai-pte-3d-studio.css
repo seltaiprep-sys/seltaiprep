@@ -858,3 +858,36 @@ body.exam-focus #question-container textarea.answer-input,
     border-radius: 16px !important;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 20px rgba(56, 189, 248, 0.3) !important;
 }
+
+/* ═══ COMPACT CENTER QUESTION CARD & 3D EXAMINER PORTRAIT FRAMING ═══ */
+body.exam-focus .seltai-pte-split-wrap,
+.seltai-pte-split-wrap {
+    max-width: 1120px !important;
+    margin: 10px auto !important;
+    grid-template-columns: 275px minmax(0, 720px) !important;
+    justify-content: center !important;
+    gap: 18px !important;
+}
+body.exam-focus #question-container,
+#question-container,
+#qc {
+    max-width: 720px !important;
+    padding: 16px 20px !important;
+}
+#question-container .question-card,
+#qc .question-card {
+    padding: 18px 20px !important;
+}
+.image-container {
+    padding: 12px !important;
+    margin: 10px 0 !important;
+}
+.image-container img {
+    max-height: 235px !important;
+}
+#question-container textarea.answer-input,
+body.exam-focus #question-container textarea.answer-input,
+#question-container .answer-textarea {
+    min-height: 145px !important;
+    padding: 12px 14px !important;
+}
