@@ -269,3 +269,40 @@ textarea:focus, input[type="text"]:focus, select:focus {
     background: linear-gradient(135deg, #059669 0%, #0284c7 100%) !important;
     border-color: #6ee7b7 !important;
 }
+
+/* ═══ HIGH-SPECIFICITY OVERRIDE FOR .q-content .prompt-text & .inline-select ═══ */
+#qc .q-content .prompt-text,
+.q-content .prompt-text,
+#qc .q-content .passage-box,
+.q-content .passage-box {
+    background: rgba(9, 14, 30, 0.94) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.42) !important;
+    border-left: 4px solid #38bdf8 !important;
+    border-radius: 16px !important;
+    padding: 18px 20px !important;
+    color: #ffffff !important;
+    font-size: 16px !important;
+    line-height: 2.1 !important;
+}
+#qc .q-content .instruction-text,
+.q-content .instruction-text {
+    background: rgba(30, 41, 59, 0.88) !important;
+    border-left: 4px solid #38bdf8 !important;
+    color: #e0f2fe !important;
+}
+#qc .q-content .prompt-text .inline-select,
+.q-content .prompt-text .inline-select {
+    background: linear-gradient(135deg, #1e1b4b, #0f172a) !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 10px !important;
+    color: #38bdf8 !important;
+    font-weight: 800 !important;
+    padding: 4px 12px !important;
+    margin: 0 5px !important;
+}
+#qc .q-content .prompt-text .inline-select.has-value,
+.q-content .prompt-text .inline-select.has-value {
+    background: linear-gradient(135deg, #064e3b, #0f172a) !important;
+    border-color: #34d399 !important;
+    color: #6ee7b7 !important;
+}
