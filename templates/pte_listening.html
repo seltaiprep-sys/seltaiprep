@@ -2180,6 +2180,13 @@
                 if (testStarted) return;
                 if (!testLoaded || questions.length === 0) return;
                 testStarted = true;
+                try {
+                    audioPlayer.muted = true;
+                    const up = audioPlayer.play();
+                    if (up && up.catch) up.catch(() => {});
+                    audioPlayer.pause();
+                    audioPlayer.muted = false;
+                } catch(e) {}
 
                 if (!totalExamTime || totalExamTime <= 0) {
                     totalExamTime = calculateTotalExamTime();
