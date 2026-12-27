@@ -1376,34 +1376,38 @@ body.exam-focus #question-container textarea.answer-input {
                 ws.onerror = function() { isLiveActive = false; };
             })
             .catch(function(e) {
-                var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-                if (!SR) return;
-                try {
-                    var recog = new SR();
-                    recog.continuous = true;
-                    recog.interimResults = true;
-                    recog.lang = 'en-US';
-                    window._pteBrowserRecog = recog;
-                    isLiveActive = true;
-                    if (liveContainer) liveContainer.style.display = 'block';
-                    if (liveText) liveText.textContent = '🔴 Listening... speak clearly';
-                    recog.onresult = function(ev) {
-                        var interim = '', finalTxt = '';
-                        for (var i = 0; i < ev.results.length; i++) {
-                            if (ev.results[i].isFinal) finalTxt += ev.results[i][0].transcript + ' ';
-                            else interim += ev.results[i][0].transcript;
+                isLiveActive = true;
+                if (liveContainer) liveContainer.style.setProperty('display', 'block', 'important');
+                if (liveText) liveText.textContent = '🔴 Listening... speak clearly into your microphone';
+                if (window._pteLiveChunkTimer) clearInterval(window._pteLiveChunkTimer);
+                var lastSentLen = 0;
+                window._pteLiveChunkTimer = setInterval(function() {
+                    if (!isRecording || !recordingChunks || recordingChunks.length === 0) return;
+                    if (recordingChunks.length === lastSentLen) return;
+                    lastSentLen = recordingChunks.length;
+                    var partialBlob = new Blob(recordingChunks, { type: 'audio/webm' });
+                    if (partialBlob.size < 1800) return;
+                    var fd = new FormData();
+                    fd.append('audio', partialBlob, 'live.webm');
+                    fetch('/api/pte/transcribe', {
+                        method: 'POST',
+                        headers: { 'X-CSRF-Token': getCsrfToken() },
+                        body: fd
+                    })
+                    .then(function(r) { return r.ok ? r.json() : null; })
+                    .then(function(res) {
+                        if (res && res.transcript && res.transcript.trim()) {
+                            liveFinalTranscript = res.transcript.trim();
+                            if (liveText) liveText.textContent = '🎙️ ' + liveFinalTranscript;
                         }
-                        if (finalTxt.trim()) liveFinalTranscript = finalTxt.trim();
-                        if (liveText) liveText.textContent = (liveFinalTranscript + ' ' + interim).trim() || '🔴 Listening...';
-                    };
-                    recog.onerror = function() {};
-                    recog.start();
-                } catch(err2) {}
+                    })
+                    .catch(function() {});
+                }, 2200);
             });
     }
 
     function stopLiveTranscription() {
-        try { if (window._pteBrowserRecog) { window._pteBrowserRecog.stop(); window._pteBrowserRecog = null; } } catch(e) {}
+        if (window._pteLiveChunkTimer) { clearInterval(window._pteLiveChunkTimer); window._pteLiveChunkTimer = null; }
         try { if (liveMediaRecorder) liveMediaRecorder.stop(); } catch(e) {}
         try { if (liveWs) liveWs.close(); } catch(e) {}
         liveMediaRecorder = null; liveWs = null; isLiveActive = false;

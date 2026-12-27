@@ -968,3 +968,10 @@ body.exam-focus #question-container,
     font-weight: 700 !important;
     line-height: 1.65 !important;
 }
+
+/* ═══ FORCE VISIBLE LIVE TRANSCRIPT CONTAINER WHEN ACTIVE ═══ */
+#live-transcript-container[style*="block"] {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
