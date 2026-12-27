@@ -1058,7 +1058,133 @@ body {
 .holo-milestone-item { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #e2e8f0; padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 .holo-milestone-item:last-child { border-bottom: none; }
 </style>
+<style id="seltai-dark-auth-studio">
+/* ═══ ZERO-WHITENESS MIDNIGHT HOLOGRAPHIC GLASS LOGIN & REGISTER STUDIO ═══ */
+#auth-container {
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.95) 0%, rgba(9, 13, 28, 0.98) 100%) !important;
+    backdrop-filter: blur(28px) saturate(170%) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.42) !important;
+    border-radius: 26px !important;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.78), 0 0 38px rgba(99, 102, 241, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    color: #f8fafc !important;
+}
+#auth-container .auth-header {
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22) !important;
+}
+#auth-container .auth-header h2,
+#auth-container h3 {
+    color: #ffffff !important;
+    font-weight: 900 !important;
+}
+#auth-container p,
+#auth-container label,
+#auth-container .form-group label,
+#auth-container small {
+    color: #cbd5e1 !important;
+}
+
+/* Back to Modules Button */
+#auth-container #back-to-modules,
+#auth-container .back-btn {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(148, 163, 184, 0.3) !important;
+    color: #7dd3fc !important;
+    border-radius: 999px !important;
+    padding: 6px 14px !important;
+}
+
+/* Sign In / Register Tab Switcher */
+#auth-container .auth-tabs,
+#auth-container .tabs {
+    background: rgba(15, 23, 42, 0.85) !important;
+    border: 1px solid rgba(129, 140, 248, 0.28) !important;
+    border-radius: 14px !important;
+    padding: 4px !important;
+}
+#auth-container .tab-btn,
+#auth-container .auth-tab {
+    background: transparent !important;
+    color: #94a3b8 !important;
+    border-radius: 10px !important;
+    font-weight: 800 !important;
+}
+#auth-container .tab-btn.active,
+#auth-container .auth-tab.active {
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 16px rgba(14, 165, 233, 0.4) !important;
+}
+
+/* Google Sign-In Dark Glass Button */
+#auth-container a[href*="google"],
+#auth-container .google-btn {
+    background: rgba(30, 41, 59, 0.88) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.38) !important;
+    color: #f8fafc !important;
+    border-radius: 14px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35) !important;
+}
+#auth-container a[href*="google"]:hover,
+#auth-container .google-btn:hover {
+    background: rgba(51, 65, 85, 0.95) !important;
+    border-color: #38bdf8 !important;
+}
+
+/* Divider ("or sign in with email") */
+#auth-container .divider span,
+#auth-container .or-divider span {
+    background: #0d1326 !important;
+    color: #94a3b8 !important;
+    padding: 0 12px !important;
+}
+#auth-container .divider::before,
+#auth-container .divider::after,
+#auth-container .or-divider::before,
+#auth-container .or-divider::after {
+    background: rgba(148, 163, 184, 0.22) !important;
+}
+
+/* Deep Dark Input Fields with Neon Cyan Focus Ring */
+#auth-container input[type="text"],
+#auth-container input[type="password"],
+#auth-container input[type="email"],
+#auth-container input[type="number"] {
+    background: rgba(7, 11, 25, 0.92) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.38) !important;
+    border-radius: 13px !important;
+    color: #ffffff !important;
+    font-size: 14.5px !important;
+    padding: 12px 14px !important;
+}
+#auth-container input::placeholder {
+    color: #64748b !important;
+}
+#auth-container input:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
+    outline: none !important;
+}
+
+/* Primary Submit / Send Code / Verify Buttons */
+#auth-container button[type="submit"],
+#auth-container .submit-btn,
+#auth-container #reg-send-otp-btn,
+#auth-container #reg-verify-btn {
+    background: linear-gradient(90deg, #6366f1 0%, #3b82f6 55%, #10b981 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 14px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 10px 28px rgba(99, 102, 241, 0.45) !important;
+}
+#auth-container a[id*="forgot"],
+#auth-container .forgot-link {
+    color: #38bdf8 !important;
+}
+</style>
 </head>
+
 
 
 <body>
