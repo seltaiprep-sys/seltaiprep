@@ -927,3 +927,25 @@ body.exam-focus #question-container,
     padding: 16px 18px !important;
     margin-bottom: 0 !important;
 }
+
+/* ═══ TRANSPARENT QUESTION CARD & PROMPT TEXT BACKGROUND ═══ */
+body.exam-focus #question-container,
+#question-container,
+#question-container .question-card,
+#question-container .question-card .prompt-text,
+#qc .question-card {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+#question-container .question-card {
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+    border-radius: 18px !important;
+}
+#question-container .question-card .prompt-text {
+    border: none !important;
+    border-left: 3px solid #38bdf8 !important;
+    border-radius: 0 !important;
+    padding: 8px 14px !important;
+    color: #ffffff !important;
+}
