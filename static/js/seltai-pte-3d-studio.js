@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", function() {
-    // 1) Auto-scroll to top whenever PTE Results Screen (#results or #results-screen) opens
     ["results", "results-screen"].forEach(function(id) {
         var el = document.getElementById(id);
         if (!el) return;
@@ -12,7 +11,6 @@ document.addEventListener("DOMContentLoaded", function() {
         }).observe(el, { attributes: true, attributeFilter: ["style", "class"] });
     });
 
-    // 2) Attach Live Soundwave Visualizer beside Dr. Elena without touching #audio-btn text/click
     function syncElenaSoundwave() {
         document.querySelectorAll(".audio-player").forEach(function(player) {
             var btn = player.querySelector(".play-btn");
@@ -27,15 +25,8 @@ document.addEventListener("DOMContentLoaded", function() {
                 wb.innerHTML = bars;
                 btn.insertAdjacentElement("afterend", wb);
             }
-            if (btn.classList.contains("playing")) {
-                player.classList.add("is-speaking");
-            } else {
-                player.classList.remove("is-speaking");
-            }
+            player.classList.toggle("is-speaking", btn.classList.contains("playing"));
         });
     }
-    syncElenaSoundwave();
-    new MutationObserver(syncElenaSoundwave).observe(document.body, {
-        childList: true, subtree: true, attributes: true, attributeFilter: ["class"]
-    });
+    setInterval(syncElenaSoundwave, 300);
 });
