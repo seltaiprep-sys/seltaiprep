@@ -865,7 +865,6 @@
             }
             function incrementPlayCount(qid) {
                 audioPlayCounts[qid] = (audioPlayCounts[qid] || 0) + 1;
-                saveAudioPlayCounts();
                 updateAudioPlayCountDisplay(qid);
             }
 
@@ -873,8 +872,7 @@
                 if (!qid) return;
                 if ((audioPlayCounts[qid] || 0) > 0) {
                     audioPlayCounts[qid]--;
-                    saveAudioPlayCounts();
-                    updateAudioPlayCountDisplay(qid);
+                        updateAudioPlayCountDisplay(qid);
                 }
             }
 
@@ -888,7 +886,7 @@
                 const qid = q.id;
                 const maxPlays = getMaxPlaysForQid(qid);
 
-                if (isAudioPlaying && currentAudioUrl === q.audio_url) {
+                if (!isAuto && isAudioPlaying && currentAudioUrl === q.audio_url) {
                     audioPlayer.pause();
                     isAudioPlaying = false;
                     btn.textContent = '▶';
@@ -1304,16 +1302,7 @@
                 if (testStarted) startQuestionTimer();
                 updateProgress();
 
-                if (testStarted && !autoSubmitting && q.audio_url && playsLeft > 0) {
-                    const loadedIndex = index;
-                    autoPlayTimeoutId = setTimeout(() => {
-                        autoPlayTimeoutId = null;
-                        if (autoSubmitting) return;
-                        if (currentIndex !== loadedIndex) return;
-                        if (getPlayCount(qid) >= getMaxPlaysForIndex(loadedIndex)) return;
-                        playQuestionAudio(true);
-                    }, AUTO_PLAY_DELAY_MS);
-                }
+                // Immediate playback handled cleanly by startTest() / nextQ() without delayed self-pause
             }
 
             const distractorPool = [
@@ -2105,7 +2094,7 @@
                     testId = resumedTestId;
                 }
                 sessionId = data.session_id ?? null;
-                loadAudioPlayCounts();
+                audioPlayCounts = {};
 
                 if (data.answers_so_far) Object.assign(userAnswers, data.answers_so_far);
                 restoreDraft();
