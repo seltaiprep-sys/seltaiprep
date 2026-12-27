@@ -1375,10 +1375,35 @@ body.exam-focus #question-container textarea.answer-input {
                 ws.onclose = function() { isLiveActive = false; };
                 ws.onerror = function() { isLiveActive = false; };
             })
-            .catch(function(e) { console.warn('Live transcript unavailable'); });
+            .catch(function(e) {
+                var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SR) return;
+                try {
+                    var recog = new SR();
+                    recog.continuous = true;
+                    recog.interimResults = true;
+                    recog.lang = 'en-US';
+                    window._pteBrowserRecog = recog;
+                    isLiveActive = true;
+                    if (liveContainer) liveContainer.style.display = 'block';
+                    if (liveText) liveText.textContent = '🔴 Listening... speak clearly';
+                    recog.onresult = function(ev) {
+                        var interim = '', finalTxt = '';
+                        for (var i = 0; i < ev.results.length; i++) {
+                            if (ev.results[i].isFinal) finalTxt += ev.results[i][0].transcript + ' ';
+                            else interim += ev.results[i][0].transcript;
+                        }
+                        if (finalTxt.trim()) liveFinalTranscript = finalTxt.trim();
+                        if (liveText) liveText.textContent = (liveFinalTranscript + ' ' + interim).trim() || '🔴 Listening...';
+                    };
+                    recog.onerror = function() {};
+                    recog.start();
+                } catch(err2) {}
+            });
     }
 
     function stopLiveTranscription() {
+        try { if (window._pteBrowserRecog) { window._pteBrowserRecog.stop(); window._pteBrowserRecog = null; } } catch(e) {}
         try { if (liveMediaRecorder) liveMediaRecorder.stop(); } catch(e) {}
         try { if (liveWs) liveWs.close(); } catch(e) {}
         liveMediaRecorder = null; liveWs = null; isLiveActive = false;

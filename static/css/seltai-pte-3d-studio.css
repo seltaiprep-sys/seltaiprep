@@ -949,3 +949,22 @@ body.exam-focus #question-container,
     padding: 8px 14px !important;
     color: #ffffff !important;
 }
+
+/* ═══ ENABLE & STYLE LIVE TRANSCRIPT BOX IN PTE SPEAKING & WRITING ═══ */
+#live-transcript-container {
+    display: none;
+    background: linear-gradient(145deg, rgba(9, 14, 30, 0.96), rgba(30, 27, 75, 0.90)) !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 16px !important;
+    padding: 14px 18px !important;
+    margin: 12px auto !important;
+    max-width: 620px !important;
+    color: #ffffff !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 20px rgba(56, 189, 248, 0.25) !important;
+}
+#live-transcript-text {
+    color: #6ee7b7 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 1.65 !important;
+}
