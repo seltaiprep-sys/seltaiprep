@@ -847,8 +847,25 @@
                 }
             }
 
+            function getPlayCountsStorageKey() {
+                const sid = sessionId || testId || "default";
+                return "pte_l_plays_" + USER_ID + "_" + sid;
+            }
+            function saveAudioPlayCounts() {
+                try { localStorage.setItem(getPlayCountsStorageKey(), JSON.stringify(audioPlayCounts)); } catch(e) {}
+            }
+            function loadAudioPlayCounts() {
+                try {
+                    const raw = localStorage.getItem(getPlayCountsStorageKey());
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === "object") audioPlayCounts = Object.assign({}, parsed, audioPlayCounts);
+                    }
+                } catch(e) {}
+            }
             function incrementPlayCount(qid) {
                 audioPlayCounts[qid] = (audioPlayCounts[qid] || 0) + 1;
+                saveAudioPlayCounts();
                 updateAudioPlayCountDisplay(qid);
             }
 
@@ -856,6 +873,7 @@
                 if (!qid) return;
                 if ((audioPlayCounts[qid] || 0) > 0) {
                     audioPlayCounts[qid]--;
+                    saveAudioPlayCounts();
                     updateAudioPlayCountDisplay(qid);
                 }
             }
@@ -2067,6 +2085,7 @@
                     testId = resumedTestId;
                 }
                 sessionId = data.session_id ?? null;
+                loadAudioPlayCounts();
 
                 if (data.answers_so_far) Object.assign(userAnswers, data.answers_so_far);
                 restoreDraft();
