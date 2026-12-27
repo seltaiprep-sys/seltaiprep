@@ -1,0 +1,109 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   SELTAI PREP — UKVI / US / AUS / CAN 3D AI VISA INTERVIEW STUDIO UI
+   Applies across Dashboard, Live 3D Visa Interview & Credibility Report
+   ═══════════════════════════════════════════════════════════════════════ */
+body {
+    background:
+        radial-gradient(circle at 18% 18%, rgba(99, 102, 241, 0.34) 0%, transparent 46%),
+        radial-gradient(circle at 82% 22%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 75% 85%, rgba(56, 189, 248, 0.20) 0%, transparent 48%),
+        linear-gradient(145deg, #070b19 0%, #111633 52%, #091224 100%) !important;
+    color: #f8fafc !important;
+    min-height: 100vh !important;
+}
+
+/* 1. HEADER & NAVIGATION */
+.header, header, .navbar {
+    background: rgba(9, 14, 30, 0.84) !important;
+    backdrop-filter: blur(24px) saturate(160%) !important;
+    border-bottom: 1px solid rgba(129, 140, 248, 0.28) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+}
+.header h1, header h1 { color: #ffffff !important; font-weight: 900 !important; }
+.header a, header a { border-radius: 999px !important; }
+
+/* 2. VISA DASHBOARD CARDS & COUNTRY SELECTORS */
+.card, .panel, .dashboard-card, .visa-card, .country-card, .session-card, .stat-card, .setup-card, .result-card, .results-card {
+    background: linear-gradient(160deg, rgba(17, 24, 39, 0.90) 0%, rgba(15, 23, 42, 0.95) 100%) !important;
+    backdrop-filter: blur(24px) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.34) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 22px 56px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    color: #f8fafc !important;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease !important;
+}
+.visa-card:hover, .country-card:hover, .stat-card:hover {
+    transform: translateY(-5px) scale(1.015) !important;
+    border-color: #34d399 !important;
+    box-shadow: 0 26px 60px rgba(16, 185, 129, 0.24) !important;
+}
+
+/* 3. LIVE 3D VISA OFFICER STUDIO CONTROLS & INPUTS */
+.question-box, .officer-box, .transcript-box, .answer-box {
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92)) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.38) !important;
+    border-left: 4px solid #34d399 !important;
+    border-radius: 16px !important;
+    color: #ffffff !important;
+}
+textarea, input[type="text"], select {
+    background: rgba(7, 11, 25, 0.92) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.42) !important;
+    border-radius: 13px !important;
+    color: #ffffff !important;
+}
+textarea:focus, input[type="text"]:focus, select:focus {
+    border-color: #34d399 !important;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.24) !important;
+    outline: none !important;
+}
+.btn-primary, #start-btn, .submit-btn {
+    background: linear-gradient(90deg, #4f46e5 0%, #0ea5e9 52%, #10b981 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 14px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 10px 28px rgba(16, 185, 129, 0.38) !important;
+}
+
+/* Dual Voice Wave Strip for Visa Officer & Applicant */
+.seltai-ukvi-wavebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: linear-gradient(90deg, rgba(30, 27, 75, 0.86), rgba(6, 78, 59, 0.52));
+    border: 1.5px solid rgba(52, 211, 153, 0.42);
+    border-radius: 16px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+}
+.seltai-ukvi-waves {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+}
+.seltai-ukvi-waves span {
+    display: inline-block;
+    width: 3.5px;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #34d399, #38bdf8);
+    animation: ukviWaveDance 0.9s ease-in-out infinite;
+}
+@keyframes ukviWaveDance {
+    0%, 100% { height: 5px; opacity: 0.55; }
+    50%      { height: 20px; opacity: 1; }
+}
+
+/* 4. HIGH-CONTRAST CREDIBILITY REPORT & Q&A BREAKDOWN */
+.qa-item, .feedback-item, .criterion-card, .review-card {
+    background: rgba(30, 41, 59, 0.84) !important;
+    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    border-radius: 14px !important;
+    padding: 14px 16px !important;
+    margin-bottom: 10px !important;
+    color: #f8fafc !important;
+}
