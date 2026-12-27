@@ -473,3 +473,46 @@ textarea:focus, input[type="text"]:focus, select:focus {
 #detailed-answers h4 {
     color: #7dd3fc !important;
 }
+
+/* ═══ FIX SHOW DETAILED ANSWERS (.answer-comparison, .user-ans, .correct-ans) ═══ */
+#detailed-answers .answer-comparison,
+.answer-comparison {
+    background: linear-gradient(155deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.90)) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.36) !important;
+    border-radius: 16px !important;
+    padding: 16px 18px !important;
+    margin-bottom: 12px !important;
+    color: #f8fafc !important;
+    text-align: left !important;
+}
+#detailed-answers .answer-comparison.correct,
+.answer-comparison.correct {
+    border-left: 5px solid #10b981 !important;
+}
+#detailed-answers .answer-comparison.incorrect,
+.answer-comparison.incorrect {
+    border-left: 5px solid #ef4444 !important;
+}
+#detailed-answers .answer-comparison p {
+    color: #e2e8f0 !important;
+    margin-bottom: 8px !important;
+    line-height: 1.65 !important;
+}
+#detailed-answers .user-ans,
+.user-ans {
+    background: rgba(239, 68, 68, 0.22) !important;
+    border: 1px solid rgba(248, 113, 113, 0.45) !important;
+    color: #fca5a5 !important;
+    padding: 2px 8px !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+}
+#detailed-answers .correct-ans,
+.correct-ans {
+    background: rgba(16, 185, 129, 0.22) !important;
+    border: 1px solid rgba(52, 211, 153, 0.45) !important;
+    color: #6ee7b7 !important;
+    padding: 2px 8px !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+}
