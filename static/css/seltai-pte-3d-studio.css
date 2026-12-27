@@ -741,3 +741,54 @@ textarea:focus, input[type="text"]:focus, select:focus {
 #results .results-card > p strong {
     color: #38bdf8 !important;
 }
+
+/* ═══ PTE SPEAKING & WRITING 3D HOLOGRAPHIC STUDIO UPGRADE ═══ */
+body.exam-focus #question-container,
+#question-container,
+#question-container .question-card,
+#question-container .task-card {
+    background: linear-gradient(155deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.90)) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.42) !important;
+    border-radius: 22px !important;
+    color: #f8fafc !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58) !important;
+}
+#question-container [style*="background:#fff"],
+#question-container [style*="background: #fff"],
+#question-container [style*="background:white"],
+#question-container [style*="background: white"],
+#question-container [style*="background:#f8fafc"],
+#question-container [style*="background: #f8fafc"],
+#question-container .passage-box,
+#question-container .read-aloud-text {
+    background: rgba(9, 14, 30, 0.94) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.36) !important;
+    border-radius: 16px !important;
+    color: #ffffff !important;
+}
+#question-container textarea.answer-input,
+body.exam-focus #question-container textarea.answer-input,
+#question-container .answer-textarea {
+    background: rgba(7, 11, 25, 0.96) !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 14px !important;
+    color: #ffffff !important;
+    font-size: 16px !important;
+    line-height: 1.75 !important;
+}
+.record-section {
+    background: linear-gradient(135deg, rgba(30, 27, 75, 0.92), rgba(15, 23, 42, 0.96)) !important;
+    border: 1.5px solid rgba(244, 114, 182, 0.48) !important;
+    border-radius: 16px !important;
+    color: #ffffff !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+}
+.record-section.active {
+    background: linear-gradient(135deg, rgba(153, 27, 27, 0.85), rgba(30, 27, 75, 0.95)) !important;
+    border-color: #f87171 !important;
+    box-shadow: 0 0 28px rgba(239, 68, 68, 0.45) !important;
+}
+.record-section .record-status-text {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
