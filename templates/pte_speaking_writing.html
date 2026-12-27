@@ -1446,21 +1446,65 @@ body.exam-focus #question-container textarea.answer-input {
                     currentAudio = null;
                     setTimeout(function() { runPhase(phaseIdx + 1); }, 500);
                 };
-                currentAudio.onerror = function() {
+                var speakElenaSW = function() {
                     if (phaseDone) return;
+                    var spText = (q.prompt && (q.prompt.audio_script || q.prompt.sentence || q.prompt.lecture || q.prompt.question || q.prompt.text)) || q.text || "";
+                    if (typeof spText === "object") spText = JSON.stringify(spText);
+                    spText = String(spText || "").trim();
+                    if (spText && window.speechSynthesis) {
+                        window.speechSynthesis.cancel();
+                        var utt = new SpeechSynthesisUtterance(spText);
+                        utt.lang = "en-GB"; utt.rate = 0.94; utt.pitch = 1.08;
+                        var vs = window.speechSynthesis.getVoices();
+                        var pref = vs.find(function(v) { return /sonia|libby|hazel|jenny|zira|aria|female/i.test(v.name); }) || vs.find(function(v) { return v.lang.startsWith("en"); });
+                        if (pref) utt.voice = pref;
+                        phaseTimerEl.textContent = "🔊 Speaking...";
+                        phaseOverlayCountdown.textContent = "🔊";
+                        var card = document.getElementById("seltai-elena-left-card");
+                        if (card) card.classList.add("is-speaking");
+                        utt.onend = function() {
+                            if (card) card.classList.remove("is-speaking");
+                            if (phaseDone) return;
+                            phaseDone = true;
+                            setTimeout(function() { runPhase(phaseIdx + 1); }, 500);
+                        };
+                        utt.onerror = function() {
+                            if (card) card.classList.remove("is-speaking");
+                            if (phaseDone) return;
+                            phaseDone = true;
+                            setTimeout(function() { runPhase(phaseIdx + 1); }, 600);
+                        };
+                        setTimeout(function() { try { window.speechSynthesis.speak(utt); } catch(e) {} }, 70);
+                        return;
+                    }
                     phaseDone = true;
-                    if (audioTimerInterval) { clearInterval(audioTimerInterval); audioTimerInterval = null; }
-                    currentAudio = null;
                     setTimeout(function() { runPhase(phaseIdx + 1); }, 1000);
                 };
-                currentAudio.play().catch(function() {
-                    if (phaseDone) return;
-                    phaseDone = true;
+                currentAudio.onerror = function() {
                     if (audioTimerInterval) { clearInterval(audioTimerInterval); audioTimerInterval = null; }
-                    setTimeout(function() { runPhase(phaseIdx + 1); }, 2000);
+                    currentAudio = null;
+                    speakElenaSW();
+                };
+                currentAudio.play().catch(function() {
+                    if (audioTimerInterval) { clearInterval(audioTimerInterval); audioTimerInterval = null; }
+                    speakElenaSW();
                 });
             } else {
-                setTimeout(function() { runPhase(phaseIdx + 1); }, 1500);
+                var phaseDone = false;
+                var spText2 = (q.prompt && (q.prompt.audio_script || q.prompt.sentence || q.prompt.lecture || q.prompt.question || q.prompt.text)) || q.text || "";
+                if (spText2 && window.speechSynthesis) {
+                    window.speechSynthesis.cancel();
+                    var utt2 = new SpeechSynthesisUtterance(String(spText2));
+                    utt2.lang = "en-GB"; utt2.rate = 0.94; utt2.pitch = 1.08;
+                    var vs2 = window.speechSynthesis.getVoices();
+                    var pref2 = vs2.find(function(v) { return /sonia|libby|hazel|jenny|zira|aria|female/i.test(v.name); }) || vs2.find(function(v) { return v.lang.startsWith("en"); });
+                    if (pref2) utt2.voice = pref2;
+                    phaseTimerEl.textContent = "🔊 Speaking...";
+                    utt2.onend = function() { if (!phaseDone) { phaseDone = true; setTimeout(function() { runPhase(phaseIdx + 1); }, 500); } };
+                    setTimeout(function() { try { window.speechSynthesis.speak(utt2); } catch(e) {} }, 70);
+                } else {
+                    setTimeout(function() { runPhase(phaseIdx + 1); }, 1500);
+                }
             }
             return;
         }
