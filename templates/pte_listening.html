@@ -923,9 +923,9 @@
                     if (btn.disabled && !playbackStarted) {
                         btn.disabled = false;
                         btn.textContent = '▶';
+                        const text = getQuestionText(questions[currentIndex]);
+                        if (text) { fallbackToBrowserSpeech(text, qid); return; }
                         updateAudioStatus('Load timeout', 'error');
-                        refundPlayCount(qid);
-                        updateAudioPlayCountDisplay(qid);
                     }
                 }, 8000);
 
@@ -2119,13 +2119,21 @@
                     return r.json();
                 })
                 .then(data => {
-                    if (data.success && data.test_data && data.test_data.questions) {
-                        renderResumeData(data);
-                    } else if (data.success && data.status === 'completed') {
-                        generateFreshTest(0);
-                    } else {
-                        generateFreshTest(0);
+                    if (data && data.success && data.status !== 'completed') {
+                        const td = data.test_data || data;
+                        if (!td.questions && Array.isArray(td.sections)) {
+                            const flat = [];
+                            td.sections.forEach(s => { if (Array.isArray(s.questions)) flat.push(...s.questions); });
+                            if (flat.length) td.questions = flat;
+                        }
+                        if (!td.questions && Array.isArray(data.questions)) td.questions = data.questions;
+                        if (td.questions && td.questions.length > 0) {
+                            data.test_data = td;
+                            renderResumeData(data);
+                            return;
+                        }
                     }
+                    generateFreshTest(0);
                 })
                 .catch(err => {
                     if (err.message === 'Subscription required') return;
