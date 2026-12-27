@@ -792,3 +792,69 @@ body.exam-focus #question-container textarea.answer-input,
     color: #ffffff !important;
     font-weight: 800 !important;
 }
+
+/* ═══ PTE SPEAKING & WRITING 3D HOLOGRAPHIC ELEMENTS & 3D DESCRIBE IMAGE STAGE ═══ */
+.question-card .question-index {
+    color: #94a3b8 !important;
+    font-weight: 800 !important;
+}
+.question-card .badge-speaking {
+    background: linear-gradient(135deg, #db2777, #7c3aed) !important;
+    color: #ffffff !important;
+    border: 1px solid #f472b6 !important;
+}
+.question-card .badge-writing {
+    background: linear-gradient(135deg, #0284c7, #4f46e5) !important;
+    color: #ffffff !important;
+    border: 1px solid #38bdf8 !important;
+}
+.image-container {
+    perspective: 1100px !important;
+    background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.24), rgba(9, 13, 28, 0.96)) !important;
+    border: 2px solid #38bdf8 !important;
+    border-radius: 20px !important;
+    padding: 18px !important;
+    margin: 14px 0 !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 32px rgba(56, 189, 248, 0.28), inset 0 0 22px rgba(99, 102, 241, 0.35) !important;
+    text-align: center !important;
+    transform-style: preserve-3d !important;
+}
+.image-container img {
+    max-width: 100% !important;
+    max-height: 360px !important;
+    border-radius: 14px !important;
+    border: 1.5px solid rgba(125, 211, 252, 0.5) !important;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6), 0 0 20px rgba(56, 189, 248, 0.25) !important;
+    transform: rotateX(2.5deg) translateZ(14px) !important;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease !important;
+}
+.image-container:hover img {
+    transform: rotateX(0deg) scale(1.03) translateZ(24px) !important;
+    box-shadow: 0 28px 58px rgba(56, 189, 248, 0.35) !important;
+}
+.audio-only-notice {
+    background: linear-gradient(135deg, rgba(30, 27, 75, 0.92), rgba(14, 116, 144, 0.45)) !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 16px !important;
+    color: #ffffff !important;
+}
+.audio-only-notice .notice-title {
+    color: #38bdf8 !important;
+    font-weight: 900 !important;
+}
+.audio-only-notice .notice-sub {
+    color: #cbd5e1 !important;
+}
+.transcript-box,
+#live-transcript-container {
+    background: rgba(9, 14, 30, 0.92) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.38) !important;
+    border-radius: 14px !important;
+    color: #e2e8f0 !important;
+}
+#phase-overlay {
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.92)) !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 20px rgba(56, 189, 248, 0.3) !important;
+}

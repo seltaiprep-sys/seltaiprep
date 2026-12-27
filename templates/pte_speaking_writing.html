@@ -1557,7 +1557,7 @@ body.exam-focus #question-container textarea.answer-input {
         var html = '<div class="question-card">';
         html += '<div class="question-index">Question ' + (index + 1) + ' of ' + questions.length + '</div>';
         html += '<span class="badge ' + (isSpeaking ? 'badge-speaking' : 'badge-writing') + '">' + (isSpeaking ? '🎤 SPEAKING' : '✍️ WRITING') + '</span>';
-        html += '<div style="font-weight:bold;color:#1a237e;margin-bottom:6px;font-size:15px;">' + escapeHtml(q.type_name || type) + '</div>';
+        html += '<div class="sw-task-title" style="font-weight:900;color:#38bdf8;margin-bottom:10px;font-size:17px;">' + escapeHtml(q.type_name || type) + '</div>';
 
         var showPrompt = !shouldHidePrompt(type) && type !== 'describe_image';
         if (showPrompt && promptText) {
