@@ -516,3 +516,56 @@ textarea:focus, input[type="text"]:focus, select:focus {
     border-radius: 6px !important;
     font-weight: 700 !important;
 }
+
+/* ═══ 3D HOLOGRAPHIC TEST GENERATION LOADING SCREEN & TOPBAR ═══ */
+.loading-container,
+#qc .loading-container {
+    background: linear-gradient(155deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 27, 75, 0.92) 60%, rgba(9, 13, 28, 0.98) 100%) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+    border-radius: 24px !important;
+    padding: 72px 28px !important;
+    box-shadow: 0 26px 68px rgba(0, 0, 0, 0.65), 0 0 36px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    color: #f8fafc !important;
+}
+.loading-container .spinner {
+    width: 58px !important;
+    height: 58px !important;
+    border: 4px solid rgba(56, 189, 248, 0.18) !important;
+    border-top-color: #38bdf8 !important;
+    border-right-color: #a78bfa !important;
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.45) !important;
+}
+.loading-container p,
+.loading-container h3,
+.loading-container div {
+    color: #e0f2fe !important;
+}
+.test-topbar {
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.94), rgba(30, 27, 75, 0.88)) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.36) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45) !important;
+    color: #ffffff !important;
+}
+.test-topbar .test-name,
+.test-topbar .qcount,
+.test-topbar .qcount strong {
+    color: #ffffff !important;
+}
+.test-topbar .test-sub {
+    color: #38bdf8 !important;
+}
+.test-topbar .timer {
+    background: rgba(9, 13, 28, 0.92) !important;
+    border: 1.5px solid #38bdf8 !important;
+    color: #7dd3fc !important;
+}
+.review-screen {
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(9, 13, 28, 0.98)) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.4) !important;
+    border-radius: 22px !important;
+    color: #f8fafc !important;
+}
+.review-header h2 {
+    color: #ffffff !important;
+}
