@@ -306,3 +306,44 @@ textarea:focus, input[type="text"]:focus, select:focus {
     border-color: #34d399 !important;
     color: #6ee7b7 !important;
 }
+
+/* ═══ FIX Q12 & Q13 (HIGHLIGHT INCORRECT WORDS / SELECT MISSING WORD / BADGES) ═══ */
+#qc [style*="background:#f8fafc"],
+#qc [style*="background: #f8fafc"],
+#qc [style*="background:white"],
+#qc [style*="background: white"],
+#qc [style*="background:#fff"],
+#qc [style*="background: #fff"],
+.hiw-passage-box {
+    background: rgba(9, 14, 30, 0.94) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.42) !important;
+    border-radius: 16px !important;
+    color: #ffffff !important;
+}
+.word-highlight {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-radius: 6px !important;
+    padding: 2px 6px !important;
+    transition: all 0.18s ease !important;
+}
+.word-highlight:hover {
+    background: rgba(56, 189, 248, 0.25) !important;
+    color: #7dd3fc !important;
+}
+.word-highlight.selected {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 12px rgba(220, 38, 38, 0.55) !important;
+}
+.q-header .q-number {
+    color: #ffffff !important;
+}
+.q-header .q-badge,
+.q-header .q-badge.listening {
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.55), rgba(14, 165, 233, 0.45)) !important;
+    border: 1px solid #38bdf8 !important;
+    color: #e0f2fe !important;
+    font-weight: 800 !important;
+    padding: 5px 14px !important;
+}

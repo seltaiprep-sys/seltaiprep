@@ -1266,13 +1266,13 @@
                     if (!text) text = q.passage || '';
                     const words = text.split(/\b/).filter(w => w.trim().length > 0);
                     const selectedWords = userAnswers[qid] || [];
-                    html += `<div style="margin:10px 0;line-height:2.2;font-size:16px;padding:10px;background:#f8fafc;border-radius:10px;"><p style="font-size:13px;color:#475569;margin-bottom:10px;">Click words that are incorrect.</p><div style="display:flex;flex-wrap:wrap;gap:4px;">`;
+                    html += `<div class="hiw-passage-box" style="margin:10px 0;line-height:2.25;font-size:16px;padding:16px 18px;background:rgba(9,14,30,0.94);border:1.5px solid rgba(56,189,248,0.42);border-radius:16px;color:#ffffff;"><p style="font-size:13px;color:#7dd3fc;font-weight:700;margin-bottom:10px;">Click words that are incorrect.</p><div style="display:flex;flex-wrap:wrap;gap:4px;">`;
                     for (let i = 0; i < words.length; i++) {
                         const word = words[i];
                         const isSelected = selectedWords.includes(word);
                         html += `<span class="word-highlight ${isSelected?'selected':''}" data-word="${escapeHtml(word)}" data-qid="${qid}" onclick="window.toggleIncorrectWord(${jsonAttr(qid)},${jsonAttr(word)},this)" style="cursor:pointer;padding:2px 4px;border-radius:4px;${isSelected?'background:#dc2626;color:white;':''}">${escapeHtml(word)}</span>`;
                     }
-                    html += `</div><div style="margin-top:10px;font-size:13px;color:#64748b;">Selected: <span id="selected-count-${qid}">${selectedWords.length}</span></div></div>`;
+                    html += `</div><div style="margin-top:10px;font-size:13px;color:#94a3b8;font-weight:700;">Selected: <span id="selected-count-${qid}">${selectedWords.length}</span></div></div>`;
                 } else if (qtype === 'select_missing_word') {
                     let passage = q.passage || p.passage || '';
                     const options = q.options || [];
@@ -1373,7 +1373,7 @@
                 if (idx >= 0) {
                     userAnswers[qid].splice(idx, 1);
                     element.style.background = 'transparent';
-                    element.style.color = '#1e293b';
+                    element.style.color = '#ffffff';
                     element.classList.remove('selected');
                 } else {
                     userAnswers[qid].push(word);
