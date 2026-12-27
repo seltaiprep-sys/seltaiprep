@@ -169,138 +169,103 @@ textarea:focus, input[type="text"]:focus, select:focus {
 }
 
 
-/* ═══ DR. ELENA 3D AI EXAMINER + LIVE SOUNDWAVE (PURE CSS — ZERO DOM INTERFERENCE) ═══ */
-.audio-player {
-    background: linear-gradient(145deg, rgba(30, 27, 75, 0.90), rgba(15, 23, 42, 0.96)) !important;
-    border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
-    border-radius: 18px !important;
-    padding: 16px 20px !important;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+
+/* ═══ DR. ELENA 3D AI EXAMINER SPLIT-SCREEN STUDIO ═══ */
+.pte-container {
+    max-width: 1340px !important;
+    width: 96% !important;
 }
-.audio-player .play-btn {
-    position: relative !important;
-    width: auto !important;
-    min-width: 215px !important;
-    height: 54px !important;
-    padding: 0 20px 0 54px !important;
-    border-radius: 999px !important;
-    background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%) !important;
-    border: 1.5px solid #7dd3fc !important;
-    box-shadow: 0 0 24px rgba(14, 165, 233, 0.48) !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    font-size: 14px !important;
-    font-weight: 900 !important;
-    color: #ffffff !important;
-    cursor: pointer !important;
-    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+.seltai-pte-split-wrap {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    margin-top: 14px;
 }
-.audio-player .play-btn::before {
-    content: "👩‍🏫";
-    position: absolute;
-    left: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #38bdf8, #312e81);
-    border: 1.5px solid #ffffff;
+@media (max-width: 960px) {
+    .seltai-pte-split-wrap { grid-template-columns: 1fr; }
+}
+.seltai-elena-left-card {
+    background: linear-gradient(165deg, rgba(17, 24, 39, 0.94) 0%, rgba(15, 23, 42, 0.98) 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    position: sticky;
+    top: 16px;
+}
+.seltai-elena-holo-frame {
+    position: relative;
+    background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.32), rgba(30, 27, 75, 0.92));
+    border: 2px solid #38bdf8;
+    border-radius: 18px;
+    padding: 14px 10px 10px;
+    text-align: center;
+    box-shadow: 0 0 28px rgba(56, 189, 248, 0.28), inset 0 0 20px rgba(99, 102, 241, 0.35);
+    margin: 10px 0 12px;
+}
+.seltai-elena-wave-strip {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 19px;
-}
-.audio-player .play-btn::after {
-    content: "Dr. Elena";
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 0.3px;
-    color: #e0f2fe;
-}
-.audio-player .play-btn:hover:not(:disabled) {
-    transform: translateY(-2px) scale(1.03) !important;
-    box-shadow: 0 0 32px rgba(56, 189, 248, 0.7) !important;
-}
-@keyframes elenaListeningPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75), 0 0 26px rgba(16, 185, 129, 0.55); }
-    50%      { box-shadow: 0 0 0 12px rgba(52, 211, 153, 0), 0 0 36px rgba(56, 189, 248, 0.8); }
-}
-.audio-player .play-btn.playing {
-    background: linear-gradient(135deg, #059669 0%, #0284c7 100%) !important;
-    border-color: #6ee7b7 !important;
-    animation: elenaListeningPulse 1.25s infinite !important;
-}
-.audio-player .play-btn.playing::after {
-    content: "Dr. Elena Speaking";
-    color: #ecfdf5;
-}
-
-/* Live Soundwave Visualizer next to Dr. Elena inside .audio-player */
-.elena-live-wave-box {
-    display: inline-flex;
-    align-items: center;
-    gap: 3.5px;
-    height: 26px;
+    gap: 4px;
+    height: 34px;
+    background: rgba(9, 13, 28, 0.85);
+    border: 1px solid rgba(129, 140, 248, 0.32);
+    border-radius: 12px;
     padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(9, 13, 28, 0.72);
-    border: 1px solid rgba(56, 189, 248, 0.35);
+    margin-bottom: 12px;
 }
-.elena-live-wave-box span {
+.seltai-elena-wave-strip span {
     display: inline-block;
     width: 3.5px;
-    height: 5px;
+    height: 6px;
     border-radius: 999px;
     background: linear-gradient(180deg, #38bdf8, #a78bfa);
     transition: height 0.2s ease;
 }
-.audio-player.is-speaking .elena-live-wave-box span {
+.seltai-elena-left-card.is-speaking .seltai-elena-wave-strip span {
     background: linear-gradient(180deg, #34d399, #38bdf8);
-    animation: elenaBarWave 0.65s ease-in-out infinite;
+    animation: elenaStudioWave 0.65s ease-in-out infinite;
 }
-@keyframes elenaBarWave {
-    0%, 100% { height: 5px; opacity: 0.6; }
-    50%      { height: 20px; opacity: 1; }
+@keyframes elenaStudioWave {
+    0%, 100% { height: 6px; opacity: 0.55; }
+    50%      { height: 26px; opacity: 1; }
 }
-
-/* ═══ FIX WHITE-ON-WHITE IN PTE LISTENING & READING FILL IN THE BLANKS ═══ */
-.prompt-text, .instruction-text, .q-content, .passage-container, .transcript-box {
-    background: rgba(9, 14, 30, 0.90) !important;
-    border: 1.5px solid rgba(56, 189, 248, 0.36) !important;
-    border-radius: 16px !important;
-    padding: 18px 20px !important;
-    color: #f8fafc !important;
-    font-size: 16px !important;
-    line-height: 2.05 !important;
+.seltai-elena-metric {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(30, 41, 59, 0.78);
+    border: 1px solid rgba(129, 140, 248, 0.28);
+    border-radius: 12px;
+    padding: 9px 12px;
+    margin-bottom: 8px;
+    font-size: 12px;
 }
-.instruction-text {
-    background: rgba(30, 41, 59, 0.85) !important;
-    border-left: 4px solid #38bdf8 !important;
-    padding: 12px 16px !important;
-    margin-bottom: 14px !important;
-    font-size: 14.5px !important;
-    color: #e0f2fe !important;
+.seltai-speed-pills button {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #cbd5e1;
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-left: 4px;
 }
-.inline-select, select.inline-select {
-    background: linear-gradient(135deg, #1e1b4b, #0f172a) !important;
-    border: 1.5px solid #38bdf8 !important;
-    border-radius: 10px !important;
-    color: #38bdf8 !important;
-    font-weight: 800 !important;
-    font-size: 14.5px !important;
-    padding: 4px 12px !important;
-    margin: 0 5px !important;
-    box-shadow: 0 0 14px rgba(56, 189, 248, 0.25) !important;
-    cursor: pointer !important;
+.seltai-speed-pills button.active {
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    border-color: #7dd3fc;
+    color: #ffffff;
 }
-.inline-select.has-value, select.inline-select.has-value {
-    border-color: #34d399 !important;
-    color: #6ee7b7 !important;
+.audio-player .play-btn {
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%) !important;
+    border: 1.5px solid #7dd3fc !important;
+    box-shadow: 0 0 20px rgba(14, 165, 233, 0.45) !important;
 }
-.inline-select option {
-    background: #0f172a !important;
-    color: #ffffff !important;
+.audio-player .play-btn.playing {
+    background: linear-gradient(135deg, #059669 0%, #0284c7 100%) !important;
+    border-color: #6ee7b7 !important;
 }
