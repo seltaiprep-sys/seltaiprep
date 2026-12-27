@@ -2178,8 +2178,8 @@ document.addEventListener('click', function(e) {
 
                     html += `<div class="answer-comparison ${cls}">`;
                     html += `<p><strong>Q${idx + 1}:</strong> ${escapeHtml(qText)}</p>`;
-                    html += `<p><span style="color:#003d6b;font-weight:600;">Your answer:</span> ${escapeHtml(String(userAns))}</p>`;
-                    html += `<p><span style="color:#28a745;font-weight:600;">Correct answer:</span> ${escapeHtml(String(correctAns))}</p>`;
+                    html += `<p><span class="user-ans">Your answer:</span> ${escapeHtml(String(userAns))}</p>`;
+                    html += `<p><span class="correct-ans">Correct answer:</span> ${escapeHtml(String(correctAns))}</p>`;
                     html += `<p><strong style="color:${isCorrect ? '#28a745' : '#dc2626'};">${isCorrect ? '✅ Correct' : '❌ Incorrect'}</strong></p>`;
                     html += `</div>`;
                 });

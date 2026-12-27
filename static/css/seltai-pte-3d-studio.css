@@ -713,3 +713,31 @@ textarea:focus, input[type="text"]:focus, select:focus {
     border-color: #34d399 !important;
     color: #6ee7b7 !important;
 }
+
+/* ═══ PTE READING RESULTS SCORE CIRCLE & SECTION BREAKDOWN ═══ */
+#results-screen .score-circle,
+#results .score-circle {
+    background: radial-gradient(circle at 30% 30%, #1e1b4b, #090d1c) !important;
+    border: 3px solid #38bdf8 !important;
+    box-shadow: 0 0 36px rgba(56, 189, 248, 0.42), inset 0 0 20px rgba(99, 102, 241, 0.35) !important;
+}
+#results-screen .score-number,
+#results .num {
+    background: linear-gradient(135deg, #38bdf8, #34d399) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    font-weight: 900 !important;
+}
+#results-screen .score-label,
+#results .label {
+    color: #94a3b8 !important;
+    font-weight: 800 !important;
+}
+#results-screen p,
+#results .results-card > p {
+    color: #e2e8f0 !important;
+}
+#results-screen strong,
+#results .results-card > p strong {
+    color: #38bdf8 !important;
+}
