@@ -1409,6 +1409,10 @@
                 if (currentIndex < questions.length - 1) {
                     stopAudio();
                     renderQuestion(currentIndex + 1);
+                    const nextItem = questions[currentIndex];
+                    if (testStarted && nextItem && getPlayCount(nextItem.id) === 0) {
+                        setTimeout(() => playQuestionAudio(true), 250);
+                    }
                 }
             }
 
