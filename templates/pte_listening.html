@@ -982,10 +982,15 @@
                 };
                 audioPlayer.onerror = function() {
                     clearTimeout(metadataTimeout);
-                    btn.textContent = '❌';
-                    btn.classList.remove('playing');
                     btn.disabled = false;
                     isAudioPlaying = false;
+                    const text = getQuestionText(questions[currentIndex]);
+                    if (text) {
+                        fallbackToBrowserSpeech(text, qid);
+                        return;
+                    }
+                    btn.textContent = '❌';
+                    btn.classList.remove('playing');
                     updateAudioStatus('Playback error', 'error');
                     if (!playbackStarted) refundPlayCount(qid);
                     updateAudioPlayCountDisplay(qid);
@@ -1002,6 +1007,11 @@
                     const p = audioPlayer.play();
                     if (p !== undefined) {
                         p.catch(function() {
+                            const text = getQuestionText(questions[currentIndex]);
+                            if (text) {
+                                fallbackToBrowserSpeech(text, qid);
+                                return;
+                            }
                             if (!playbackStarted) refundPlayCount(qid);
                             const q = questions[currentIndex];
                             const remaining = q ? (getMaxPlaysForQid(q.id) - getPlayCount(q.id)) : 1;
@@ -1026,17 +1036,24 @@
                     return;
                 }
                 window.speechSynthesis.cancel();
-                updateAudioStatus('Speaking', 'warning');
-                btn.textContent = '🔊';
+                updateAudioStatus('Dr. Elena Speaking', 'playing');
+                btn.textContent = '⏸';
+                btn.classList.add('playing');
                 const utt = new SpeechSynthesisUtterance(text);
-                utt.lang = 'en-US';
-                utt.rate = 0.9;
-                utt.pitch = 1.05;
+                utt.lang = 'en-GB';
+                utt.rate = 0.94;
+                utt.pitch = 1.08;
                 const voices = window.speechSynthesis.getVoices();
                 if (voices.length) {
-                    const pref = voices.find(v => v.lang.startsWith('en')) || voices[0];
+                    const pref = voices.find(v => /sonia|libby|hazel|jenny|zira|aria|female|uk english female/i.test(v.name)) ||
+                                 voices.find(v => v.lang.startsWith('en')) || voices[0];
                     if (pref) utt.voice = pref;
                 }
+                utt.onend = function() {
+                    btn.textContent = '▶';
+                    btn.classList.remove('playing');
+                    updateAudioStatus('Finished', 'success');
+                };
                 const duration = Math.max(3, text.split(/\s+/).length / 2.2);
                 document.getElementById('audio-duration').textContent = formatTime(duration);
                 let progress = 0;
