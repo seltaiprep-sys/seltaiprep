@@ -1336,86 +1336,71 @@ body.exam-focus #question-container textarea.answer-input {
     function startLiveTranscription(sharedStream) {
         if (isLiveActive) return;
         liveFinalTranscript = '';
-        fetch('/api/pte/deepgram/token', { headers: { 'X-CSRF-Token': getCsrfToken() } })
-            .then(function(r) { return r.json(); })
-            .then(function(d) {
-                if (!d.key) throw new Error('No key');
-                var ws = new WebSocket('wss://api.deepgram.com/v1/listen?key=' +
-                    encodeURIComponent(d.key) + '&model=nova-2&language=en-US&punctuate=true&interim_results=true');
-                ws.onopen = function() {
-                    liveWs = ws;
-                    var streamPromise = sharedStream
-                        ? Promise.resolve(sharedStream)
-                        : getMicrophoneStream();
-                    streamPromise.then(function(stream) {
-                        var rec = new MediaRecorder(stream);
-                        rec.addEventListener('dataavailable', function(e) {
-                            if (e.data.size > 0 && ws.readyState === WebSocket.OPEN) ws.send(e.data);
-                        });
-                        rec.addEventListener('stop', function() {});
-                        rec.start(250);
-                        liveMediaRecorder = rec;
-                        isLiveActive = true;
-                        liveContainer.style.display = 'block';
-                        liveText.textContent = '🔴 Listening...';
-                    });
-                };
-                ws.onmessage = function(msg) {
-                    try {
-                        var data = JSON.parse(msg.data);
-                        if (data.type === 'Results') {
-                            var alt = data.channel && data.channel.alternatives && data.channel.alternatives[0];
-                            if (alt && alt.transcript) {
-                                if (data.is_final) liveFinalTranscript = alt.transcript;
-                                liveText.textContent = liveFinalTranscript || ('🔄 ' + alt.transcript + '...');
+        var wsProto = (window.location.protocol === 'https:') ? 'wss://' : 'ws://';
+        var wsUrl = wsProto + window.location.host + '/ws/transcribe?sample_rate=16000';
+        try {
+            var ws = new WebSocket(wsUrl);
+            ws.binaryType = 'arraybuffer';
+            ws.onopen = function() {
+                liveWs = ws;
+                var streamPromise = sharedStream ? Promise.resolve(sharedStream) : getMicrophoneStream();
+                streamPromise.then(function(stream) {
+                    var AC = window.AudioContext || window.webkitAudioContext;
+                    var actx = new AC({ sampleRate: 16000 });
+                    var src = actx.createMediaStreamSource(stream);
+                    var proc = actx.createScriptProcessor(4096, 1, 1);
+                    proc.onaudioprocess = function(ev) {
+                        if (!liveWs || liveWs.readyState !== WebSocket.OPEN) return;
+                        var f32 = ev.inputBuffer.getChannelData(0);
+                        var i16 = new Int16Array(f32.length);
+                        for (var i = 0; i < f32.length; i++) {
+                            var s = Math.max(-1, Math.min(1, f32[i]));
+                            i16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+                        }
+                        try { liveWs.send(i16.buffer); } catch(e) {}
+                    };
+                    src.connect(proc);
+                    proc.connect(actx.destination);
+                    window._pteLiveAudioCtx = actx;
+                    window._pteLiveProc = proc;
+                    isLiveActive = true;
+                    if (liveContainer) liveContainer.style.setProperty('display', 'block', 'important');
+                    if (liveText) liveText.textContent = '🔴 Listening... speak clearly into your microphone';
+                });
+            };
+            ws.onmessage = function(msg) {
+                try {
+                    var data = JSON.parse(msg.data);
+                    if (data.type === 'Results') {
+                        var alt = data.channel && data.channel.alternatives && data.channel.alternatives[0];
+                        if (alt && alt.transcript) {
+                            if (data.is_final) {
+                                liveFinalTranscript = (liveFinalTranscript + ' ' + alt.transcript).trim();
                             }
+                            var display = data.is_final ? liveFinalTranscript : (liveFinalTranscript + ' ' + alt.transcript).trim();
+                            if (liveText && display) liveText.textContent = '🎙️ ' + display;
                         }
-                    } catch(e) {}
-                };
-                ws.onclose = function() { isLiveActive = false; };
-                ws.onerror = function() { isLiveActive = false; };
-            })
-            .catch(function(e) {
-                isLiveActive = true;
-                if (liveContainer) liveContainer.style.setProperty('display', 'block', 'important');
-                if (liveText) liveText.textContent = '🔴 Listening... speak clearly into your microphone';
-                if (window._pteLiveChunkTimer) clearInterval(window._pteLiveChunkTimer);
-                var lastSentLen = 0;
-                window._pteLiveChunkTimer = setInterval(function() {
-                    if (!isRecording || !recordingChunks || recordingChunks.length === 0) return;
-                    if (recordingChunks.length === lastSentLen) return;
-                    lastSentLen = recordingChunks.length;
-                    var partialBlob = new Blob(recordingChunks, { type: 'audio/webm' });
-                    if (partialBlob.size < 1800) return;
-                    var fd = new FormData();
-                    fd.append('audio', partialBlob, 'live.webm');
-                    fetch('/api/pte/transcribe', {
-                        method: 'POST',
-                        headers: { 'X-CSRF-Token': getCsrfToken() },
-                        body: fd
-                    })
-                    .then(function(r) { return r.ok ? r.json() : null; })
-                    .then(function(res) {
-                        if (res && res.transcript && res.transcript.trim()) {
-                            liveFinalTranscript = res.transcript.trim();
-                            if (liveText) liveText.textContent = '🎙️ ' + liveFinalTranscript;
-                        }
-                    })
-                    .catch(function() {});
-                }, 2200);
-            });
+                    }
+                } catch(e) {}
+            };
+            ws.onclose = function() { isLiveActive = false; };
+            ws.onerror = function() { isLiveActive = false; };
+        } catch(e) {
+            console.warn('WS Live transcript error:', e);
+        }
     }
 
     function stopLiveTranscription() {
-        if (window._pteLiveChunkTimer) { clearInterval(window._pteLiveChunkTimer); window._pteLiveChunkTimer = null; }
+        try { if (window._pteLiveProc) { window._pteLiveProc.disconnect(); window._pteLiveProc = null; } } catch(e) {}
+        try { if (window._pteLiveAudioCtx) { window._pteLiveAudioCtx.close(); window._pteLiveAudioCtx = null; } } catch(e) {}
         try { if (liveMediaRecorder) liveMediaRecorder.stop(); } catch(e) {}
         try { if (liveWs) liveWs.close(); } catch(e) {}
         liveMediaRecorder = null; liveWs = null; isLiveActive = false;
         if (liveFinalTranscript) {
             var q = questions[currentIndex];
-            if (q) answers[q.id] = liveFinalTranscript;
+            if (q && (!answers[q.id] || !answers[q.id].trim())) answers[q.id] = liveFinalTranscript;
         }
-        liveContainer.style.display = 'none';
+        if (liveContainer) liveContainer.style.display = 'none';
     }
 
     function runPhase(phaseIdx) {
