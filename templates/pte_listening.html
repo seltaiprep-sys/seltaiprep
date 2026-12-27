@@ -1998,7 +1998,6 @@
                         answers: userAnswers,
                         testId: testId,
                         sessionId: sessionId,
-                        audioPlayCounts,
                         timestamp: Date.now()
                     }));
                 } catch(e) {}
@@ -2034,7 +2033,7 @@
 
                     // ✅ Only restore safe fields — NEVER testId/sessionId
                     if (data.answers) Object.assign(userAnswers, data.answers);
-                    if (data.audioPlayCounts) Object.assign(audioPlayCounts, data.audioPlayCounts);
+                    audioPlayCounts = {};
 
                     console.log('📥 Draft restored (owner=' + data.user_id + ')');
                 } catch(e) {
@@ -2098,6 +2097,7 @@
 
                 if (data.answers_so_far) Object.assign(userAnswers, data.answers_so_far);
                 restoreDraft();
+                audioPlayCounts = {};
 
                 if (typeof data.time_remaining_seconds === 'number' && data.time_remaining_seconds > 0) {
                     timeLeft = data.time_remaining_seconds;
