@@ -727,9 +727,12 @@ def ratelimit_handler(e):
 
 @app.route('/audio_cache/<path:filename>')
 def serve_audio_cache(filename):
-    if '..' in filename or filename.startswith('/'):
+    if '..' in filename or filename.startswith('/') or '\\' in filename:
         return jsonify({'error': 'Invalid filename'}), 400
-    filepath = os.path.join(app.static_folder, 'audio_cache', filename)
+    base_dir = os.path.realpath(os.path.join(app.static_folder, 'audio_cache'))
+    filepath = os.path.realpath(os.path.join(base_dir, filename))
+    if not filepath.startswith(base_dir + os.sep):
+        return jsonify({'error': 'Forbidden path'}), 403
     if not os.path.exists(filepath):
         return jsonify({'error': 'File not found'}), 404
     if not filename.endswith('.mp3'):
