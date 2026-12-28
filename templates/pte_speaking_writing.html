@@ -1333,15 +1333,68 @@ body.exam-focus #question-container textarea.answer-input {
         .catch(function(err) { console.error('Transcribe error:', err); });
     }
 
+    function renderPteLiveBox(finalStr, interimStr) {
+        if (!liveContainer || !liveText) return;
+        liveContainer.style.setProperty('display', 'block', 'important');
+        var f = escapeHtml((finalStr || '').trim());
+        var im = escapeHtml((interimStr || '').trim());
+        var bodyHtml = (f || im)
+            ? ('<span style="color:#e9edf5;">' + f + '</span> ' + (im ? '<span style="color:#38bdf8;opacity:0.9;">' + im + '</span>' : ''))
+            : '<span style="color:#94a3b8;">Listening to your voice... speak clearly</span>';
+        liveText.innerHTML =
+            '<div style="display:flex;align-items:center;gap:8px;font-size:10px;font-weight:900;letter-spacing:0.9px;text-transform:uppercase;color:#38bdf8;margin-bottom:6px;">' +
+                '<span style="width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;display:inline-block;"></span>' +
+                '<span>LIVE TRANSCRIPT · REAL-TIME</span>' +
+            '</div>' +
+            '<div style="font-size:14.5px;line-height:1.6;">' + bodyHtml + '</div>';
+    }
+
     function startLiveTranscription(sharedStream) {
         if (isLiveActive) return;
         liveFinalTranscript = '';
+        window._pteSrStopped = false;
+        isLiveActive = true;
+        renderPteLiveBox('', '');
+
+        // Engine 1: Instant 0ms Browser SpeechRecognition (exact same as IELTS Speaking)
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SR) {
+            try {
+                var recog = new SR();
+                recog.lang = 'en-US';
+                recog.continuous = true;
+                recog.interimResults = true;
+                recog.maxAlternatives = 1;
+                window._pteSrRecog = recog;
+
+                recog.onresult = function(event) {
+                    var interim = '';
+                    for (var i = event.resultIndex; i < event.results.length; i++) {
+                        var t = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) {
+                            liveFinalTranscript = (liveFinalTranscript + ' ' + t).trim();
+                        } else {
+                            interim += t;
+                        }
+                    }
+                    renderPteLiveBox(liveFinalTranscript, interim);
+                };
+                recog.onend = function() {
+                    if (!window._pteSrStopped && isRecording && window._pteSrRecog) {
+                        try { window._pteSrRecog.start(); } catch(e) {}
+                    }
+                };
+                recog.onerror = function() {};
+                recog.start();
+            } catch(e) {}
+        }
+
+        // Engine 2: Parallel Deepgram Nova-2 WebSocket (/ws/transcribe) for high-accuracy fallback & final score
         var q = questions[currentIndex] || {};
         var pObj = q.prompt || {};
         var refText = String(pObj.text || pObj.passage || pObj.sentence || q.text || '');
         var kwWords = Array.from(new Set(refText.replace(/[^a-zA-Z\s]/g, ' ').split(/\s+/).filter(function(w) { return w.length >= 4; }))).slice(0, 20);
         var kwQuery = kwWords.map(function(w) { return '&keywords=' + encodeURIComponent(w); }).join('');
-
         var wsProto = (window.location.protocol === 'https:') ? 'wss://' : 'ws://';
         var wsUrl = wsProto + window.location.host + '/ws/transcribe?sample_rate=16000&endpointing=300' + kwQuery;
         try {
@@ -1377,35 +1430,26 @@ body.exam-focus #question-container textarea.answer-input {
                     proc.connect(actx.destination);
                     window._pteLiveAudioCtx = actx;
                     window._pteLiveProc = proc;
-                    isLiveActive = true;
-                    if (liveContainer) liveContainer.style.setProperty('display', 'block', 'important');
-                    if (liveText) liveText.innerHTML = '<span style="color:#38bdf8;">⚡ Ultra-Fast Live STT Ready — speak now...</span>';
                 });
             };
             ws.onmessage = function(msg) {
                 try {
                     var data = JSON.parse(msg.data);
-                    if (data.type === 'Results') {
+                    if (data.type === 'Results' && !window._pteSrRecog) {
                         var alt = data.channel && data.channel.alternatives && data.channel.alternatives[0];
                         if (alt && alt.transcript) {
-                            if (data.is_final) {
-                                liveFinalTranscript = (liveFinalTranscript + ' ' + alt.transcript).trim();
-                                if (liveText) liveText.innerHTML = '<span style="color:#6ee7b7;">🎙️ ' + escapeHtml(liveFinalTranscript) + '</span>';
-                            } else if (liveText) {
-                                liveText.innerHTML = '<span style="color:#6ee7b7;">🎙️ ' + escapeHtml(liveFinalTranscript) + '</span> <span style="color:#7dd3fc;opacity:0.85;">' + escapeHtml(alt.transcript) + '</span>';
-                            }
+                            if (data.is_final) liveFinalTranscript = (liveFinalTranscript + ' ' + alt.transcript).trim();
+                            renderPteLiveBox(liveFinalTranscript, data.is_final ? '' : alt.transcript);
                         }
                     }
                 } catch(e) {}
             };
-            ws.onclose = function() { isLiveActive = false; };
-            ws.onerror = function() { isLiveActive = false; };
-        } catch(e) {
-            console.warn('WS Live transcript error:', e);
-        }
+        } catch(e) {}
     }
 
     function stopLiveTranscription() {
+        window._pteSrStopped = true;
+        try { if (window._pteSrRecog) { window._pteSrRecog.stop(); window._pteSrRecog = null; } } catch(e) {}
         try { if (window._pteLiveProc) { window._pteLiveProc.disconnect(); window._pteLiveProc = null; } } catch(e) {}
         try { if (window._pteLiveAudioCtx) { window._pteLiveAudioCtx.close(); window._pteLiveAudioCtx = null; } } catch(e) {}
         try { if (liveMediaRecorder) liveMediaRecorder.stop(); } catch(e) {}
