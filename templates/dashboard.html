@@ -1276,7 +1276,7 @@ body {
                     </div>
                     <div>
                         <div class="dash-3d-tag-chip">🎙️ 3D AI Speaking Examiner</div>
-                        <div class="dash-3d-tag-chip" style="border-color:rgba(129,140,248,0.4);color:#c7d2fe;">👩‍🏫 Dr. Elena (UKVI &amp; Academic)</div>
+                        <div class="dash-3d-tag-chip" style="border-color:rgba(129,140,248,0.4);color:#c7d2fe;">👩‍🏫 Dr. Elena (Global Visa &amp; Academic)</div>
                         <div class="dash-3d-tag-chip" style="border-color:rgba(52,211,153,0.4);color:#a7f3d0;">⚡ Real-time Fluency &amp; Cue Card Feedback</div>
                     </div>
                 </div>
@@ -1372,12 +1372,52 @@ body {
                         <span class="tag">Practice</span>
                     </a>
                 {% elif selected_module == 'ukvi' %}
-                    <a href="/ukvi/test" class="skill-card speaking" style="grid-column: 1 / -1;">
-                        <span class="icon">🌍</span>
-                        <h4>Global Student Visa Interview</h4>
-                        <p>UK (UKVI) · USA (F-1) · Australia (GS) · Canada · NZ · Europe · 3D AI Visa Officer</p>
-                        <span class="tag">Practice</span>
-                    </a>
+                    <div class="skill-card speaking" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; gap:22px; flex-wrap:wrap; text-align:left; padding:22px 26px; background:linear-gradient(145deg, rgba(17,24,39,0.96), rgba(30,27,75,0.92)); border:1.5px solid rgba(56,189,248,0.42); border-radius:22px; box-shadow:0 20px 50px rgba(0,0,0,0.45);">
+                        <div id="visa-3d-officer-box" style="width:155px; height:165px; border-radius:18px; overflow:hidden; position:relative; flex-shrink:0; background:radial-gradient(circle at 50% 35%, rgba(56,189,248,0.28), rgba(15,23,42,0.96)); border:1.5px solid #38bdf8; box-shadow:0 0 24px rgba(56,189,248,0.3);"></div>
+                        <div style="flex:1; min-width:230px;">
+                            <div style="font-size:11px; font-weight:800; letter-spacing:0.8px; color:#38bdf8; margin-bottom:4px;">3D AI EMBASSY INTERVIEWER</div>
+                            <h4 style="font-size:21px; font-weight:900; color:#ffffff; margin-bottom:6px;">Global Student Visa Interview</h4>
+                            <p style="font-size:13.5px; color:#cbd5e1; line-height:1.55; margin-bottom:14px;">UK · USA (F-1) · Australia (GS) · Canada · New Zealand · Europe — Realistic 3D voice credibility interview with instant score &amp; feedback.</p>
+                            <a href="/ukvi/test" style="display:inline-flex; align-items:center; gap:8px; padding:11px 22px; border-radius:12px; background:linear-gradient(90deg, #10b981, #0ea5e9, #6366f1); color:#ffffff; font-size:13.5px; font-weight:800; text-decoration:none; box-shadow:0 8px 22px rgba(14,165,233,0.4);">🎤 Start Visa Interview →</a>
+                        </div>
+                    </div>
+                    <script type="module">
+                        import * as THREE from '/static/js/three/three.module.js';
+                        import { GLTFLoader } from '/static/js/three/GLTFLoader.js';
+                        const box = document.getElementById('visa-3d-officer-box');
+                        if (box) {
+                            const w = box.clientWidth || 155, h = box.clientHeight || 165;
+                            const scene = new THREE.Scene();
+                            const camera = new THREE.PerspectiveCamera(32, w / h, 0.05, 100);
+                            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+                            renderer.setSize(w, h);
+                            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                            renderer.outputColorSpace = THREE.SRGBColorSpace;
+                            box.appendChild(renderer.domElement);
+                            scene.add(new THREE.AmbientLight(0xffffff, 1.7));
+                            const key = new THREE.DirectionalLight(0x7dd3fc, 2.3); key.position.set(1.5, 2.5, 2.5); scene.add(key);
+                            let model = null, headBone = null;
+                            new GLTFLoader().load('/static/models/male_british.glb', (gltf) => {
+                                model = gltf.scene; scene.add(model);
+                                const bbox = new THREE.Box3().setFromObject(model);
+                                const size = bbox.getSize(new THREE.Vector3()), center = bbox.getCenter(new THREE.Vector3());
+                                const focusY = bbox.max.y - size.y * 0.22, dist = Math.max(size.y * 0.68, 0.55);
+                                camera.position.set(center.x, focusY, center.z + dist);
+                                camera.lookAt(center.x, focusY - size.y * 0.03, center.z);
+                                model.traverse((o) => { if (o.isBone && /head/i.test(o.name)) headBone = o; });
+                            });
+                            const clock = new THREE.Clock();
+                            (function animate() {
+                                requestAnimationFrame(animate);
+                                const t = clock.getElapsedTime();
+                                if (model) {
+                                    model.rotation.y = Math.sin(t * 0.75) * 0.1;
+                                    if (headBone) headBone.rotation.y = Math.sin(t * 1.1) * 0.05;
+                                    renderer.render(scene, camera);
+                                }
+                            })();
+                        }
+                    </script>
                 {% endif %}
             </div>
 
@@ -1579,7 +1619,7 @@ body {
                         {% set found = true %}
                         <div class="result-item">
                             <div class="left">
-                                <span class="test-name">UKVI</span>
+                                <span class="test-name">Visa Interview</span>
                                 <span class="test-date">{{ result.created_at.strftime('%b %d, %Y') }}</span>
                             </div>
                             <div>
