@@ -1217,6 +1217,46 @@ html, body {
     border: 1px solid rgba(56, 189, 248, 0.45) !important;
     color: #7dd3fc !important;
 }
+
+.sessions-section, .results-section, .progress-section, .band-progress-card, .chart-card, .analytics-card {
+    background: linear-gradient(155deg, rgba(17, 24, 39, 0.94), rgba(15, 23, 42, 0.98)) !important;
+    border: 1.5px solid rgba(129, 140, 248, 0.34) !important;
+    border-radius: 22px !important;
+    padding: 22px 24px !important;
+    margin-top: 20px !important;
+    color: #f8fafc !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45) !important;
+}
+.sessions-section h3, .results-section h3, .progress-section h3, .band-progress-card h3, .chart-card h3 {
+    color: #ffffff !important;
+    font-weight: 900 !important;
+    margin-bottom: 14px !important;
+}
+.session-item, .full-result-card, .result-item, .no-sessions, .no-results {
+    background: rgba(30, 41, 59, 0.78) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.28) !important;
+    border-radius: 16px !important;
+    color: #f8fafc !important;
+    padding: 15px 18px !important;
+}
+.session-type, .test-name, .band-value {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+.session-meta, .test-date, .band-label, .no-sessions, .no-results {
+    color: #94a3b8 !important;
+}
+.session-module, .section-chip {
+    background: rgba(56, 189, 248, 0.16) !important;
+    border: 1px solid rgba(56, 189, 248, 0.38) !important;
+    color: #7dd3fc !important;
+}
+.btn-resume {
+    background: linear-gradient(90deg, #10b981, #0ea5e9) !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+    font-weight: 800 !important;
+}
 </style>
 </head>
 
@@ -1561,7 +1601,7 @@ html, body {
 
         <!-- ===== RESULTS SECTION ===== -->
         <div class="results-section">
-            <h3>📊 Recent {{ selected_module.upper() }} Results</h3>
+            <h3>📊 Recent {{ 'Visa Interview' if selected_module == 'ukvi' else selected_module.upper() }} Results</h3>
             <div class="results-list">
                 {% set found = false %}
                 {% for result in results %}
