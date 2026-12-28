@@ -1,6 +1,14 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/static/js/three/three.module.js",
+    "three/addons/": "/static/js/three/"
+  }
+}
+</script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token }}" />
@@ -1258,14 +1266,6 @@ html, body {
     font-weight: 800 !important;
 }
 </style>
-<script type="importmap">
-{
-  "imports": {
-    "three": "/static/js/three/three.module.js",
-    "three/addons/": "/static/js/three/"
-  }
-}
-</script>
 </head>
 
 
