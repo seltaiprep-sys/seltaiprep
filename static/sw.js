@@ -1,5 +1,5 @@
 /* SeltaPrep Service Worker ? Assets Only (Never caches HTML routes) */
-const CACHE_VERSION = 'seltaprep-assets-v3';
+const CACHE_VERSION = 'seltaprep-assets-v4';
 
 self.addEventListener('install', event => {
     self.skipWaiting();
