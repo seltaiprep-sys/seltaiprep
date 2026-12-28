@@ -5,7 +5,7 @@
 {
   "imports": {
     "three": "/static/js/three/three.module.js",
-    "three/addons/": "/static/js/three/"
+    "three/addons/loaders/GLTFLoader.js": "/static/js/three/GLTFLoader.js"
   }
 }
 </script>
@@ -1474,7 +1474,7 @@ html, body {
                     </div>
                     <script type="module">
                         import * as THREE from 'three';
-                        import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+                        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
                         const box = document.getElementById('visa-3d-officer-box');
                         if (box) {
                             const w = box.clientWidth || 155, h = box.clientHeight || 165;
