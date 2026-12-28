@@ -75,14 +75,21 @@ def get_blueprint():
         return jsonify(result)
 
     @bp.route('/register', methods=['POST'])
+    @login_required
     def register():
-        """Legacy endpoint — save user profile."""
+        """Legacy endpoint — save user profile (auth + ownership enforced)."""
         data = request.json or {}
         user_id = data.get('user_id')
         profile = data.get('profile', {})
         if not user_id:
             return jsonify({'error': 'user_id required'}), 400
-        result = ukvi_service.save_profile(int(user_id), profile)
+        try:
+            uid_int = int(user_id)
+        except (ValueError, TypeError):
+            return jsonify({'error': 'invalid user_id'}), 400
+        if uid_int != current_user.id:
+            return jsonify({'error': 'Forbidden'}), 403
+        result = ukvi_service.save_profile(uid_int, profile)
         return jsonify(result)
 
     # ═══════════════════════════════════════════════════════════
