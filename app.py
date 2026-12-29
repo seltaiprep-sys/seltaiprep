@@ -343,6 +343,56 @@ else:
     )
     logger.warning(" Rate limiter → memory (Redis unavailable)")
 
+try:
+    from flask_cors import CORS
+    _allowed_origins = [
+        "https://seltaiprep.com",
+        "https://seltaiprep.com",
+        "http://localhost:5000",
+        "http://127.0.0.1:5000",
+    ]
+    CORS(app, origins=_allowed_origins, supports_credentials=True)
+    logger.info(" CORS locked to trusted origins")
+except Exception as _cors_err:
+    logger.warning(f" CORS init skipped: {_cors_err}")
+
+_login_fail_mem = {}
+def _check_login_lockout(key):
+    if REDIS_AVAILABLE and redis_client:
+        try:
+            cnt = redis_client.get(f"login_fail:{key}")
+            if cnt and int(cnt) >= 6:
+                ttl = redis_client.ttl(f"login_fail:{key}")
+                return True, max(1, (ttl // 60) + 1)
+            return False, 0
+        except Exception:
+            pass
+    rec = _login_fail_mem.get(key)
+    if rec and rec[0] >= 6 and time.time() < rec[1]:
+        return True, max(1, int((rec[1] - time.time()) // 60) + 1)
+    return False, 0
+
+def _record_login_failure(key):
+    if REDIS_AVAILABLE and redis_client:
+        try:
+            rk = f"login_fail:{key}"
+            val = redis_client.incr(rk)
+            if val == 1:
+                redis_client.expire(rk, 900)
+            return
+        except Exception:
+            pass
+    cur = _login_fail_mem.get(key, (0, 0))
+    _login_fail_mem[key] = (cur[0] + 1, time.time() + 900)
+
+def _clear_login_failure(key):
+    if REDIS_AVAILABLE and redis_client:
+        try:
+            redis_client.delete(f"login_fail:{key}")
+        except Exception:
+            pass
+    _login_fail_mem.pop(key, None)
+
 app.config['MAIL_SERVER'] = os.environ.get('MAIL_SERVER', 'smtp.gmail.com')
 app.config['MAIL_PORT'] = int(os.environ.get('MAIL_PORT', 587))
 app.config['MAIL_USE_TLS'] = os.environ.get('MAIL_USE_TLS', 'true').lower() == 'true'
@@ -2433,12 +2483,17 @@ def login():
     session['selected_module'] = module
     User = get_user_model(module)
     if request.method == 'POST':
-        username = request.form.get('username')
+        username = (request.form.get('username') or '').strip()
         password = request.form.get('password')
         if not username or not password:
             return render_template('index.html', error="Username and password required", module=module)
+        _lock_key = f"{module}:{username.lower()}:{get_remote_address()}"
+        _locked, _mins = _check_login_lockout(_lock_key)
+        if _locked:
+            return render_template('index.html', error=f"Too many failed attempts. Try again in {_mins} min.", module=module)
         user = User.query.filter_by(username=username).first()
         if user and user.check_password(password):
+            _clear_login_failure(_lock_key)
             user.last_login = datetime.now(timezone.utc)
             db.session.commit()
             session.clear()
@@ -2447,6 +2502,7 @@ def login():
             session.permanent = True
             log_user_activity(user.id, 'login', {'method': 'password', 'module': module})
             return redirect(url_for('dashboard'))
+        _record_login_failure(_lock_key)
         return render_template('index.html', error="Invalid credentials", module=module)
     return render_template('index.html', module=module)
 
