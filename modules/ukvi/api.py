@@ -12,7 +12,7 @@ v1.0 — Initial blueprint.
 """
 
 from datetime import datetime, timezone
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, session
 from flask_login import login_required, current_user
 from .service import UKVIService
 from .managers import UKVISubscriptionManager, UKVITestManager, ukvi_pool_manager
@@ -35,6 +35,17 @@ def init_ukvi_api(ai_engine, db):
     test_manager = UKVITestManager(db, ukvi_service)
     logger.info(" UKVI API initialised with AI engine and DB")
 
+
+
+def _ukvi_actor_allowed(uid_int):
+    is_b2b = bool(session.get('_b2b_test_verified')) or any(
+        k.startswith('b2b_verified_') and session.get(k) for k in session.keys()
+    )
+    if is_b2b:
+        return True
+    if getattr(current_user, 'is_authenticated', False) and int(current_user.id) == int(uid_int):
+        return True
+    return False
 
 def get_blueprint():
     bp = Blueprint('ukvi_api', __name__, url_prefix='/api/ukvi')
@@ -112,6 +123,8 @@ def get_blueprint():
             return jsonify({'error': 'user_id required'}), 400
 
         # Subscription check
+        if not _ukvi_actor_allowed(int(user_id)):
+            return jsonify({'error': 'Forbidden'}), 403
         can_proceed = subscription_manager.can_start_test(int(user_id))
         if not can_proceed.get('allowed'):
             return jsonify({
@@ -249,6 +262,8 @@ def get_blueprint():
             question_text,
         ]):
             return jsonify({'error': 'Missing required fields'}), 400
+        if not _ukvi_actor_allowed(int(user_id)):
+            return jsonify({'error': 'Forbidden'}), 403
         result = test_manager.submit_answer_adaptive(
             int(user_id), _safe_session_id(session_id, int(user_id))[0], int(question_index),
             question_text, answer_text,
@@ -273,6 +288,8 @@ def get_blueprint():
             question_text,
         ]):
             return jsonify({'error': 'Missing fields'}), 400
+        if not _ukvi_actor_allowed(int(user_id)):
+            return jsonify({'error': 'Forbidden'}), 403
         result = test_manager.submit_audio_answer(
             int(user_id), _safe_session_id(session_id, int(user_id))[0], int(question_index),
             question_text, audio_data, audio_file.filename,
@@ -291,6 +308,8 @@ def get_blueprint():
         question_index = data.get('question_index')
         if not all([user_id, session_id, question_index is not None]):
             return jsonify({'error': 'Missing fields'}), 400
+        if not _ukvi_actor_allowed(int(user_id)):
+            return jsonify({'error': 'Forbidden'}), 403
         result = test_manager.get_question_audio(
             int(user_id), _safe_session_id(session_id, int(user_id))[0], int(question_index)
         )

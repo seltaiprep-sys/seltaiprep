@@ -3461,7 +3461,7 @@ def esewa_webhook():
                         pending = PendingPayment.query.filter_by(
                             transaction_id=txn_id, status='submitted'
                         ).first()
-                        if pending:
+                        if pending and int(float(data.get("total_amount") or amount)) >= int(pending.amount or 0):
                             result = _activate_subscription_by_user(
                                 pending.user_id, pending.module, pending.plan or '30days'
                             )
@@ -5833,10 +5833,7 @@ def transcribe_audio():
         duration = (result.get('metadata') or {}).get('duration') or 0.0
         # Debug log (verify transcription quality)
         if transcript:
-            app.logger.info(
-                f"[STT] {len(transcript)} chars, conf={confidence:.2f}: "
-                f"{transcript[:100]}"
-            )
+            app.logger.info(f"[STT] {len(transcript)} chars, conf={confidence:.2f} [redacted]")
         else:
             app.logger.warning("[STT] Empty transcript (silent or too short)")
 
