@@ -270,6 +270,18 @@ app.config['SESSION_COOKIE_SECURE'] = os.environ.get('SESSION_COOKIE_SECURE', 'f
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=14)
 app.config['SESSION_COOKIE_NAME'] = 'ielts_sess'
 
+
+@app.before_request
+def _seltai_admin_audit_trail():
+    if request.method in ('POST', 'PUT', 'DELETE') and request.path.startswith('/admin'):
+        try:
+            os.makedirs('logs', exist_ok=True)
+            uid = getattr(current_user, 'id', None) if getattr(current_user, 'is_authenticated', False) else session.get('admin_id')
+            with open('logs/security_audit.log', 'a', encoding='utf-8') as af:
+                af.write(f"{datetime.now(timezone.utc).isoformat()} | actor={uid} | ip={get_remote_address()} | {request.method} {request.path}\n")
+        except Exception:
+            pass
+
 @app.after_request
 def _seltai_security_headers(response):
     response.headers.setdefault('X-Content-Type-Options', 'nosniff')
@@ -13563,6 +13575,8 @@ def register():
         errors.append('Username: only letters, numbers, dot, underscore, hyphen')
     if len(password) < 8:
         errors.append('Password must be at least 8 characters')
+    elif not re.search(r'[A-Za-z]', password) or not re.search(r'[0-9]', password):
+        errors.append('Password must contain at least one letter and one number')
     
     if errors:
         return jsonify({'success': False, 'error': '; '.join(errors)}), 400
