@@ -9,7 +9,11 @@ from datetime import datetime
 
 ESEWA_ENV = os.environ.get('ESEWA_ENVIRONMENT', 'test')
 ESEWA_MERCHANT_CODE = os.environ.get('ESEWA_MERCHANT_CODE', 'EPAYTEST')
-ESEWA_SECRET_KEY = os.environ.get('ESEWA_SECRET_KEY', '8gBm/:&EnhH.1/q')
+ESEWA_SECRET_KEY = os.environ.get('ESEWA_SECRET_KEY', '')
+if not ESEWA_SECRET_KEY:
+    if os.environ.get('ESEWA_ENVIRONMENT', 'test') == 'production':
+        raise RuntimeError("ESEWA_SECRET_KEY must be set in production")
+    ESEWA_SECRET_KEY = '8gBm/:&EnhH.1/q'
 
 if ESEWA_ENV == 'production':
     ESEWA_BASE = 'https://epay.esewa.com.np'

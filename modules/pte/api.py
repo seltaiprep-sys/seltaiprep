@@ -1673,16 +1673,8 @@ def complete_full_test():
 @pte_blueprint.route('/deepgram/token', methods=['GET'])
 @login_required
 def get_deepgram_token():
-    api_key = os.environ.get('DEEPGRAM_API_KEY')
-    if not api_key:
-        return jsonify({
-            'success': False,
-            'error': 'Deepgram API key not configured on server'
-        }), 500
-    return jsonify({
-        'success': True,
-        'key': api_key
-    })
+    from app import get_deepgram_token as _main_dg_token
+    return _main_dg_token()
 
 
 @pte_blueprint.route('/transcribe', methods=['POST'])

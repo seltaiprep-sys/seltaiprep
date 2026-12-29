@@ -177,6 +177,8 @@ def get_blueprint():
         job = ukvi_pool_manager.get_job(job_id)
         if not job:
             return jsonify({'error': 'Job not found'}), 404
+        if getattr(job, 'user_id', None) is not None and not _ukvi_actor_allowed(int(job.user_id)):
+            return jsonify({'error': 'Forbidden'}), 403
 
         if job.status == 'complete':
             questions = job.get_questions()
@@ -398,6 +400,8 @@ def get_blueprint():
         client_qa = data.get('qa_items') or []
         if not all([user_id, session_id]):
             return jsonify({'error': 'Missing fields'}), 400
+        if not _ukvi_actor_allowed(int(user_id)):
+            return jsonify({'error': 'Forbidden'}), 403
         resolved_sid, _ = _safe_session_id(session_id, int(user_id))
         if data.get('force_exit'):
             try:

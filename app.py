@@ -5867,7 +5867,7 @@ def get_deepgram_token():
     api_key = os.environ.get('DEEPGRAM_API_KEY')
     if not api_key:
         return jsonify({'error': 'Deepgram API key not configured'}), 500
-    token_out = api_key
+    token_out = None
     try:
         import requests as _req
         hdr = {'Authorization': f'Token {api_key}', 'Content-Type': 'application/json'}
@@ -5892,6 +5892,8 @@ def get_deepgram_token():
                     token_out = temp_k
     except Exception:
         pass
+    if not token_out:
+        return jsonify({'error': 'Temporary speech token unavailable; use /ws/transcribe'}), 503
     return jsonify({
         'success': True,
         'key': token_out,
