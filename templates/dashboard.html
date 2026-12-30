@@ -1435,28 +1435,63 @@ html, body {
         <div class="quick-actions" style="margin-bottom:18px;">
             {% if selected_module == 'pte' %}
             {% set pte_best = (results[0].band_score|int) if (results and results[0] and results[0].band_score) else 79 %}
-            <div class="dash-3d-skills-2x2" style="grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));">
-                <a href="/pte/listening" class="dash-3d-skill-box s-listen">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                        <div><div style="font-size:30px;margin-bottom:6px;">🎧</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Listening</div><div style="font-size:12px;color:#94a3b8;">12–14 Qs · Dictation &amp; Blanks</div></div>
-                        <div class="dash-3d-band-ring" style="background:conic-gradient(#38bdf8 0% 88%, rgba(255,255,255,0.1) 88% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
+            <div class="dash-3d-bento-grid" style="margin-bottom:0;">
+                <div class="dash-3d-studio-card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                        <span style="font-size:17px;font-weight:800;color:#ffffff;">3D AI PTE Speech &amp; Scoring Studio</span>
+                        <span style="background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.4);color:#6ee7b7;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;">● LIVE AI</span>
                     </div>
-                    <div class="dash-3d-practice-pill">Practice Module →</div>
-                </a>
-                <a href="/pte/reading" class="dash-3d-skill-box s-read">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                        <div><div style="font-size:30px;margin-bottom:6px;">📖</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Reading</div><div style="font-size:12px;color:#94a3b8;">12–13 Qs · Re-order &amp; Fill</div></div>
-                        <div class="dash-3d-band-ring" style="background:conic-gradient(#34d399 0% 84%, rgba(255,255,255,0.1) 84% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
+                    <div style="display:grid;grid-template-columns:1.05fr 0.95fr;gap:14px;align-items:center;">
+                        <div style="text-align:center;">
+                            <div id="pte-3d-examiner-box" style="width:162px;height:162px;margin:0 auto;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 35%, rgba(56,189,248,0.25), rgba(15,23,42,0.96));border:1.5px solid #38bdf8;box-shadow:0 0 24px rgba(56,189,248,0.3);"></div>
+                            <div class="dash-3d-waves">
+                                <i style="animation-delay:0.0s"></i><i style="animation-delay:0.15s"></i><i style="animation-delay:0.3s"></i>
+                                <i style="animation-delay:0.45s"></i><i style="animation-delay:0.2s"></i><i style="animation-delay:0.35s"></i>
+                                <i style="animation-delay:0.1s"></i><i style="animation-delay:0.4s"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="dash-3d-tag-chip">🎙️ 3D AI PTE Examiner</div>
+                            <div class="dash-3d-tag-chip" style="border-color:rgba(129,140,248,0.4);color:#c7d2fe;">📊 10–90 Pearson Scoring Engine</div>
+                            <div class="dash-3d-tag-chip" style="border-color:rgba(52,211,153,0.4);color:#a7f3d0;">⚡ 6 Enabling Skills Live Profile</div>
+                        </div>
                     </div>
-                    <div class="dash-3d-practice-pill">Practice Module →</div>
-                </a>
-                <a href="/pte/speaking-writing" class="dash-3d-skill-box s-speak">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                        <div><div style="font-size:30px;margin-bottom:6px;">🎤✍️</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Speaking &amp; Writing</div><div style="font-size:12px;color:#94a3b8;">38 tasks · Real Exam Flow</div></div>
-                        <div class="dash-3d-band-ring" style="background:conic-gradient(#a78bfa 0% 90%, rgba(255,255,255,0.1) 90% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
+                    <div class="dash-3d-btn-row">
+                        <a href="/pte/real-test" class="dash-3d-primary-btn" style="text-decoration:none;text-align:center;">Start Full PTE Mock Test ⚡</a>
+                        <a href="/pte/speaking-writing" class="dash-3d-secondary-btn">Quick Speaking Practice</a>
                     </div>
-                    <div class="dash-3d-practice-pill">Practice Module →</div>
-                </a>
+                </div>
+
+                <div class="dash-3d-skills-2x2">
+                    <a href="/pte/listening" class="dash-3d-skill-box s-listen">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                            <div><div style="font-size:30px;margin-bottom:6px;">🎧</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Listening</div><div style="font-size:11.5px;color:#94a3b8;">12–14 Qs · Dictation &amp; Blanks</div></div>
+                            <div class="dash-3d-band-ring" style="background:conic-gradient(#38bdf8 0% 88%, rgba(255,255,255,0.1) 88% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
+                        </div>
+                        <div class="dash-3d-practice-pill">Practice Module →</div>
+                    </a>
+                    <a href="/pte/reading" class="dash-3d-skill-box s-read">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                            <div><div style="font-size:30px;margin-bottom:6px;">📖</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Reading</div><div style="font-size:11.5px;color:#94a3b8;">12–13 Qs · Re-order &amp; Fill</div></div>
+                            <div class="dash-3d-band-ring" style="background:conic-gradient(#34d399 0% 84%, rgba(255,255,255,0.1) 84% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
+                        </div>
+                        <div class="dash-3d-practice-pill">Practice Module →</div>
+                    </a>
+                    <a href="/pte/speaking-writing" class="dash-3d-skill-box s-speak">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                            <div><div style="font-size:30px;margin-bottom:6px;">🎤✍️</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Speaking &amp; Writing</div><div style="font-size:11.5px;color:#94a3b8;">38 tasks · Real Exam Flow</div></div>
+                            <div class="dash-3d-band-ring" style="background:conic-gradient(#a78bfa 0% 90%, rgba(255,255,255,0.1) 90% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
+                        </div>
+                        <div class="dash-3d-practice-pill">Practice Module →</div>
+                    </a>
+                    <a href="/pte/real-test" class="dash-3d-skill-box s-write">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                            <div><div style="font-size:30px;margin-bottom:6px;">🤖</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Full AI Mock <span style="font-size:10px;background:rgba(251,191,36,0.2);color:#fde68a;padding:2px 7px;border-radius:999px;">10–90</span></div><div style="font-size:11.5px;color:#94a3b8;">Complete Exam + PDF Report</div></div>
+                            <div class="dash-3d-band-ring" style="background:conic-gradient(#fbbf24 0% 86%, rgba(255,255,255,0.1) 86% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
+                        </div>
+                        <div class="dash-3d-practice-pill">Start Full Test →</div>
+                    </a>
+                </div>
             </div>
             {% elif selected_module == 'ukvi' %}
             <div style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:24px 28px;background:linear-gradient(145deg, rgba(17,24,39,0.96), rgba(30,27,75,0.92));border:1.5px solid rgba(56,189,248,0.45);border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,0.45);">
@@ -2147,6 +2182,7 @@ function mountHumanoid3D(containerId) {
     })();
 }
 mountHumanoid3D('ielts-3d-examiner-box');
+mountHumanoid3D('pte-3d-examiner-box');
 mountHumanoid3D('visa-3d-officer-box');
 </script>
 </body>
