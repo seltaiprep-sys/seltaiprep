@@ -2588,6 +2588,14 @@ def select_module():
     return redirect(url_for('dashboard'))
 
 
+
+@app.route('/score-reveal')
+def score_reveal_page():
+    next_url = request.args.get('next', '/dashboard')
+    if not next_url.startswith('/'):
+        next_url = '/dashboard'
+    return render_template('score_reveal.html')
+
 # ============================================================
 # DASHBOARD
 # ============================================================
