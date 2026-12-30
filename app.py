@@ -5991,7 +5991,7 @@ def api_tts_dashboard_welcome():
     safe_name = re.sub(r'[^a-zA-Z0-9 _.-]', '', raw_name)[:32] or 'Student'
     if mode == 'returning':
         if resume_title:
-            phrase = f"Welcome back, {safe_name}! You have an unfinished {resume_title} session waiting. Click Resume below to continue right where you left off."
+            phrase = f"Welcome back, {safe_name}! You have an unfinished {resume_title} session waiting. Click Continue Last Unfinished Session to pick up right where you left off."
         elif rem_str:
             phrase = f"Welcome back to {mod_label}, {safe_name}! You have {rem_str} practice sessions remaining. Choose any module below to begin."
         else:
