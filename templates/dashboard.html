@@ -2308,34 +2308,40 @@ mountHumanoid3D('visa-3d-officer-box');
     }
 
     const firstLoginKey = 'seltai_first_login_tour_done_' + mod + '_' + userName;
+    const sessionGreetKey = 'seltai_session_greeted_' + mod + '_' + userName;
     const remTests = "{{ module_status.tests_remaining if module_status.has_subscription else (module_status.free_tests_remaining if module_status.free_tests_remaining is defined else 2) }}";
-    const hasInProgress = !!document.querySelector('.in-progress-section, [data-in-progress], a[href*="resume"], button[onclick*="resume"]');
+    const resumeSkill = "{{ (active_sessions[0].test_type|replace('_', ' ')|title) if (active_sessions and active_sessions|length > 0 and active_sessions[0].test_type) else '' }}";
 
     if (!localStorage.getItem(firstLoginKey)) {
         localStorage.setItem(firstLoginKey, '1');
+        sessionStorage.setItem(sessionGreetKey, '1');
         runDashboardTour();
     } else {
         const cards = getTargetCards();
         cards.forEach(c => { c.classList.remove('dash-tour-hidden'); c.classList.add('dash-tour-popped'); });
-        const resumeSkill = "{{ (active_sessions[0].test_type|replace('_', ' ')|title) if (active_sessions and active_sessions|length > 0 and active_sessions[0].test_type) else '' }}";
-        (async function playReturningWelcome() {
+        const alreadyGreetedThisLogin = !!sessionStorage.getItem(sessionGreetKey);
+        sessionStorage.setItem(sessionGreetKey, '1');
+        (async function handleReturningDashboard() {
             try {
                 const q = '/api/tts/dashboard-welcome?mode=returning&module=' + encodeURIComponent(mod) +
                           '&resume=' + encodeURIComponent(resumeSkill) +
                           '&rem=' + encodeURIComponent(remTests);
                 const res = await fetch(q);
                 const data = await res.json();
-                if (data && data.success && data.audio_url) {
+                if (data && data.success) {
                     if (capEl) capEl.textContent = '👋 ' + data.text;
-                    const st = await playClip(data.audio_url);
-                    if (st === 'blocked') {
-                        window.addEventListener('pointerdown', () => playClip(data.audio_url), { once: true });
+                    // Play audio ONLY on fresh login; NEVER play when returning from a test or refreshing dashboard
+                    if (!alreadyGreetedThisLogin && data.audio_url) {
+                        await playClip(data.audio_url);
                     }
                 }
             } catch (e) {}
         })();
     }
     document.getElementById('seltai-dash-tour-btn')?.addEventListener('click', () => runDashboardTour());
+    document.querySelectorAll('a[href*="logout"]').forEach(el => {
+        el.addEventListener('click', () => { sessionStorage.removeItem(sessionGreetKey); });
+    });
 })();
 </script>
 </body>
