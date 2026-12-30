@@ -1445,23 +1445,27 @@ html, body {
 
         <div class="quick-actions" style="margin-bottom:18px;">
             {% if selected_module == 'pte' %}
+            {% set pte_best = (results[0].band_score|int) if (results and results[0] and results[0].band_score) else 79 %}
             <div class="dash-3d-skills-2x2" style="grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));">
                 <a href="/pte/listening" class="dash-3d-skill-box s-listen">
-                    <div style="font-size:30px;margin-bottom:6px;">🎧</div>
-                    <div style="font-size:18px;font-weight:800;color:#ffffff;">Listening</div>
-                    <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">12–14 questions · Audio &amp; Dictation</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                        <div><div style="font-size:30px;margin-bottom:6px;">🎧</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Listening</div><div style="font-size:12px;color:#94a3b8;">12–14 Qs · Dictation &amp; Blanks</div></div>
+                        <div class="dash-3d-band-ring" style="background:conic-gradient(#38bdf8 0% 88%, rgba(255,255,255,0.1) 88% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
+                    </div>
                     <div class="dash-3d-practice-pill">Practice Module →</div>
                 </a>
                 <a href="/pte/reading" class="dash-3d-skill-box s-read">
-                    <div style="font-size:30px;margin-bottom:6px;">📖</div>
-                    <div style="font-size:18px;font-weight:800;color:#ffffff;">Reading</div>
-                    <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">12–13 questions · Re-order &amp; Blanks</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                        <div><div style="font-size:30px;margin-bottom:6px;">📖</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Reading</div><div style="font-size:12px;color:#94a3b8;">12–13 Qs · Re-order &amp; Fill</div></div>
+                        <div class="dash-3d-band-ring" style="background:conic-gradient(#34d399 0% 84%, rgba(255,255,255,0.1) 84% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
+                    </div>
                     <div class="dash-3d-practice-pill">Practice Module →</div>
                 </a>
                 <a href="/pte/speaking-writing" class="dash-3d-skill-box s-speak">
-                    <div style="font-size:30px;margin-bottom:6px;">🎤✍️</div>
-                    <div style="font-size:18px;font-weight:800;color:#ffffff;">Speaking &amp; Writing</div>
-                    <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">38 tasks · Real Exam Flow</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                        <div><div style="font-size:30px;margin-bottom:6px;">🎤✍️</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Speaking &amp; Writing</div><div style="font-size:12px;color:#94a3b8;">38 tasks · Real Exam Flow</div></div>
+                        <div class="dash-3d-band-ring" style="background:conic-gradient(#a78bfa 0% 90%, rgba(255,255,255,0.1) 90% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
+                    </div>
                     <div class="dash-3d-practice-pill">Practice Module →</div>
                 </a>
             </div>
