@@ -2307,7 +2307,21 @@ mountHumanoid3D('visa-3d-officer-box');
         if (capEl) capEl.textContent = '✅ All modules ready — pick any card below to begin!';
     }
 
-    runDashboardTour();
+    const firstLoginKey = 'seltai_first_login_tour_done_' + mod + '_' + userName;
+    const remTests = "{{ module_status.tests_remaining if module_status.has_subscription else (module_status.free_tests_remaining if module_status.free_tests_remaining is defined else 2) }}";
+    const hasInProgress = !!document.querySelector('.in-progress-section, [data-in-progress], a[href*="resume"], button[onclick*="resume"]');
+
+    if (!localStorage.getItem(firstLoginKey)) {
+        localStorage.setItem(firstLoginKey, '1');
+        runDashboardTour();
+    } else {
+        const cards = getTargetCards();
+        cards.forEach(c => { c.classList.remove('dash-tour-hidden'); c.classList.add('dash-tour-popped'); });
+        const resumeNote = hasInProgress
+            ? 'You have an unfinished session in progress — click Resume below to continue, or start a new practice (' + remTests + ' sessions left).'
+            : 'You have ' + remTests + ' practice sessions remaining — pick any module below to continue.';
+        if (capEl) capEl.textContent = '👋 Welcome back, ' + userName + '! ' + resumeNote;
+    }
     document.getElementById('seltai-dash-tour-btn')?.addEventListener('click', () => runDashboardTour());
 })();
 </script>
