@@ -2220,20 +2220,7 @@ mountHumanoid3D('visa-3d-officer-box');
                 '<div id="seltai-dash-caption" style="font-size:13.5px;font-weight:700;color:#f8fafc;">Welcome ' + userName + ' — preparing your workspace...</div>' +
             '</div>' +
         '</div>' +
-        '{% if active_sessions and active_sessions|length > 0 %}
-        {% set last_s = active_sessions[0] %}
-        {% set stype = (last_s.test_type or '')|lower %}
-        {% if selected_module == 'pte' %}
-            {% set cont_url = '/pte/listening' if 'listen' in stype else ('/pte/reading' if 'read' in stype else ('/pte/real-test' if 'full' in stype or 'real' in stype else '/pte/speaking-writing')) %}
-        {% elif selected_module == 'ukvi' %}
-            {% set cont_url = '/ukvi/test' %}
-        {% else %}
-            {% set cont_url = '/listening' if 'listen' in stype else ('/reading' if 'read' in stype else ('/writing' if 'writ' in stype else ('/speaking' if 'speak' in stype else '/ielts-full-test'))) %}
-        {% endif %}
-        <a href="{{ cont_url }}" id="seltai-continue-session-btn" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;background:linear-gradient(90deg,#10b981,#0ea5e9);color:#ffffff;font-size:12.5px;font-weight:800;text-decoration:none;box-shadow:0 6px 18px rgba(16,185,129,0.35);">⚡ Continue Last Unfinished Session ({{ (last_s.test_type or selected_module)|replace('_', ' ')|title }}) →</a>
-        {% else %}
-        <a href="{{ '/pte/real-test' if selected_module == 'pte' else ('/ukvi/test' if selected_module == 'ukvi' else '/listening') }}" id="seltai-continue-session-btn" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#ffffff;font-size:12.5px;font-weight:800;text-decoration:none;">⚡ Start Practice Now →</a>
-        {% endif %}';
+        '<button type="button" id="seltai-dash-tour-btn" style="padding:8px 14px;border-radius:10px;border:none;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;font-size:12px;font-weight:800;cursor:pointer;">🔊 Play AI Voice Guide</button>';
 
     const firstChild = container.querySelector('.dash-3d-bento-grid, .welcome-banner');
     if (firstChild) container.insertBefore(bar, firstChild);
@@ -2348,13 +2335,7 @@ mountHumanoid3D('visa-3d-officer-box');
             } catch (e) {}
         })();
     }
-    document.getElementById('seltai-continue-session-btn')?.addEventListener('click', (ev) => {
-        const resumeEl = document.querySelector('a[href*="resume"], a[href*="session_id"], button[onclick*="resume"]');
-        if (resumeEl && resumeEl.href) {
-            ev.preventDefault();
-            window.location.href = resumeEl.href;
-        }
-    });
+    document.getElementById('seltai-dash-tour-btn')?.addEventListener('click', () => runDashboardTour());
 })();
 </script>
 </body>
