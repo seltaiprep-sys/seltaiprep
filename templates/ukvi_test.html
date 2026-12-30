@@ -950,7 +950,13 @@ function loadAvatarWithFallback() {
                 if (child.isMesh) {
                     child.castShadow = false;
                     child.receiveShadow = false;
-                    if (child.material) child.material.envMapIntensity = 0.85;
+                    if (child.material) {
+                        child.material.envMapIntensity = 0.85;
+                        if (child.geometry && child.geometry.attributes && child.geometry.attributes.color) {
+                            child.material.vertexColors = true;
+                            child.material.needsUpdate = true;
+                        }
+                    }
                     if (child.morphTargetDictionary && Object.keys(child.morphTargetDictionary).length > 0) {
                         morphMeshes.push({ mesh: child, dict: child.morphTargetDictionary });
                     }
@@ -984,9 +990,10 @@ function loadAvatarWithFallback() {
 
             scene.add(avatar);
 
-            camera.position.set(0, 1.5, 2.4);
-            camera.lookAt(0, 0.55, 0);
-            controls.target.set(0, 0.55, 0);
+            const headY = bbox1.max.y - (bbox1.max.y - bbox1.min.y) * 0.24;
+            camera.position.set(0, headY, 1.45);
+            camera.lookAt(0, headY - 0.08, 0);
+            controls.target.set(0, headY - 0.08, 0);
             controls.update();
 
             const _fname = (url || '').toLowerCase();
