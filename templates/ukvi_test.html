@@ -791,7 +791,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const AVATAR_URLS = [
+const AVATAR_URLS = ['/static/models/visa_officer.glb', 
     '/static/models/female_english.glb',
     '/static/models/male_british.glb',
     '/static/models/male_english.glb',
@@ -875,7 +875,7 @@ function setMorph(logicalName, val) {
 }
 
 const loader = new GLTFLoader();
-let currentAvatarIdx = Math.floor(Math.random() * Math.max(1, AVATAR_URLS.length - 1));
+let currentAvatarIdx = 0;
 
 function loadAvatarWithFallback() {
     if (currentAvatarIdx >= AVATAR_URLS.length) {
