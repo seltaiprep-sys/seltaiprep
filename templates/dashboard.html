@@ -1462,7 +1462,7 @@ html, body {
                     </div>
                 </div>
 
-                <div class="dash-3d-skills-2x2">
+                <div class="dash-3d-skills-2x2" style="grid-template-columns:repeat(3, minmax(0, 1fr)); justify-items:stretch;">
                     <a href="/pte/listening" class="dash-3d-skill-box s-listen">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
                             <div><div style="font-size:30px;margin-bottom:6px;">🎧</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Listening</div><div style="font-size:11.5px;color:#94a3b8;">12–14 Qs · Dictation &amp; Blanks</div></div>
@@ -1484,7 +1484,7 @@ html, body {
                         </div>
                         <div class="dash-3d-practice-pill">Practice Module →</div>
                     </a>
-                    <a href="/pte/real-test" class="dash-3d-skill-box s-write">
+                    <a href="/pte/real-test" class="dash-3d-skill-box s-write" style="grid-column: 1 / -1; padding: 20px 24px; background: linear-gradient(135deg, rgba(49, 46, 129, 0.88), rgba(15, 23, 42, 0.94)) !important; border: 1.5px solid rgba(251, 191, 36, 0.5) !important;">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
                             <div><div style="font-size:30px;margin-bottom:6px;">🤖</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Full AI Mock <span style="font-size:10px;background:rgba(251,191,36,0.2);color:#fde68a;padding:2px 7px;border-radius:999px;">10–90</span></div><div style="font-size:11.5px;color:#94a3b8;">Complete Exam + PDF Report</div></div>
                             <div class="dash-3d-band-ring" style="background:conic-gradient(#fbbf24 0% 86%, rgba(255,255,255,0.1) 86% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
@@ -1575,7 +1575,7 @@ html, body {
         {% endif %}
 
             <!-- Full Test Card (hidden for UKVI) -->
-            {% if selected_module != 'ukvi' %}
+            {% if selected_module == 'ielts' %}
             <div class="full-test-card" id="full-test-card">
                 <h4>🤖 Mock Test with AI ({{ selected_module.upper() }})</h4>
                 <p>Complete all sections in one sitting · Get a full AI score report</p>
