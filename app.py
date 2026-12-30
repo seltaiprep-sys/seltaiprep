@@ -5983,10 +5983,21 @@ def get_deepgram_token():
 def api_tts_dashboard_welcome():
     import asyncio, hashlib
     mod = (request.args.get('module') or 'ielts').strip().lower()
+    mode = (request.args.get('mode') or 'first').strip().lower()
+    resume_title = re.sub(r'[^a-zA-Z0-9 _.-]', '', (request.args.get('resume') or '').strip())[:48]
+    rem_str = re.sub(r'[^0-9]', '', (request.args.get('rem') or '').strip())[:4]
     mod_label = {'ielts': 'IELTS', 'pte': 'PTE Academic', 'ukvi': 'Global Student Visa'}.get(mod, 'IELTS')
     raw_name = (getattr(current_user, 'username', None) or session.get('b2b_student_name') or 'Student').strip()
     safe_name = re.sub(r'[^a-zA-Z0-9 _.-]', '', raw_name)[:32] or 'Student'
-    phrase = f"Welcome to your {mod_label} dashboard, {safe_name}! Let me walk you through each module card."
+    if mode == 'returning':
+        if resume_title:
+            phrase = f"Welcome back, {safe_name}! You have an unfinished {resume_title} session waiting. Click Resume below to continue right where you left off."
+        elif rem_str:
+            phrase = f"Welcome back to {mod_label}, {safe_name}! You have {rem_str} practice sessions remaining. Choose any module below to begin."
+        else:
+            phrase = f"Welcome back to your {mod_label} dashboard, {safe_name}! Choose any module below to continue practicing."
+    else:
+        phrase = f"Welcome to your {mod_label} dashboard, {safe_name}! Let me walk you through each module card."
     os.makedirs('static/audio/cache_greet', exist_ok=True)
     h = hashlib.sha256(phrase.encode('utf-8')).hexdigest()[:16]
     out_file = f"static/audio/cache_greet/greet_{h}.mp3"

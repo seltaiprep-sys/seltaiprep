@@ -2317,10 +2317,23 @@ mountHumanoid3D('visa-3d-officer-box');
     } else {
         const cards = getTargetCards();
         cards.forEach(c => { c.classList.remove('dash-tour-hidden'); c.classList.add('dash-tour-popped'); });
-        const resumeNote = hasInProgress
-            ? 'You have an unfinished session in progress — click Resume below to continue, or start a new practice (' + remTests + ' sessions left).'
-            : 'You have ' + remTests + ' practice sessions remaining — pick any module below to continue.';
-        if (capEl) capEl.textContent = '👋 Welcome back, ' + userName + '! ' + resumeNote;
+        const resumeSkill = "{{ (active_sessions[0].test_type|replace('_', ' ')|title) if (active_sessions and active_sessions|length > 0 and active_sessions[0].test_type) else '' }}";
+        (async function playReturningWelcome() {
+            try {
+                const q = '/api/tts/dashboard-welcome?mode=returning&module=' + encodeURIComponent(mod) +
+                          '&resume=' + encodeURIComponent(resumeSkill) +
+                          '&rem=' + encodeURIComponent(remTests);
+                const res = await fetch(q);
+                const data = await res.json();
+                if (data && data.success && data.audio_url) {
+                    if (capEl) capEl.textContent = '👋 ' + data.text;
+                    const st = await playClip(data.audio_url);
+                    if (st === 'blocked') {
+                        window.addEventListener('pointerdown', () => playClip(data.audio_url), { once: true });
+                    }
+                }
+            } catch (e) {}
+        })();
     }
     document.getElementById('seltai-dash-tour-btn')?.addEventListener('click', () => runDashboardTour());
 })();
