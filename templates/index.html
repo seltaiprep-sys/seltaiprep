@@ -1427,6 +1427,10 @@ body {
                         <input type="password" name="password" id="reg-password"
                                autocomplete="new-password">
                         <div class="error-text" id="reg-password-error"></div>
+                <div class="form-group" style="margin-top:10px;">
+                    <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">Confirm Password *</label>
+                    <input type="password" id="reg-confirm-password" placeholder="Re-enter your new password" required style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #cbd5e1;">
+                </div>
                     </div>
 
                     <button type="button" class="btn btn-primary" id="reg-send-otp-btn" style="width:100%;">
@@ -2760,6 +2764,105 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         if (!cardsRevealed && (!window._seltaiWelcomeAudio || window._seltaiWelcomeAudio.paused)) startNepaliVoice();
     }, { once: true });
     document.getElementById('seltai-replay-voice-btn')?.addEventListener('click', (e) => { e.stopPropagation(); startNepaliVoice(); });
+
+    // Check Confirm Password match before sending verification code
+    document.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button');
+        if (!btn) return;
+        const label = (btn.textContent || '').toLowerCase();
+        if (label.includes('send verification') || label.includes('verify & create')) {
+            const p1 = document.getElementById('reg-password');
+            const p2 = document.getElementById('reg-confirm-password');
+            if (p1 && p2 && p1.value !== p2.value) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                alert('New Password र Confirm Password मिलेन! कृपया एउटै पासवर्ड राख्नुहोस्।');
+                p2.focus();
+            }
+        }
+    }, true);
+
+    // Intercept module card selection so AI speaks module guide FIRST, then pops up Google & Register card
+    const modPrompts = {
+        ielts: {
+            audio: '/static/audio/mod_ielts_ne.mp3?v=1',
+            text: 'तपाईंले IELTS मोड्युल छान्नुभएको छ। अब कृपया Google बाट साइन इन गर्नुहोस्, वा Gmail र पासवर्ड राखेर दर्ता गर्नुहोस् — हामी तपाईंलाई भेरिफिकेसन इमेल पठाउनेछौँ।'
+        },
+        pte: {
+            audio: '/static/audio/mod_pte_ne.mp3?v=1',
+            text: 'तपाईंले PTE मोड्युल छान्नुभएको छ। अब कृपया Google बाट साइन इन गर्नुहोस्, वा Gmail र पासवर्ड राखेर दर्ता गर्नुहोस् — हामी तपाईंलाई भेरिफिकेसन इमेल पठाउनेछौँ।'
+        },
+        ukvi: {
+            audio: '/static/audio/mod_ukvi_ne.mp3?v=1',
+            text: 'तपाईंले Global Student Visa मोड्युल छान्नुभएको छ। अब कृपया Google बाट साइन इन गर्नुहोस्, वा Gmail र पासवर्ड राखेर दर्ता गर्नुहोस् — हामी तपाईंलाई भेरिफिकेसन इमेल पठाउनेछौँ।'
+        }
+    };
+
+    function openAuthModalAfterSpeech(mod) {
+        stage.classList.add('seltai-stage-compact');
+        if (rendererRef) rendererRef.setSize(84, 84);
+        isSpeaking = false;
+        if (statusEl) statusEl.textContent = '✅ साइन इन वा दर्ता गर्नुहोस्';
+        const authBox = document.getElementById('auth-container');
+        const backdrop = document.getElementById('seltai-auth-backdrop');
+        if (typeof window.selectModule === 'function') {
+            window._bypassAiIntercept = true;
+            window.selectModule(mod);
+            window._bypassAiIntercept = false;
+        }
+        if (backdrop) backdrop.style.display = 'block';
+        if (authBox) {
+            authBox.classList.add('seltai-auth-open');
+            authBox.style.display = 'block';
+        }
+    }
+
+    cards.forEach((card) => {
+        card.addEventListener('click', (e) => {
+            if (window._bypassAiIntercept) return;
+            const mod = card.getAttribute('data-module') || 'ielts';
+            const cfg = modPrompts[mod] || modPrompts.ielts;
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Hide auth modal & cards temporarily while AI enlarges and teaches
+            const authBox = document.getElementById('auth-container');
+            const backdrop = document.getElementById('seltai-auth-backdrop');
+            if (authBox) { authBox.classList.remove('seltai-auth-open'); authBox.style.display = 'none'; }
+            if (backdrop) backdrop.style.display = 'none';
+            grid.classList.remove('seltai-grid-visible');
+
+            stage.classList.remove('seltai-stage-compact');
+            if (rendererRef) rendererRef.setSize(196, 196);
+            if (statusEl) statusEl.textContent = '🔊 AI ले जानकारी दिँदै हुनुहुन्छ...';
+            if (hintEl) hintEl.textContent = 'आवाज सकिएपछि Google र Gmail दर्ता कार्ड खुल्नेछ...';
+
+            let idx = 0;
+            (function typeGuide() {
+                if (idx <= cfg.text.length) {
+                    if (qEl) qEl.textContent = cfg.text.slice(0, idx);
+                    idx++;
+                    setTimeout(typeGuide, 42);
+                }
+            })();
+
+            try {
+                if (window._seltaiWelcomeAudio) {
+                    window._seltaiWelcomeAudio.pause();
+                    window._seltaiWelcomeAudio.currentTime = 0;
+                }
+                const a = new Audio(cfg.audio);
+                window._seltaiWelcomeAudio = a;
+                a.onplay = () => { isSpeaking = true; };
+                a.onended = () => openAuthModalAfterSpeech(mod);
+                a.onerror = () => openAuthModalAfterSpeech(mod);
+                a.play().catch(() => openAuthModalAfterSpeech(mod));
+            } catch (err) {
+                openAuthModalAfterSpeech(mod);
+            }
+        }, true);
+    });
+
 
     const box = document.getElementById('index-3d-examiner-canvas');
     if (box) {
