@@ -5970,6 +5970,28 @@ def get_deepgram_token():
     })
 
 
+
+@app.route('/api/tts/dashboard-welcome', methods=['GET'])
+def api_tts_dashboard_welcome():
+    import asyncio, hashlib
+    mod = (request.args.get('module') or 'ielts').strip().lower()
+    mod_label = {'ielts': 'IELTS', 'pte': 'PTE Academic', 'ukvi': 'Global Student Visa'}.get(mod, 'IELTS')
+    raw_name = (getattr(current_user, 'username', None) or session.get('b2b_student_name') or 'Student').strip()
+    safe_name = re.sub(r'[^a-zA-Z0-9 _.-]', '', raw_name)[:32] or 'Student'
+    phrase = f"स्वागत छ मिस्टर {safe_name}, {mod_label} ड्यासबोर्डमा! अब म तपाईंलाई प्रत्येक कार्डको बारेमा जानकारी दिन्छु।"
+    os.makedirs('static/audio/cache_greet', exist_ok=True)
+    h = hashlib.sha256(phrase.encode('utf-8')).hexdigest()[:16]
+    out_file = f"static/audio/cache_greet/greet_{h}.mp3"
+    if not os.path.exists(out_file):
+        try:
+            import edge_tts
+            async def _gen():
+                await edge_tts.Communicate(phrase, "ne-NP-HemkalaNeural", rate="-3%").save(out_file)
+            asyncio.run(_gen())
+        except Exception as e:
+            return jsonify({'success': False, 'error': str(e)}), 500
+    return jsonify({'success': True, 'audio_url': '/' + out_file, 'text': phrase})
+
 # ============================================================
 # SUBSCRIPTION ACTIVATE
 # ============================================================
