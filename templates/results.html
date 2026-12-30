@@ -1,34 +1,135 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Test Result</title>
+    <title>Test Score Report — SELTAI PREP</title>
     <style>
-        *{margin:0;padding:0;box-sizing:border-box;}
-        body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;}
-        .header{background:#003d6b;color:white;padding:15px 30px;}
-        .header-content{display:flex;justify-content:space-between;align-items:center;max-width:1200px;margin:0 auto;}
-        .logo h1{font-size:20px;}.logo p{font-size:11px;opacity:0.8;}
-        .nav-links a{color:white;text-decoration:none;margin-left:25px;}
-        .container{max-width:700px;margin:30px auto;padding:0 20px;}
-        .card{background:white;border-radius:16px;padding:30px;text-align:center;box-shadow:0 4px 15px rgba(0,0,0,0.1);}
-        .band-circle{width:150px;height:150px;border-radius:50%;background:linear-gradient(135deg,#003d6b 0%,#28a745 100%);display:flex;align-items:center;justify-content:center;margin:20px auto;}
-        .band-score{font-size:42px;font-weight:bold;color:white;}
-        h2{color:#003d6b;}
-        .info{margin:15px 0;color:#666;}
-        .type{text-transform:capitalize;font-weight:600;color:#003d6b;}
-        .btn{padding:10px 20px;background:#003d6b;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-block;margin:5px;}
-        @media(max-width:768px){.card{padding:20px;}.band-circle{width:100px;height:100px;}.band-score{font-size:28px;}}
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #090d16 65%);
+            min-height: 100vh; color: #f8fafc;
+            display: flex; align-items: center; justify-content: center; padding: 24px;
+        }
+        .report-card {
+            width: 100%; max-width: 540px;
+            background: linear-gradient(155deg, rgba(17, 24, 39, 0.95), rgba(30, 27, 75, 0.90));
+            border: 1.5px solid rgba(56, 189, 248, 0.38);
+            border-radius: 28px; padding: 36px 32px; text-align: center;
+            box-shadow: 0 28px 75px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            animation: cardSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes cardSlideUp {
+            from { opacity: 0; transform: translateY(26px) scale(0.96); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .badge {
+            display: inline-block; padding: 5px 14px; border-radius: 999px;
+            background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.4);
+            color: #7dd3fc; font-size: 11.5px; font-weight: 800; letter-spacing: 0.7px; margin-bottom: 12px;
+        }
+        h2 { font-size: 24px; font-weight: 900; color: #ffffff; margin-bottom: 20px; }
+        .ring-wrap {
+            position: relative; width: 176px; height: 176px; margin: 0 auto 20px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .ring-wrap svg { transform: rotate(-90deg); width: 176px; height: 176px; }
+        .ring-bg { fill: none; stroke: rgba(148, 163, 184, 0.16); stroke-width: 12; }
+        .ring-fg {
+            fill: none; stroke: url(#scoreGrad); stroke-width: 12; stroke-linecap: round;
+            stroke-dasharray: 465; stroke-dashoffset: 465;
+            transition: stroke-dashoffset 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ring-center {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+        .ring-label { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #94a3b8; text-transform: uppercase; }
+        .ring-val { font-size: 40px; font-weight: 900; color: #ffffff; line-height: 1.1; }
+        .meta-pills {
+            display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;
+        }
+        .meta-pill {
+            background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 12px; padding: 8px 14px; font-size: 13px; color: #cbd5e1; font-weight: 600;
+        }
+        .feedback-box {
+            background: rgba(9, 14, 30, 0.68); border: 1px solid rgba(129, 140, 248, 0.28);
+            border-radius: 16px; padding: 14px 18px; font-size: 13.5px; color: #e2e8f0;
+            line-height: 1.6; margin-bottom: 24px; text-align: left;
+        }
+        .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .btn-primary {
+            padding: 12px 24px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 14px;
+            background: linear-gradient(90deg, #10b981, #0ea5e9, #6366f1); color: #ffffff;
+            box-shadow: 0 8px 24px rgba(14, 165, 233, 0.38);
+        }
+        .btn-secondary {
+            padding: 12px 22px; border-radius: 12px; text-decoration: none; font-weight: 700; font-size: 14px;
+            background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(148, 163, 184, 0.3); color: #e2e8f0;
+        }
     </style>
-<link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
-<link rel="manifest" href="/static/manifest.json">
 </head>
 <body>
-    <div class="header"><div class="header-content"><div class="logo"><h1>IELTS Practice Platform</h1><p>Test Result</p></div><div class="nav-links"><a href="/dashboard">Dashboard</a><a href="/logout">Logout</a></div></div></div>
-    <div class="container"><div class="card"><h2>Test Result</h2><div class="band-circle"><div class="band-score">{{ result.band_score }}</div></div><p class="type">{{ result.test_type }}</p><p class="info">Score: {{ result.score|round(1) }}%</p><p class="info">{{ result.feedback or '' }}</p><p class="info">{{ result.created_at.strftime('%Y-%m-%d %H:%M') }}</p><a href="/dashboard" class="btn">Dashboard</a><a href="/results" class="btn">All Results</a></div></div>
-<script src="/static/js/sw-register.js"></script>
-<script src="/static/js/push-notifications.js"></script>
-<script src="/static/js/ui-haptics.js?v=1796973106" defer></script>
+    <div class="report-card">
+        <div class="badge">AI EVALUATION REPORT</div>
+        <h2>{{ result.test_type|replace('_', ' ')|title }} Result</h2>
+        <div class="ring-wrap">
+            <svg viewBox="0 0 176 176">
+                <defs>
+                    <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#38bdf8"/>
+                        <stop offset="55%" stop-color="#34d399"/>
+                        <stop offset="100%" stop-color="#818cf8"/>
+                    </linearGradient>
+                </defs>
+                <circle class="ring-bg" cx="88" cy="88" r="74"></circle>
+                <circle class="ring-fg" id="scoreRingArc" cx="88" cy="88" r="74"></circle>
+            </svg>
+            <div class="ring-center">
+                <span class="ring-label">Score</span>
+                <span class="ring-val" id="scoreCounter" data-target="{{ result.band_score }}">0</span>
+            </div>
+        </div>
+        <div class="meta-pills">
+            <div class="meta-pill">Accuracy: <strong>{{ result.score|round(1) }}%</strong></div>
+            <div class="meta-pill">{{ result.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+        </div>
+        {% if result.feedback %}
+        <div class="feedback-box">{{ result.feedback }}</div>
+        {% endif %}
+        <div class="btn-row">
+            <a href="/dashboard" class="btn-primary">← Back to Dashboard</a>
+            <a href="/results" class="btn-secondary">All Results</a>
+        </div>
+    </div>
+    <script>
+    (function animateScore() {
+        const el = document.getElementById('scoreCounter');
+        const arc = document.getElementById('scoreRingArc');
+        if (!el || !arc) return;
+        const target = parseFloat(el.dataset.target || '0') || 0;
+        const isPte = target > 9.5;
+        const maxVal = isPte ? 90 : 9;
+        const pct = Math.max(0.05, Math.min(1, target / maxVal));
+        const circumference = 465;
+
+        requestAnimationFrame(() => {
+            arc.style.strokeDashoffset = String(circumference * (1 - pct));
+        });
+
+        const duration = 1100;
+        const start = performance.now();
+        (function tick(now) {
+            const p = Math.min(1, (now - start) / duration);
+            const ease = 1 - Math.pow(1 - p, 3);
+            const cur = target * ease;
+            el.textContent = isPte ? Math.round(cur) : cur.toFixed(1);
+            if (p < 1) requestAnimationFrame(tick);
+            else el.textContent = isPte ? Math.round(target) : target.toFixed(1);
+        })(start);
+    })();
+    </script>
 </body>
 </html>

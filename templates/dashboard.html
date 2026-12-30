@@ -2355,5 +2355,26 @@ mountHumanoid3D('visa-3d-officer-box');
     });
 })();
 </script>
+
+<script id="seltai-dash-score-countup">
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.dash-3d-band-inner strong').forEach((el) => {
+        const raw = (el.textContent || '').trim();
+        const target = parseFloat(raw);
+        if (isNaN(target) || target <= 0) return;
+        const isFloat = raw.includes('.');
+        const dur = 950;
+        const t0 = performance.now();
+        (function step(now) {
+            const p = Math.min(1, (now - t0) / dur);
+            const ease = 1 - Math.pow(1 - p, 3);
+            const val = target * ease;
+            el.textContent = isFloat ? val.toFixed(1) : Math.round(val);
+            if (p < 1) requestAnimationFrame(step);
+            else el.textContent = raw;
+        })(t0);
+    });
+});
+</script>
 </body>
 </html>
