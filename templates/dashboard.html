@@ -1347,18 +1347,7 @@ html, body {
                 </div>
                 <div style="display:grid;grid-template-columns:1.05fr 0.95fr;gap:14px;align-items:center;">
                     <div style="text-align:center;">
-                        <svg class="dash-3d-avatar-svg" width="160" height="160" viewBox="0 0 180 180" fill="none">
-                            <circle cx="90" cy="90" r="84" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.38)" stroke-width="1.5" stroke-dasharray="6 4"/>
-                            <circle cx="90" cy="90" r="68" stroke="rgba(167,139,250,0.3)" stroke-width="1"/>
-                            <path d="M44 152C44 128 64 116 90 116C116 116 136 128 136 152" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2"/>
-                            <circle cx="90" cy="76" r="28" fill="#1e293b" stroke="#7dd3fc" stroke-width="2.2"/>
-                            <path d="M62 74C62 54 74 44 90 44C106 44 118 54 118 74" stroke="#a5b4fc" stroke-width="4" stroke-linecap="round"/>
-                            <circle cx="80" cy="75" r="3" fill="#38bdf8"/><circle cx="100" cy="75" r="3" fill="#38bdf8"/>
-                            <path d="M82 87C85 91 95 91 98 87" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"/>
-                            <path d="M58 76C58 56 72 42 90 42C108 42 122 56 122 76" stroke="#38bdf8" stroke-width="3"/>
-                            <rect x="53" y="68" width="7" height="16" rx="3.5" fill="#38bdf8"/>
-                            <rect x="120" y="68" width="7" height="16" rx="3.5" fill="#38bdf8"/>
-                        </svg>
+                        <div id="ielts-3d-examiner-box" style="width:162px;height:162px;margin:0 auto;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 35%, rgba(56,189,248,0.25), rgba(15,23,42,0.96));border:1.5px solid #38bdf8;box-shadow:0 0 24px rgba(56,189,248,0.3);"></div>
                         <div class="dash-3d-waves">
                             <i style="animation-delay:0.0s"></i><i style="animation-delay:0.15s"></i><i style="animation-delay:0.3s"></i>
                             <i style="animation-delay:0.45s"></i><i style="animation-delay:0.2s"></i><i style="animation-delay:0.35s"></i>
@@ -2098,5 +2087,67 @@ p, span, .label, .stat-label, .test-date, .session-meta, .no-sessions, .no-resul
     height: 100% !important;
 }
 </style>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+function mountHumanoid3D(containerId) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    box.innerHTML = '';
+    const w = box.clientWidth || 160, h = box.clientHeight || 160;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, w / h, 0.05, 50);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    box.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.55));
+    const key = new THREE.DirectionalLight(0x7dd3fc, 2.2);
+    key.position.set(1.5, 2.5, 2.5);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x34d399, 1.4);
+    rim.position.set(-1.5, 1.5, -1.5);
+    scene.add(rim);
+
+    let model = null;
+    new GLTFLoader().load('/static/models/visa_officer.glb', (gltf) => {
+        model = gltf.scene;
+        model.traverse((c) => {
+            if (c.isMesh && c.material && c.geometry && c.geometry.attributes && c.geometry.attributes.color) {
+                c.material.vertexColors = true;
+                c.material.needsUpdate = true;
+            }
+        });
+        scene.add(model);
+        const bbox = new THREE.Box3().setFromObject(model);
+        const size = bbox.getSize(new THREE.Vector3());
+        const center = bbox.getCenter(new THREE.Vector3());
+        const headY = bbox.max.y - size.y * 0.25;
+        camera.position.set(center.x, headY, center.z + Math.max(size.y * 0.62, 0.55));
+        camera.lookAt(center.x, headY - size.y * 0.06, center.z);
+    });
+
+    const clock = new THREE.Clock();
+    (function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        if (model) {
+            model.rotation.y = Math.sin(t * 0.85) * 0.16;
+            model.traverse((c) => {
+                if (c.isMesh && c.morphTargetInfluences && c.morphTargetInfluences.length > 0) {
+                    c.morphTargetInfluences[0] = Math.abs(Math.sin(t * 4.5)) * 0.45;
+                }
+            });
+            renderer.render(scene, camera);
+        }
+    })();
+}
+mountHumanoid3D('ielts-3d-examiner-box');
+mountHumanoid3D('visa-3d-officer-box');
+</script>
 </body>
 </html>
