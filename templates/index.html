@@ -2849,6 +2849,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
             if (authBox) {
                 authBox.classList.add('seltai-auth-open');
                 authBox.style.display = 'block';
+                authBox.querySelectorAll('div, nav').forEach(el => {
+                    const t = (el.textContent || '');
+                    if (t.includes('IELTS') && t.includes('PTE') && t.includes('Visa') && el.children.length >= 3 && el.children.length <= 4) {
+                        el.style.display = 'none';
+                    }
+                });
                 const tabs = authBox.querySelectorAll('.auth-tab, [data-tab], button');
                 tabs.forEach(t => {
                     const tx = (t.textContent || '').trim().toLowerCase();
@@ -2944,5 +2950,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 })();
 </script>
 
+
+<style id="seltai-lock-selected-module">
+/* Hide module switcher pills inside the Sign In / Register modal once a module is chosen */
+#auth-container .module-pills,
+#auth-container .auth-module-tabs,
+#auth-container [data-switch-module] {
+    display: none !important;
+    pointer-events: none !important;
+}
+</style>
 </body>
 </html>
