@@ -2589,6 +2589,29 @@ def select_module():
 
 
 
+
+@app.after_request
+def intercept_result_for_score_reveal(response):
+    try:
+        if (
+            request.method == 'GET'
+            and response.status_code == 200
+            and request.args.get('revealed') != '1'
+            and re.match(r'^/(results/\d+|result/\d+|pte/result/[^/]+|ukvi/result/[^/]+)$', request.path)
+        ):
+            from urllib.parse import quote
+            score_val = ''
+            m = re.search(r'data-target="([0-9.]+)"', response.get_data(as_text=True))
+            if not m:
+                m = re.search(r'"(?:band_score|overall_score)"\s*:\s*([0-9.]+)', response.get_data(as_text=True))
+            if m:
+                score_val = m.group(1)
+            next_q = quote(request.full_path.rstrip('?'), safe='')
+            return redirect(f"/score-reveal?next={next_q}&score={score_val}")
+    except Exception:
+        pass
+    return response
+
 @app.route('/score-reveal')
 def score_reveal_page():
     next_url = request.args.get('next', '/dashboard')

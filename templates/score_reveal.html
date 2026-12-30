@@ -143,7 +143,7 @@
             timerTxt.textContent = rem > 0 ? `Opening full detailed report in ${rem}s...` : 'Redirecting to your report...';
             if (elapsed >= totalMs) {
                 clearInterval(iv);
-                window.location.replace(nextUrl);
+                const sep = nextUrl.includes('?') ? '&' : '?'; window.location.replace(nextUrl + sep + 'revealed=1');
             }
         }, 80);
     })();
