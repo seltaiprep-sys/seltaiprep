@@ -1350,7 +1350,7 @@ def check_resume_limit(user_id, test_type=None, module='ielts'):
     count = query.count()
     if test_type and count == 0:
         return count, False
-    limit = 5
+    limit = 1
     return count, count >= limit
 
 
@@ -2674,7 +2674,15 @@ def dashboard():
             pass
 
     TestSession = get_test_session_model(module)
-    active_sessions = TestSession.query.filter_by(user_id=current_user.id, status='in_progress').all()
+    _all_active = TestSession.query.filter_by(user_id=current_user.id, status='in_progress').order_by(TestSession.id.desc()).all()
+    if len(_all_active) > 1:
+        for _stale_s in _all_active[1:]:
+            _stale_s.status = 'abandoned'
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+    active_sessions = _all_active[:1]
 
     full_test_in_progress = False
     full_test_next_phase = None
