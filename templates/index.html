@@ -2613,47 +2613,57 @@ document.addEventListener('DOMContentLoaded', function() {
     50%      { opacity: 0.45; transform: scale(1.35); }
 }
 @keyframes seltaiCardPopIn {
-    0%   { opacity: 0; transform: translateY(45px) scale(0.72); }
-    70%  { opacity: 1; transform: translateY(-8px) scale(1.04); }
+    0%   { opacity: 0; transform: translateY(60px) scale(0.68); }
+    70%  { opacity: 1; transform: translateY(-10px) scale(1.04); }
     100% { opacity: 1; transform: var(--asc-pos, translateY(0px)); }
 }
 .seltai-ai-ask-stage {
-    position: relative; max-width: 980px; margin: 8px auto 10px; padding: 24px 28px;
-    border-radius: 26px; background: linear-gradient(150deg, rgba(15, 23, 42, 0.94), rgba(30, 27, 75, 0.90));
-    border: 1.5px solid rgba(56, 189, 248, 0.42); box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55);
-    display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; text-align: left;
+    position: relative; max-width: 860px; margin: 26px auto 24px; padding: 36px 38px;
+    border-radius: 30px; background: linear-gradient(150deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.94));
+    border: 2px solid rgba(56, 189, 248, 0.55); box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65), 0 0 45px rgba(56, 189, 248, 0.25);
+    display: flex; align-items: center; justify-content: center; gap: 30px; flex-wrap: wrap; text-align: left;
+    transform: scale(1.04); transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #index-3d-examiner-canvas {
-    width: 156px; height: 156px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
-    background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.32), rgba(15, 23, 42, 0.96));
-    border: 2px solid #38bdf8; box-shadow: 0 0 32px rgba(56, 189, 248, 0.38);
+    width: 196px; height: 196px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+    background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.35), rgba(15, 23, 42, 0.98));
+    border: 2.5px solid #38bdf8; box-shadow: 0 0 38px rgba(56, 189, 248, 0.45);
+    transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
+.seltai-ai-ask-stage.seltai-stage-compact {
+    max-width: 980px; margin: 6px auto 10px; padding: 14px 22px; border-radius: 20px; gap: 18px;
+    transform: scale(1); border-color: rgba(56, 189, 248, 0.32); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+}
+.seltai-ai-ask-stage.seltai-stage-compact #index-3d-examiner-canvas { width: 84px; height: 84px; border-width: 1.5px; }
+.seltai-ai-ask-stage.seltai-stage-compact .seltai-ai-speech-bubble { padding: 10px 16px; }
+.seltai-ai-ask-stage.seltai-stage-compact .seltai-ai-question-text { font-size: 14px; min-height: 24px; }
 .seltai-ai-speech-bubble {
-    flex: 1; min-width: 250px; background: rgba(9, 14, 30, 0.78);
-    border: 1px solid rgba(129, 140, 248, 0.38); border-radius: 18px; padding: 16px 20px;
+    flex: 1; min-width: 260px; background: rgba(9, 14, 30, 0.8);
+    border: 1px solid rgba(129, 140, 248, 0.4); border-radius: 20px; padding: 20px 24px; transition: all 0.65s ease;
 }
-.seltai-ai-question-text { font-size: 16.5px; font-weight: 700; color: #f8fafc; line-height: 1.55; min-height: 52px; }
+.seltai-ai-question-text { font-size: 18.5px; font-weight: 800; color: #f8fafc; line-height: 1.55; min-height: 58px; transition: all 0.65s ease; }
 .module-grid {
-    position: relative !important; max-width: 1020px !important; margin: 2px auto 24px !important;
-    padding: 8px 14px 20px !important; display: grid !important; grid-template-columns: repeat(3, 1fr) !important;
+    position: relative !important; max-width: 1020px !important; margin: 4px auto 26px !important;
+    padding: 10px 14px 20px !important; display: none !important; grid-template-columns: repeat(3, 1fr) !important;
     gap: 22px !important; align-items: center !important;
 }
+.module-grid.seltai-grid-visible { display: grid !important; }
 .module-grid::before {
-    content: ""; position: absolute; top: 52%; left: 50%; width: 640px; height: 640px;
+    content: ""; position: absolute; top: 52%; left: 50%; width: 620px; height: 620px;
     border-radius: 50%; border: 1.5px dashed rgba(56, 189, 248, 0.26); pointer-events: none;
     animation: seltaiOrbitSpin 38s linear infinite;
 }
 .module-card { opacity: 0; pointer-events: none; }
 .module-card[data-module="ielts"] { --asc-pos: translateY(6px) rotate(-1.5deg); }
-.module-card[data-module="pte"]   { --asc-pos: translateY(-6px) rotate(0deg); }
-.module-card[data-module="ukvi"]  { --asc-pos: translateY(-18px) rotate(1.5deg); }
+.module-card[data-module="pte"]   { --asc-pos: translateY(-8px) rotate(0deg); }
+.module-card[data-module="ukvi"]  { --asc-pos: translateY(-22px) rotate(1.5deg); }
 .module-card.seltai-popped {
     opacity: 1 !important; pointer-events: auto !important;
-    animation: seltaiCardPopIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    animation: seltaiCardPopIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
 }
-.module-card.seltai-popped:hover { transform: translateY(-14px) scale(1.04) !important; z-index: 5 !important; }
+.module-card.seltai-popped:hover { transform: translateY(-28px) scale(1.04) !important; z-index: 5 !important; }
 @media (max-width: 820px) {
-    .module-grid { grid-template-columns: 1fr !important; padding-top: 10px !important; }
+    .module-grid { grid-template-columns: 1fr !important; }
     .module-grid::before { display: none; }
     .module-card[data-module] { --asc-pos: translateY(0px); }
 }
@@ -2670,7 +2680,7 @@ document.addEventListener('DOMContentLoaded', function() {
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-(function initVoiceAssistantStage() {
+(function initCinematicNepaliStage() {
     const grid = document.querySelector('.module-grid');
     if (!grid || document.getElementById('seltai-ai-ask-stage')) return;
 
@@ -2682,13 +2692,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         '<div id="index-3d-examiner-canvas"></div>' +
         '<div class="seltai-ai-speech-bubble">' +
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">' +
-                '<span style="font-size:11.5px;font-weight:900;letter-spacing:0.7px;color:#38bdf8;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:6px;animation:seltaiPulseDot 1.4s infinite;"></span>SELTAI 3D AI ASSISTANT</span>' +
-                '<span id="seltai-voice-status" style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(56,189,248,0.18);color:#bae6fd;">🔊 Speaking Greeting...</span>' +
+                '<span style="font-size:12px;font-weight:900;letter-spacing:0.7px;color:#38bdf8;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:6px;animation:seltaiPulseDot 1.4s infinite;"></span>SELTAI 3D AI ASSISTANT</span>' +
+                '<span id="seltai-voice-status" style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(56,189,248,0.18);color:#bae6fd;">🔊 स्वागत गर्दै...</span>' +
             '</div>' +
             '<div id="seltai-ai-q-text" class="seltai-ai-question-text"></div>' +
             '<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
-                '<button type="button" id="seltai-replay-voice-btn" style="padding:8px 16px;border-radius:10px;border:none;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">🔊 Replay AI Voice Greeting</button>' +
-                '<span id="seltai-hint-label" style="font-size:12px;color:#94a3b8;">Listening to AI assistant...</span>' +
+                '<button type="button" id="seltai-replay-voice-btn" style="padding:8px 16px;border-radius:10px;border:none;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">🔊 आवाज सुन्नुहोस् (Start / Replay)</button>' +
+                '<span id="seltai-hint-label" style="font-size:12px;color:#94a3b8;">अडियो सकिएपछि मोड्युलहरू खुल्नेछन्...</span>' +
             '</div>' +
         '</div>';
     grid.parentNode.insertBefore(stage, grid);
@@ -2697,59 +2707,67 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     const statusEl = document.getElementById('seltai-voice-status');
     const hintEl = document.getElementById('seltai-hint-label');
     const cards = Array.from(document.querySelectorAll('.module-card'));
-    let isSpeaking = false, cardsRevealed = false;
+    let isSpeaking = false, cardsRevealed = false, rendererRef = null;
 
-    function popUpCardsSequentially() {
+    function finishGreetingAndPopCards() {
         if (cardsRevealed) return;
-        cardsRevealed = true;
-        if (statusEl) statusEl.textContent = '✅ Ready · Select Module';
-        if (hintEl) hintEl.textContent = 'Click any module card below to begin ↓';
-        cards.forEach((card, idx) => setTimeout(() => card.classList.add('seltai-popped'), idx * 240));
+        cardsRevealed = true; isSpeaking = false;
+        stage.classList.add('seltai-stage-compact');
+        if (rendererRef) rendererRef.setSize(84, 84);
+        if (statusEl) statusEl.textContent = '✅ तयार · मोड्युल छान्नुहोस्';
+        if (hintEl) hintEl.textContent = 'तलका कार्डमध्ये कुनै एक छान्नुहोस् ↓';
+        setTimeout(() => {
+            grid.classList.add('seltai-grid-visible');
+            cards.forEach((card, idx) => setTimeout(() => card.classList.add('seltai-popped'), idx * 240));
+        }, 320);
     }
 
-    function runGreetingSequence(withSpeech) {
+    function startNepaliVoice() {
         cardsRevealed = false;
+        stage.classList.remove('seltai-stage-compact');
+        if (rendererRef) rendererRef.setSize(196, 196);
+        grid.classList.remove('seltai-grid-visible');
         cards.forEach(c => c.classList.remove('seltai-popped'));
-        if (statusEl) statusEl.textContent = '🔊 AI Speaking...';
-        if (hintEl) hintEl.textContent = 'Modules will pop up as soon as AI finishes...';
-        let i = 0; isSpeaking = true;
+
+        let i = 0;
         (function typeStep() {
             if (i <= greetingLine.length) {
                 if (qEl) qEl.textContent = greetingLine.slice(0, i);
-                i++; setTimeout(typeStep, 45);
+                i++; setTimeout(typeStep, 48);
             }
         })();
-        const fallbackTimer = setTimeout(() => { isSpeaking = false; popUpCardsSequentially(); }, 3800);
-        if (withSpeech) {
-            try {
-                if (window._seltaiWelcomeAudio) {
-                    window._seltaiWelcomeAudio.pause();
-                    window._seltaiWelcomeAudio.currentTime = 0;
-                }
-                const audio = new Audio('/static/audio/welcome_seltai_ne.mp3?v=1');
-                window._seltaiWelcomeAudio = audio;
-                audio.onplay = () => { isSpeaking = true; if (statusEl) statusEl.textContent = '🔊 Deepgram AI Speaking...'; };
-                audio.onended = audio.onerror = () => { clearTimeout(fallbackTimer); isSpeaking = false; popUpCardsSequentially(); };
-                audio.play().catch(() => {
-                    isSpeaking = false;
-                    if (statusEl) statusEl.textContent = '🔊 Tap Replay for AI Voice';
-                });
-            } catch (e) { isSpeaking = false; popUpCardsSequentially(); }
-        }
+
+        try {
+            if (window._seltaiWelcomeAudio) {
+                window._seltaiWelcomeAudio.pause();
+                window._seltaiWelcomeAudio.currentTime = 0;
+            }
+            const audio = new Audio('/static/audio/welcome_seltai_ne.mp3?v=2');
+            window._seltaiWelcomeAudio = audio;
+            audio.onplay = () => { isSpeaking = true; if (statusEl) statusEl.textContent = '🔊 AI बोल्दै हुनुहुन्छ...'; };
+            audio.onended = () => finishGreetingAndPopCards();
+            audio.onerror = () => finishGreetingAndPopCards();
+            audio.play().catch(() => {
+                isSpeaking = false;
+                if (statusEl) statusEl.textContent = '👆 आवाज सुन्न स्क्रिनमा थिच्नुहोस्';
+                if (hintEl) hintEl.textContent = 'कहीं पनि क्लिक गर्नुहोस् — AI ले स्वागत गरेपछि कार्ड खुल्नेछन्';
+            });
+        } catch (e) { finishGreetingAndPopCards(); }
     }
 
-    runGreetingSequence(true);
+    startNepaliVoice();
     window.addEventListener('pointerdown', () => {
-        if (!isSpeaking && (!window._seltaiWelcomeAudio || window._seltaiWelcomeAudio.paused)) runGreetingSequence(true);
+        if (!cardsRevealed && (!window._seltaiWelcomeAudio || window._seltaiWelcomeAudio.paused)) startNepaliVoice();
     }, { once: true });
-    document.getElementById('seltai-replay-voice-btn')?.addEventListener('click', (e) => { e.stopPropagation(); runGreetingSequence(true); });
+    document.getElementById('seltai-replay-voice-btn')?.addEventListener('click', (e) => { e.stopPropagation(); startNepaliVoice(); });
 
     const box = document.getElementById('index-3d-examiner-canvas');
     if (box) {
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 50);
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        renderer.setSize(156, 156); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        rendererRef = renderer;
+        renderer.setSize(196, 196); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         box.appendChild(renderer.domElement);
         scene.add(new THREE.AmbientLight(0xffffff, 1.6));
@@ -2770,7 +2788,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
             const t = clock.getElapsedTime();
             if (model) {
                 model.rotation.y = Math.sin(t * 0.85) * 0.16;
-                model.traverse((c) => { if (c.isMesh && c.morphTargetInfluences && c.morphTargetInfluences.length > 0) c.morphTargetInfluences[0] = isSpeaking ? Math.abs(Math.sin(t * 10.5)) * 0.58 : 0.0; });
+                model.traverse((c) => { if (c.isMesh && c.morphTargetInfluences && c.morphTargetInfluences.length > 0) c.morphTargetInfluences[0] = isSpeaking ? Math.abs(Math.sin(t * 10.5)) * 0.6 : 0.0; });
                 renderer.render(scene, camera);
             }
         })();
@@ -2778,20 +2796,5 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 })();
 </script>
 
-
-<style id="seltai-raise-module-cards">
-.header { padding: 14px 20px 8px !important; }
-#module-selection { margin: 8px 0 16px !important; }
-#module-selection .section-title { margin-bottom: 10px !important; font-size: 1.45em !important; }
-.seltai-ai-ask-stage { margin: 6px auto 6px !important; padding: 18px 24px !important; }
-.module-grid { margin: -6px auto 20px !important; padding: 4px 14px 14px !important; }
-.module-card[data-module="ielts"] { --asc-pos: translateY(-4px) rotate(-1.5deg) !important; }
-.module-card[data-module="pte"]   { --asc-pos: translateY(-16px) rotate(0deg) !important; }
-.module-card[data-module="ukvi"]  { --asc-pos: translateY(-28px) rotate(1.5deg) !important; }
-@media (max-width: 820px) {
-    .module-grid { margin-top: 8px !important; }
-    .module-card[data-module] { --asc-pos: translateY(0px) !important; }
-}
-</style>
 </body>
 </html>
