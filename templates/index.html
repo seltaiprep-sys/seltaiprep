@@ -2618,7 +2618,7 @@ document.addEventListener('DOMContentLoaded', function() {
     100% { opacity: 1; transform: var(--asc-pos, translateY(0px)); }
 }
 .seltai-ai-ask-stage {
-    position: relative; max-width: 980px; margin: 18px auto 34px; padding: 24px 28px;
+    position: relative; max-width: 980px; margin: 8px auto 10px; padding: 24px 28px;
     border-radius: 26px; background: linear-gradient(150deg, rgba(15, 23, 42, 0.94), rgba(30, 27, 75, 0.90));
     border: 1.5px solid rgba(56, 189, 248, 0.42); box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55);
     display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; text-align: left;
@@ -2634,8 +2634,8 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 .seltai-ai-question-text { font-size: 16.5px; font-weight: 700; color: #f8fafc; line-height: 1.55; min-height: 52px; }
 .module-grid {
-    position: relative !important; max-width: 1020px !important; margin: 34px auto 44px !important;
-    padding: 26px 14px 36px !important; display: grid !important; grid-template-columns: repeat(3, 1fr) !important;
+    position: relative !important; max-width: 1020px !important; margin: 2px auto 24px !important;
+    padding: 8px 14px 20px !important; display: grid !important; grid-template-columns: repeat(3, 1fr) !important;
     gap: 22px !important; align-items: center !important;
 }
 .module-grid::before {
@@ -2644,9 +2644,9 @@ document.addEventListener('DOMContentLoaded', function() {
     animation: seltaiOrbitSpin 38s linear infinite;
 }
 .module-card { opacity: 0; pointer-events: none; }
-.module-card[data-module="ielts"] { --asc-pos: translateY(20px) rotate(-2deg); }
-.module-card[data-module="pte"]   { --asc-pos: translateY(0px) rotate(0deg); }
-.module-card[data-module="ukvi"]  { --asc-pos: translateY(-20px) rotate(2deg); }
+.module-card[data-module="ielts"] { --asc-pos: translateY(6px) rotate(-1.5deg); }
+.module-card[data-module="pte"]   { --asc-pos: translateY(-6px) rotate(0deg); }
+.module-card[data-module="ukvi"]  { --asc-pos: translateY(-18px) rotate(1.5deg); }
 .module-card.seltai-popped {
     opacity: 1 !important; pointer-events: auto !important;
     animation: seltaiCardPopIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
@@ -2720,17 +2720,20 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
             }
         })();
         const fallbackTimer = setTimeout(() => { isSpeaking = false; popUpCardsSequentially(); }, 3800);
-        if (withSpeech && 'speechSynthesis' in window) {
+        if (withSpeech) {
             try {
-                window.speechSynthesis.cancel();
-                const utter = new SpeechSynthesisUtterance(greetingLine);
-                utter.rate = 0.98; utter.pitch = 1.06;
-                const voices = window.speechSynthesis.getVoices();
-                const pref = voices.find(v => /en-(GB|US)/i.test(v.lang) && /female|zira|aria|jenny|sonia|google/i.test(v.name)) || voices.find(v => /^en/i.test(v.lang));
-                if (pref) utter.voice = pref;
-                utter.onstart = () => { isSpeaking = true; };
-                utter.onend = utter.onerror = () => { clearTimeout(fallbackTimer); isSpeaking = false; popUpCardsSequentially(); };
-                window.speechSynthesis.speak(utter);
+                if (window._seltaiWelcomeAudio) {
+                    window._seltaiWelcomeAudio.pause();
+                    window._seltaiWelcomeAudio.currentTime = 0;
+                }
+                const audio = new Audio('/static/audio/welcome_seltai.mp3?v=2');
+                window._seltaiWelcomeAudio = audio;
+                audio.onplay = () => { isSpeaking = true; if (statusEl) statusEl.textContent = '🔊 Deepgram AI Speaking...'; };
+                audio.onended = audio.onerror = () => { clearTimeout(fallbackTimer); isSpeaking = false; popUpCardsSequentially(); };
+                audio.play().catch(() => {
+                    isSpeaking = false;
+                    if (statusEl) statusEl.textContent = '🔊 Tap Replay for AI Voice';
+                });
             } catch (e) { isSpeaking = false; popUpCardsSequentially(); }
         }
     }
