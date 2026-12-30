@@ -1432,10 +1432,10 @@ html, body {
             </div>
         </div>
 
-        <div class="quick-actions" style="margin-bottom:18px;">
+        <div class="quick-actions" style="display:block !important; width:100% !important; margin-bottom:22px;">
             {% if selected_module == 'pte' %}
             {% set pte_best = (results[0].band_score|int) if (results and results[0] and results[0].band_score) else 79 %}
-            <div class="dash-3d-bento-grid" style="margin-bottom:0;">
+            <div class="dash-3d-bento-grid" style="grid-template-columns: 0.95fr 1.4fr; width:100%; margin-bottom:0;">
                 <div class="dash-3d-studio-card">
                     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
                         <span style="font-size:17px;font-weight:800;color:#ffffff;">3D AI PTE Speech &amp; Scoring Studio</span>
