@@ -2764,6 +2764,41 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         if (!cardsRevealed && (!window._seltaiWelcomeAudio || window._seltaiWelcomeAudio.paused)) startNepaliVoice();
     }, { once: true });
     document.getElementById('seltai-replay-voice-btn')?.addEventListener('click', (e) => { e.stopPropagation(); startNepaliVoice(); });
+    // Silent jump directly to floating module cards on "Back to modules" click
+    document.addEventListener('click', (ev) => {
+        const trigger = ev.target.closest('#back-to-modules, a, button');
+        if (!trigger) return;
+        const label = (trigger.textContent || '').trim().toLowerCase();
+        if (trigger.id === 'back-to-modules' || label.includes('back to module')) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+
+            if (window._seltaiWelcomeAudio) {
+                window._seltaiWelcomeAudio.pause();
+                window._seltaiWelcomeAudio.currentTime = 0;
+            }
+            isSpeaking = false;
+            cardsRevealed = true;
+
+            const authBox = document.getElementById('auth-container');
+            const backdrop = document.getElementById('seltai-auth-backdrop');
+            const dualWrap = document.getElementById('seltai-dual-auth-cards');
+            if (authBox) { authBox.classList.remove('seltai-auth-open'); authBox.style.display = 'none'; }
+            if (backdrop) backdrop.style.display = 'none';
+            if (dualWrap) dualWrap.style.display = 'none';
+
+            stage.classList.add('seltai-stage-compact');
+            if (rendererRef) rendererRef.setSize(84, 84);
+            if (statusEl) statusEl.textContent = '✅ तयार · मोड्युल छान्नुहोस्';
+            if (hintEl) hintEl.textContent = 'तलका कार्डमध्ये कुनै एक छान्नुहोस् ↓';
+
+            grid.classList.add('seltai-grid-visible');
+            cards.forEach((c) => c.classList.add('seltai-popped'));
+
+            grid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }, true);
+
 
     // Check Confirm Password match before sending verification code
     document.addEventListener('click', (ev) => {
