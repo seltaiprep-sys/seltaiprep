@@ -2688,7 +2688,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     const grid = document.querySelector('.module-grid');
     if (!grid || document.getElementById('seltai-ai-ask-stage')) return;
 
-    const greetingLine = "नमस्ते! SELTAI मा स्वागत छ। म तपाईंको AI सहायक हुँ। कृपया आफ्नो मोड्युल छान्नुहोस्।";
+    const greetingLine = "Welcome to SELTAI! I am your AI assistant. Please select your module to begin.";
     const stage = document.createElement('div');
     stage.id = 'seltai-ai-ask-stage';
     stage.className = 'seltai-ai-ask-stage';
@@ -2697,12 +2697,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         '<div class="seltai-ai-speech-bubble">' +
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">' +
                 '<span style="font-size:12px;font-weight:900;letter-spacing:0.7px;color:#38bdf8;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:6px;animation:seltaiPulseDot 1.4s infinite;"></span>SELTAI 3D AI ASSISTANT</span>' +
-                '<span id="seltai-voice-status" style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(56,189,248,0.18);color:#bae6fd;">🔊 स्वागत गर्दै...</span>' +
+                '<span id="seltai-voice-status" style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(56,189,248,0.18);color:#bae6fd;">🔊 AI Greeting...</span>' +
             '</div>' +
             '<div id="seltai-ai-q-text" class="seltai-ai-question-text"></div>' +
             '<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
-                '<button type="button" id="seltai-replay-voice-btn" style="padding:8px 16px;border-radius:10px;border:none;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">🔊 आवाज सुन्नुहोस् (Start / Replay)</button>' +
-                '<span id="seltai-hint-label" style="font-size:12px;color:#94a3b8;">अडियो सकिएपछि मोड्युलहरू खुल्नेछन्...</span>' +
+                '<button type="button" id="seltai-replay-voice-btn" style="padding:8px 16px;border-radius:10px;border:none;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">🔊 Play / Replay AI Voice</button>' +
+                '<span id="seltai-hint-label" style="font-size:12px;color:#94a3b8;">Module cards will pop up after the greeting...</span>' +
             '</div>' +
         '</div>';
     grid.parentNode.insertBefore(stage, grid);
@@ -2718,8 +2718,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         cardsRevealed = true; isSpeaking = false;
         stage.classList.add('seltai-stage-compact');
         if (rendererRef) rendererRef.setSize(84, 84);
-        if (statusEl) statusEl.textContent = '✅ तयार · मोड्युल छान्नुहोस्';
-        if (hintEl) hintEl.textContent = 'तलका कार्डमध्ये कुनै एक छान्नुहोस् ↓';
+        if (statusEl) statusEl.textContent = '✅ Ready · Select Your Module';
+        if (hintEl) hintEl.textContent = 'Choose any module card below to begin ↓';
         setTimeout(() => {
             grid.classList.add('seltai-grid-visible');
             cards.forEach((card, idx) => setTimeout(() => card.classList.add('seltai-popped'), idx * 240));
@@ -2746,9 +2746,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
                 window._seltaiWelcomeAudio.pause();
                 window._seltaiWelcomeAudio.currentTime = 0;
             }
-            const audio = new Audio('/static/audio/welcome_seltai_ne.mp3?v=2');
+            const audio = new Audio('/static/audio/welcome_seltai_ne.mp3?v=4');
             window._seltaiWelcomeAudio = audio;
-            audio.onplay = () => { isSpeaking = true; if (statusEl) statusEl.textContent = '🔊 AI बोल्दै हुनुहुन्छ...'; };
+            audio.onplay = () => { isSpeaking = true; if (statusEl) statusEl.textContent = '🔊 AI Speaking...'; };
             audio.onended = () => finishGreetingAndPopCards();
             audio.onerror = () => finishGreetingAndPopCards();
             audio.play().catch(() => {
@@ -2789,8 +2789,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
             stage.classList.add('seltai-stage-compact');
             if (rendererRef) rendererRef.setSize(84, 84);
-            if (statusEl) statusEl.textContent = '✅ तयार · मोड्युल छान्नुहोस्';
-            if (hintEl) hintEl.textContent = 'तलका कार्डमध्ये कुनै एक छान्नुहोस् ↓';
+            if (statusEl) statusEl.textContent = '✅ Ready · Select Your Module';
+            if (hintEl) hintEl.textContent = 'Choose any module card below to begin ↓';
 
             grid.classList.add('seltai-grid-visible');
             cards.forEach((c) => c.classList.add('seltai-popped'));
@@ -2820,16 +2820,16 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     // Intercept module card selection so AI speaks module guide FIRST, then pops up Google & Register card
     const modPrompts = {
         ielts: {
-            audio: '/static/audio/mod_ielts_ne.mp3?v=1',
-            text: 'तपाईंले IELTS मोड्युल छान्नुभएको छ। अब कृपया Google बाट साइन इन गर्नुहोस्, वा Gmail र पासवर्ड राखेर दर्ता गर्नुहोस् — हामी तपाईंलाई भेरिफिकेसन इमेल पठाउनेछौँ।'
+            audio: '/static/audio/mod_ielts_ne.mp3?v=4',
+            text: 'You have selected the IELTS module. Please sign in with Google, or register with your Gmail and password — we will send you a verification email.'
         },
         pte: {
-            audio: '/static/audio/mod_pte_ne.mp3?v=1',
-            text: 'तपाईंले PTE मोड्युल छान्नुभएको छ। अब कृपया Google बाट साइन इन गर्नुहोस्, वा Gmail र पासवर्ड राखेर दर्ता गर्नुहोस् — हामी तपाईंलाई भेरिफिकेसन इमेल पठाउनेछौँ।'
+            audio: '/static/audio/mod_pte_ne.mp3?v=4',
+            text: 'You have selected the PTE Academic module. Please sign in with Google, or register with your Gmail and password — we will send you a verification email.'
         },
         ukvi: {
-            audio: '/static/audio/mod_ukvi_ne.mp3?v=1',
-            text: 'तपाईंले Global Student Visa मोड्युल छान्नुभएको छ। अब कृपया Google बाट साइन इन गर्नुहोस्, वा Gmail र पासवर्ड राखेर दर्ता गर्नुहोस् — हामी तपाईंलाई भेरिफिकेसन इमेल पठाउनेछौँ।'
+            audio: '/static/audio/mod_ukvi_ne.mp3?v=4',
+            text: 'You have selected the Global Student Visa module. Please sign in with Google, or register with your Gmail and password — we will send you a verification email.'
         }
     };
 
