@@ -1463,7 +1463,7 @@ html, body {
                         <span class="tag">Practice</span>
                     </a>
                 {% elif selected_module == 'ukvi' %}
-                    <div class="skill-card speaking" style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; gap:22px; flex-wrap:wrap; text-align:left; padding:22px 26px; background:linear-gradient(145deg, rgba(17,24,39,0.96), rgba(30,27,75,0.92)); border:1.5px solid rgba(56,189,248,0.42); border-radius:22px; box-shadow:0 20px 50px rgba(0,0,0,0.45);">
+                    <div class="skill-card speaking" style="grid-column: 1 / -1; width:100%; max-width:100%; margin:0; display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; text-align:left; padding:24px 28px; min-height:auto; background:linear-gradient(145deg, rgba(17,24,39,0.96), rgba(30,27,75,0.92)); border:1.5px solid rgba(56,189,248,0.42); border-radius:22px; box-shadow:0 20px 50px rgba(0,0,0,0.45);">
                         <div id="visa-3d-officer-box" style="width:155px; height:165px; border-radius:18px; overflow:hidden; position:relative; flex-shrink:0; background:radial-gradient(circle at 50% 35%, rgba(56,189,248,0.28), rgba(15,23,42,0.96)); border:1.5px solid #38bdf8; box-shadow:0 0 24px rgba(56,189,248,0.3);"></div>
                         <div style="flex:1; min-width:230px;">
                             <div style="font-size:11px; font-weight:800; letter-spacing:0.8px; color:#38bdf8; margin-bottom:4px;">3D AI EMBASSY INTERVIEWER</div>
@@ -2045,6 +2045,21 @@ p, span, .label, .stat-label, .test-date, .session-meta, .no-sessions, .no-resul
     background: linear-gradient(90deg, #6366f1, #0ea5e9) !important;
     color: #ffffff !important;
     border-color: #38bdf8 !important;
+}
+
+.quick-actions {
+    margin: 0 0 18px 0 !important;
+    padding: 0 !important;
+}
+.skill-grid {
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 16px !important;
+}
+#visa-3d-officer-box canvas {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
 }
 </style>
 </body>
