@@ -879,7 +879,62 @@ let currentAvatarIdx = Math.floor(Math.random() * Math.max(1, AVATAR_URLS.length
 
 function loadAvatarWithFallback() {
     if (currentAvatarIdx >= AVATAR_URLS.length) {
-        console.warn('All GLB avatars failed in UKVI');
+        console.warn('GLB avatars unavailable — building procedural 3D Visa Officer');
+        const procOfficer = new THREE.Group();
+        const suitMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.25 });
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 0.62, 28), suitMat);
+        torso.position.y = 0.85;
+        procOfficer.add(torso);
+
+        const shirt = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 16), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+        shirt.position.set(0, 1.03, 0.19);
+        shirt.rotation.x = Math.PI;
+        procOfficer.add(shirt);
+
+        const tie = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.19, 0.02), new THREE.MeshStandardMaterial({ color: 0x0ea5e9 }));
+        tie.position.set(0, 0.96, 0.24);
+        procOfficer.add(tie);
+
+        const headGrp = new THREE.Group();
+        headGrp.position.set(0, 1.38, 0);
+        procOfficer.add(headGrp);
+
+        const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.21, 32, 32), new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.45 }));
+        headMesh.scale.set(0.92, 1.08, 0.96);
+        headGrp.add(headMesh);
+
+        const hairMesh = new THREE.Mesh(new THREE.SphereGeometry(0.218, 28, 28, 0, Math.PI * 2, 0, Math.PI * 0.52), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 }));
+        hairMesh.position.y = 0.02;
+        headGrp.add(hairMesh);
+
+        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1 });
+        const lEye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 16), eyeMat);
+        lEye.position.set(-0.072, 0.02, 0.19);
+        const rEye = lEye.clone();
+        rEye.position.x = 0.072;
+        headGrp.add(lEye, rEye);
+
+        const mouthMesh = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.018, 0.02), new THREE.MeshStandardMaterial({ color: 0xb91c1c }));
+        mouthMesh.position.set(0, -0.075, 0.195);
+        headGrp.add(mouthMesh);
+
+        const holoRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.008, 12, 64), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.5 }));
+        holoRing.rotation.x = Math.PI * 0.42;
+        holoRing.position.y = 0.62;
+        procOfficer.add(holoRing);
+
+        avatar = procOfficer;
+        scene.add(avatar);
+        camera.position.set(0, 1.38, 1.85);
+        camera.lookAt(0, 1.18, 0);
+        if (typeof controls !== 'undefined' && controls) {
+            controls.target.set(0, 1.18, 0);
+            controls.update();
+        }
+        window._procVisaMouth = mouthMesh;
+        window._procVisaHead = headGrp;
+        window._procVisaRing = holoRing;
+        window.__THREE = { scene, camera, avatar, controls, renderer };
         return;
     }
     const url = AVATAR_URLS[currentAvatarIdx];
@@ -963,6 +1018,15 @@ window._avatarControl = {
 function animate() {
     requestAnimationFrame(animate);
     const dt = clock.getDelta();
+    if (window._procVisaMouth) {
+        const nowT = performance.now() * 0.001;
+        window._procVisaMouth.scale.y = isSpeakingNow ? (1.2 + Math.abs(Math.sin(nowT * 11.5)) * 2.4) : 1.0;
+        if (window._procVisaHead) {
+            window._procVisaHead.rotation.y = Math.sin(nowT * 0.9) * 0.08;
+            window._procVisaHead.rotation.x = isSpeakingNow ? Math.sin(nowT * 4.2) * 0.035 : Math.sin(nowT * 0.7) * 0.02;
+        }
+        if (window._procVisaRing) window._procVisaRing.rotation.z = nowT * 0.55;
+    }
     const t = clock.elapsedTime;
 
     // Natural eye blink
