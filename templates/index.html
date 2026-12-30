@@ -2674,7 +2674,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     const grid = document.querySelector('.module-grid');
     if (!grid || document.getElementById('seltai-ai-ask-stage')) return;
 
-    const greetingLine = "Welcome to SELTAI. I am your AI assistant. Please select your module.";
+    const greetingLine = "Welcome to SELTAI! I am your AI assistant. Please select your module to get started.";
     const stage = document.createElement('div');
     stage.id = 'seltai-ai-ask-stage';
     stage.className = 'seltai-ai-ask-stage';
@@ -2726,7 +2726,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
                     window._seltaiWelcomeAudio.pause();
                     window._seltaiWelcomeAudio.currentTime = 0;
                 }
-                const audio = new Audio('/static/audio/welcome_seltai.mp3?v=2');
+                const audio = new Audio('/static/audio/welcome_seltai.mp3?v=3');
                 window._seltaiWelcomeAudio = audio;
                 audio.onplay = () => { isSpeaking = true; if (statusEl) statusEl.textContent = '🔊 Deepgram AI Speaking...'; };
                 audio.onended = audio.onerror = () => { clearTimeout(fallbackTimer); isSpeaking = false; popUpCardsSequentially(); };
@@ -2740,7 +2740,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
     runGreetingSequence(true);
     window.addEventListener('pointerdown', () => {
-        if (!isSpeaking && window.speechSynthesis && !window.speechSynthesis.speaking) runGreetingSequence(true);
+        if (!isSpeaking && (!window._seltaiWelcomeAudio || window._seltaiWelcomeAudio.paused)) runGreetingSequence(true);
     }, { once: true });
     document.getElementById('seltai-replay-voice-btn')?.addEventListener('click', (e) => { e.stopPropagation(); runGreetingSequence(true); });
 
