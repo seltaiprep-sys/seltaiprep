@@ -128,17 +128,33 @@
         }, 80);
     };
 
+    function extractAnyScore(obj, depth = 0) {
+        if (!obj || typeof obj !== 'object' || depth > 4) return null;
+        for (const k of ['band_score', 'overall_band', 'overall_score', 'overall', 'score', 'band', 'total_score']) {
+            if (obj[k] !== undefined && obj[k] !== null && !isNaN(parseFloat(obj[k]))) {
+                return parseFloat(obj[k]);
+            }
+        }
+        for (const v of Object.values(obj)) {
+            if (v && typeof v === 'object') {
+                const found = extractAnyScore(v, depth + 1);
+                if (found !== null) return found;
+            }
+        }
+        return null;
+    }
+
     const origFetch = window.fetch.bind(window);
     window.fetch = async function (input, init) {
         const res = await origFetch(input, init);
         try {
             const url = typeof input === 'string' ? input : (input && input.url) || '';
             const method = (init && init.method || 'GET').toUpperCase();
-            if (method === 'POST' && /(submit|grade|evaluate|finish|complete)/i.test(url) && res.ok) {
+            if (method === 'POST' && /(submit|grade|evaluate|finish|complete)/i.test(url) && !/heartbeat|autosave|save-progress/i.test(url) && res.ok) {
                 const clone = res.clone();
                 const data = await clone.json().catch(() => null);
-                if (data && (data.band_score !== undefined || data.overall_score !== undefined || data.score !== undefined)) {
-                    const sc = data.band_score ?? data.overall_score ?? data.score;
+                if (data && (data.success !== false)) {
+                    const sc = extractAnyScore(data);
                     await new Promise((resolve) => window.playSeltai5SecReveal(sc, 'Your Official AI Score', resolve));
                 }
             }
