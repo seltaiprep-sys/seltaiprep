@@ -288,7 +288,7 @@ def _seltai_security_headers(response):
     response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
     response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
     if request.is_secure or request.headers.get('X-Forwarded-Proto') == 'https':
-        # HSTS handled by Nginx: response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+        pass  # HSTS handled by Nginx: response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
     return response
 
 
