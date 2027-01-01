@@ -13925,29 +13925,32 @@ def api_ai_chat():
 
 @app.after_request
 def _add_modern_security_headers(response):
+    import secrets
+    csp_nonce = secrets.token_urlsafe(16)
     response.headers.setdefault('Permissions-Policy', 'microphone=(self), camera=(), geolocation=(), payment=(self)')
     response.headers.setdefault('Cross-Origin-Opener-Policy', 'same-origin-allow-popups')
     response.headers.setdefault('Cross-Origin-Resource-Policy', 'same-site')
     response.headers.setdefault(
         'Content-Security-Policy',
-        "default-src 'self' data: blob:; "
-        "script-src 'self' 'unsafe-inline' https://cloudflare.com https://google.com https://jsdelivr.net blob:; "
-        "style-src 'self' 'unsafe-inline' https://cloudflare.com https://googleapis.com https://google.com; "
-        "img-src 'self' data: blob: https:; "
-        "font-src 'self' data: https://cloudflare.com https://gstatic.com; "
-        "connect-src 'self' https://google.com https://cloudflare.com https://*.googleapis.com wss: blob: data:; "
-        "media-src 'self' blob: data: https:; "
-        "worker-src 'self' blob:; "
-        "frame-src 'self' https://google.com https://*.esewa.com.np https://*.khalti.com; "
-        "form-action 'self' https://*.esewa.com.np https://*.khalti.com https://google.com; "
-        "object-src 'none'; "
-        "base-uri 'self'; "
-        "frame-ancestors 'self';"
+        f"default-src 'self' data: blob:; "
+        f"script-src 'self' 'nonce-{csp_nonce}' https://cloudflare.com https://google.com https://jsdelivr.net blob:; "
+        f"style-src 'self' 'unsafe-inline' https://cloudflare.com https://googleapis.com https://google.com; "
+        f"img-src 'self' data: blob: https:; "
+        f"font-src 'self' data: https://cloudflare.com https://gstatic.com; "
+        f"connect-src 'self' https://google.com https://cloudflare.com https://*.googleapis.com wss: blob: data:; "
+        f"media-src 'self' blob: data: https:; "
+        f"worker-src 'self' blob:; "
+        f"frame-src 'self' https://google.com https://*.esewa.com.np https://*.khalti.com; "
+        f"form-action 'self' https://*.esewa.com.np https://*.khalti.com https://google.com; "
+        f"object-src 'none'; "
+        f"base-uri 'self'; "
+        f"frame-ancestors 'self';"
     )
     try:
         if (response.status_code == 200 and 'text/html' in (response.content_type or '')
                 and not response.direct_passthrough):
             body = response.get_data(as_text=True)
+            body = re.sub(r'<script(?![^>]*\bnonce=)', f'<script nonce="{csp_nonce}"', body, flags=re.IGNORECASE)
             if '</body>' in body and '/static/js/ai-chatbot.js' not in body:
                 body = body.replace('</body>', '<script src="/static/js/ai-chatbot.js?v=20261213c" defer></script>\n</body>', 1)
                 response.set_data(body)
