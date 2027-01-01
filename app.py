@@ -360,8 +360,8 @@ try:
     _allowed_origins = [
         "https://seltaiprep.com",
         "https://seltaiprep.com",
-        "http://localhost:5000",
-        "http://127.0.0.1:5000",
+        
+        
     ]
     CORS(app, origins=_allowed_origins, supports_credentials=True)
     logger.info(" CORS locked to trusted origins")
