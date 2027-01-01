@@ -2555,6 +2555,17 @@ def saved_tests():
     return render_template('saved_tests.html', results=results, module=module)
 
 
+
+@app.route('/results')
+@login_required
+def results_list_page():
+    module = session.get('selected_module', 'ielts')
+    TestResult = get_test_result_model(module)
+    user_results = TestResult.query.filter_by(user_id=current_user.id).order_by(TestResult.created_at.desc()).all()
+    if user_results:
+        return redirect(url_for('view_result', result_id=user_results[0].id))
+    return redirect(url_for('dashboard'))
+
 @app.route('/results/<int:result_id>')
 @login_required
 def view_result(result_id):
@@ -4057,6 +4068,11 @@ def admin_user_detail(user_id):
     subscription = Subscription.query.filter_by(user_id=user_id).first()
     return render_template('admin_user_detail.html', user=user, results=results, subscription=subscription, module=module)
 
+
+
+@app.route('/admin')
+def admin_root_redirect():
+    return redirect('/admin/dashboard')
 
 @app.route('/admin/results')
 @admin_required
