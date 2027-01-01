@@ -143,7 +143,7 @@
 
     <a href="{{ url_for('admin_dashboard') }}" class="back-link">← Back to Dashboard</a>
 
-    <!-- Flash messages -->
+    
     <div class="flash-messages">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
@@ -221,6 +221,7 @@
                         <form method="post"
                               action="{{ url_for('admin_verify_payment', pending_id=p.id) }}"
                               style="display:inline;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                             <button type="submit"
                                     class="verify-btn"

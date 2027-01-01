@@ -13923,6 +13923,15 @@ def api_ai_chat():
             'reply': f'Our AI assistant is temporarily busy. Please contact our support team directly at {_sup} or click the button below.'
         })
 
+
+@app.after_request
+def _ensure_global_headers(response):
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
+    response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+    response.headers.setdefault('Content-Security-Policy', "default-src 'self' data: blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self';")
+    return response
+
 @app.after_request
 def _add_modern_security_headers(response):
     import secrets

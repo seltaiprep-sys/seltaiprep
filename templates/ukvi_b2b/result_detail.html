@@ -26,7 +26,7 @@
     </div>
 </div>
 
-<!-- Score Cards -->
+
 {% set score = student.result_score or evaluation.get('overall_score') %}
 {% set grade = student.result_grade or evaluation.get('prediction') %}
 {% set cred = evaluation.get('credibility_avg') %}
@@ -61,7 +61,7 @@
     </div>
 </div>
 
-<!-- Recommendations -->
+
 {% set recs = evaluation.get('recommendations') or [] %}
 {% if recs %}
 <div class="card" style="padding:20px; margin-bottom:16px;">
@@ -74,7 +74,7 @@
 </div>
 {% endif %}
 
-<!-- Per-Question Breakdown -->
+
 {% if answers %}
 <div class="card" style="padding:20px; margin-bottom:16px;">
     <h3 style="margin:0 0 12px; font-size:16px;">📋 Per-Question Breakdown</h3>
@@ -117,7 +117,7 @@
 </div>
 {% endif %}
 
-<!-- Session History -->
+
 {% if all_sessions and all_sessions|length > 1 %}
 
 {% endif %}
@@ -134,7 +134,7 @@
 {% endif %}
 
 
-<!-- ═══ PER-SESSION HISTORY (clickable) ═══ -->
+
 {% if session_summaries is defined and session_summaries %}
 <div class="card" style="padding:20px; margin-top:16px;">
     <h3 style="margin:0 0 6px; font-size:16px;">🗂️ Session History</h3>
@@ -187,7 +187,7 @@
     </div>
 </div>
 {% endif %}
-<!-- ═══ END PER-SESSION HISTORY ═══ -->
+
 
 {% endblock %}
 

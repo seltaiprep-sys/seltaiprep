@@ -281,7 +281,7 @@
         </p>
     </div>
 
-    <!-- Summary Cards -->
+    
     <div class="summary-cards">
         <div class="summary-card purple">
             <div class="label">Total Bills</div>
@@ -303,7 +303,7 @@
         </div>
     </div>
 
-    <!-- Filters -->
+    
     <div class="filters">
         <a href="{{ url_for('admin_bills') }}"
            class="{% if not request.args.get('module') %}active{% endif %}">
@@ -323,7 +323,7 @@
         </a>
     </div>
 
-    <!-- Bills Table -->
+    
     <div class="bills-card">
         <table>
             <thead>
@@ -388,7 +388,7 @@
         </table>
     </div>
 
-    <!-- Pagination -->
+    
     {% if bills.pages > 1 %}
     <div class="pagination">
         {% if bills.has_prev %}

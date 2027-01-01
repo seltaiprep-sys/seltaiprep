@@ -57,6 +57,7 @@ button:active{transform:translateY(0)}
 
 
     <form method="POST" id="stu-login-form" action="{{ url_for('ukvi_student_track', token=token) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
         <div class="form-group">
             <label>Password</label>
             <input type="password" name="password" required autofocus

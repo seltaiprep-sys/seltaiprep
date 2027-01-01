@@ -48,6 +48,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <body>
 <div style="position:fixed;top:16px;right:16px;z-index:100;">
     <form method="POST" action="{{ url_for('ukvi_student_track_logout', token=student.public_track_token or student.test_token) }}" style="display:inline;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
         <button type="submit" id="track-logout-btn"
                 style="padding:8px 14px;background:#fff;border:2px solid #e5e7eb;border-radius:8px;font-size:12px;font-weight:600;color:#6b7280;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
             🔒 Logout
@@ -154,6 +155,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <div class="card">
         <h2>📎 Documents & Self-Upload</h2>
         <form method="POST" action="{{ url_for('ukvi_student_track_upload', token=student.public_track_token or student.test_token) }}" enctype="multipart/form-data" style="background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:10px;padding:12px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
             <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
             {% set _def_doc = requested_docs[0] if requested_docs else 'passport' %}
             <select name="doc_type" style="padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:13px;flex:1;min-width:150px;">
@@ -247,7 +249,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </html>
 
 
-<!-- [UX PATCH] Track next-step friendly display -->
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var labels = {

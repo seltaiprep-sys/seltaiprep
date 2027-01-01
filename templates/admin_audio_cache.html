@@ -204,7 +204,7 @@
     {% endif %}
 {% endwith %}
 
-<!-- ═══ STATS ═══ -->
+
 <div class="stats-grid">
     <div class="stat-box">
         <div class="num">{{ files|length }}</div>
@@ -220,13 +220,14 @@
     </div>
 </div>
 
-<!-- ═══ BULK ACTIONS ═══ -->
+
 <div class="card">
     <h2>🧹 Cleanup Old Files</h2>
     <form method="POST"
           action="{{ url_for('admin_clear_audio_cache') }}"
           class="action-form"
           onsubmit="return confirm('Delete all audio files older than the specified days?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
         <label style="font-size:13px;font-weight:600;color:#475569;">
             Delete files older than
@@ -241,7 +242,7 @@
     </p>
 </div>
 
-<!-- ═══ FILE LIST ═══ -->
+
 <div class="card">
     <h2>📁 Cached Audio Files ({{ files|length }})</h2>
 
@@ -273,6 +274,7 @@
                           action="{{ url_for('admin_delete_audio_file', filename=f.path) }}"
                           style="display:inline;"
                           onsubmit="return confirm('Delete {{ f.name }}?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                         <button type="submit" class="btn btn-danger btn-small">
                             🗑️ Delete

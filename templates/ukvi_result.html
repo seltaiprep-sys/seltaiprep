@@ -75,7 +75,7 @@
             <h2>📊 UKVI Credibility Interview Result</h2>
             <p style="text-align:center; color:#888; margin-top:5px;">Your interview has been evaluated</p>
 
-            <!-- Prediction Badge -->
+            
             <div style="text-align:center; margin: 15px 0;">
                 <span class="prediction-badge
                     {% if evaluation.prediction == 'LIKELY PASS' %}prediction-pass
@@ -85,7 +85,7 @@
                 ">{{ evaluation.prediction }}</span>
             </div>
 
-            <!-- Summary Grid -->
+            
             <div class="result-summary">
                 <div class="summary-item">
                     <div class="value">{{ evaluation.overall_score or 0 }}</div>
@@ -101,7 +101,7 @@
                 </div>
             </div>
 
-            <!-- Detailed Scores -->
+            
             <div class="result-details">
                 <div class="detail-row">
                     <span class="detail-label">Clarity Average</span>
@@ -121,7 +121,7 @@
                 </div>
             </div>
 
-            <!-- Category Scores -->
+            
             {% if evaluation.category_scores %}
             <div style="margin: 15px 0;">
                 <h4>📂 Category Breakdown</h4>
@@ -136,7 +136,7 @@
             </div>
             {% endif %}
 
-            <!-- Weakest Areas -->
+            
             {% if evaluation.weakest_areas %}
             <div style="margin: 15px 0;">
                 <h4>⚠️ Areas for Improvement</h4>
@@ -148,7 +148,7 @@
             </div>
             {% endif %}
 
-            <!-- Red Flags -->
+            
             {% if evaluation.red_flags %}
             <div class="red-flags">
                 <h4>🚩 Red Flags Detected</h4>
@@ -160,7 +160,7 @@
             </div>
             {% endif %}
 
-            <!-- Profile Check -->
+            
             {% if evaluation.profile_check %}
             <div style="margin: 15px 0; background: #e3f2fd; padding: 15px; border-radius: 8px; border-left: 4px solid #0d47a1;">
                 <h4>📋 Profile Verification</h4>
@@ -174,7 +174,7 @@
             </div>
             {% endif %}
 
-            <!-- Recommendations -->
+            
             {% if evaluation.recommendations %}
             <div class="recommendations">
                 <h4>💡 Recommendations</h4>
@@ -186,7 +186,7 @@
             </div>
             {% endif %}
 
-            <!-- Actions -->
+            
             <div class="actions">
                 <a href="{{ url_for('ukvi') }}" class="btn btn-primary">🔄 Take Another Interview</a>
                 <a href="{{ url_for('dashboard') }}" class="btn btn-outline">📜 Dashboard</a>

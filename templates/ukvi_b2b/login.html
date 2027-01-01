@@ -8,6 +8,7 @@
         <p style="color: #6b7280; font-size: 13px;">Access your B2B UKVI dashboard</p>
     </div>
     <form method="POST" id="inst-login-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
         <div class="form-group">
             <label>Email</label>

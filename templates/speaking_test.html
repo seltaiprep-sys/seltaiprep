@@ -926,7 +926,7 @@ window.addEventListener('DOMContentLoaded',function(){
 <body>
 
 
-<!-- ===== FULL TEST BANNER ===== -->
+
 <div class="ft-banner" id="ft-banner">
     <div class="ft-left">
         <span class="phase-pill">Full Test · Speaking</span>
@@ -937,7 +937,7 @@ window.addEventListener('DOMContentLoaded',function(){
     </a>
 </div>
 
-<!-- ===== RETAKE BANNER ===== -->
+
 <div class="retake-banner" id="retake-banner">
     <div class="retake-left">
         <span class="retake-pill">Retake</span>
@@ -945,7 +945,7 @@ window.addEventListener('DOMContentLoaded',function(){
     </div>
 </div>
 
-<!-- ===== 🆕 PAUSE OVERLAY ===== -->
+
 <div class="pause-overlay" id="pause-overlay">
     <div class="icon">⏸️</div>
     <h2>Test Paused</h2>
@@ -953,7 +953,7 @@ window.addEventListener('DOMContentLoaded',function(){
     <button class="btn-resume" id="btn-resume">▶️ Resume Test</button>
 </div>
 
-<!-- ===== START OVERLAY ===== -->
+
 <div class="start-overlay" id="start-overlay">
     <div class="icon">🎙️</div>
     <h2>IELTS Speaking Test</h2>
@@ -970,7 +970,7 @@ window.addEventListener('DOMContentLoaded',function(){
         • Need time? Use <strong>🔁 Repeat</strong> to hear question again<br>
         • <strong>Part 2:</strong> Full 2 minutes (no auto-advance)
     </div>
-    <!-- 🆕 Mic test indicator -->
+    
     <div style="margin:12px auto 14px;max-width:340px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
         <span style="font-size:12.5px;font-weight:700;color:#e2e8f0;">🎙️ Examiner Voice</span>
         <select id="sp-start-voice" onchange="syncExaminerVoice(this.value)" style="background:#1e293b;color:#fff;border:1px solid #6366f1;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;outline:none;">
@@ -991,7 +991,7 @@ window.addEventListener('DOMContentLoaded',function(){
     <div class="hint">🔊 Audio will play automatically once you start</div>
 </div>
 
-<!-- ===== REDIRECT OVERLAY ===== -->
+
 <div class="redirect-overlay" id="redirect-overlay">
     <div class="icon">🔒</div>
     <h2>Free Limit Reached</h2>
@@ -1001,10 +1001,10 @@ window.addEventListener('DOMContentLoaded',function(){
     <button class="btn-goto" id="btn-goto-subscription">Go Now →</button>
 </div>
 
-<!-- ===== 3D CANVAS ===== -->
+
 <div id="three-container"></div>
 
-<!-- ===== AVATAR LOADER ===== -->
+
 <div class="avatar-loading" id="avatar-loading">
     <div class="spinner"></div>
     <p style="font-size:14px;font-weight:700;color:#b3adff;">🎭 Preparing your examiner</p>
@@ -1014,13 +1014,13 @@ window.addEventListener('DOMContentLoaded',function(){
     </div>
 </div>
 
-<!-- ===== SUBSCRIPTION / ERROR BANNER ===== -->
+
 <div class="sub-banner" id="sub-banner">
     <span id="sub-banner-msg">Message</span>
     <div class="sub-banner-actions" id="sub-banner-actions"></div>
 </div>
 
-<!-- ===== QUESTION OVERLAY ===== -->
+
 <div class="question-overlay" id="question-overlay">
     <div class="answer-indicator" id="answer-indicator" style="display:none;margin-bottom:10px;padding:6px 14px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.5px;text-align:center;"></div>
     <div class="category" id="overlay-category"></div>
@@ -1031,7 +1031,7 @@ window.addEventListener('DOMContentLoaded',function(){
     <div class="attempt-badge" id="overlay-attempt"></div>
 </div>
 
-<!-- ===== UI OVERLAY ===== -->
+
 <div id="ui-overlay">
 
     <div class="header">
@@ -1051,7 +1051,7 @@ window.addEventListener('DOMContentLoaded',function(){
             <span class="pill" id="part-indicator">📋 Part 1</span>
             <span class="pill" id="source-pill" style="display:none;">📦 Pool</span>
             <span class="pill amber" id="timer" style="min-width:120px;text-align:center;">⏱️ 15:00</span>
-            <!-- 🆕 Connection status -->
+            
             <span class="conn-status" id="conn-status">
                 <span class="dot"></span>
                 <span id="conn-text">Online</span>
@@ -1107,7 +1107,7 @@ window.addEventListener('DOMContentLoaded',function(){
 
         <div class="answer-area" id="answer-area">
             <textarea id="answer-input" rows="2" placeholder="Your answer will appear here…"></textarea>
-            <!-- 🆕 Live word counter -->
+            
             <div class="word-counter" id="word-counter">0 words</div>
         </div>
 
@@ -1119,7 +1119,7 @@ window.addEventListener('DOMContentLoaded',function(){
             </button>
             <button class="btn btn-outline" id="repeat-btn" title="Repeat question">🔁 Repeat</button>
             <button class="btn btn-outline" id="dontknow-btn" title="I don't know" style="border-color:rgba(255,176,32,.5);color:#ffd68a;">💭 I don't know</button>
-            <!-- 🆕 Pause + Review -->
+            
             <button class="btn btn-pause" id="pause-btn" title="Pause test">⏸️</button>
             <button class="btn btn-outline" id="review-btn" title="Review answers">📋 Review</button>
             <button class="btn btn-outline" id="exit-btn" style="border-color:rgba(198,40,40,.6);color:#ff8a8a;">🚪 Exit</button>
@@ -1135,7 +1135,7 @@ window.addEventListener('DOMContentLoaded',function(){
     </div>
 </div>
 
-<!-- 🆕 KEYBOARD SHORTCUTS HINT -->
+
 <div class="kbd-hint">
     <span><kbd>Space</kbd> record</span>
     <span><kbd>Enter</kbd> send</span>
@@ -1144,7 +1144,7 @@ window.addEventListener('DOMContentLoaded',function(){
     <span><kbd>P</kbd> pause</span>
 </div>
 
-<!-- ===== RESULTS ===== -->
+
 <div class="results" id="results-screen">
     <div class="results-card">
         <h2>🎯 Test Results</h2>
@@ -1170,7 +1170,7 @@ window.addEventListener('DOMContentLoaded',function(){
             <button class="btn btn-new-test btn-lg" onclick="window.location.href='/speaking?new=true'">
                 🆕 New Test
             </button>
-            <!-- 🆕 Export button -->
+            
             <button class="btn btn-export btn-lg" id="btn-export-results">
                 ⬇️ Export
             </button>
@@ -1181,7 +1181,7 @@ window.addEventListener('DOMContentLoaded',function(){
     </div>
 </div>
 
-<!-- ===== 🆕 REVIEW MODAL ===== -->
+
 <div class="review-modal" id="review-modal">
     <div class="review-card">
         <h3>📋 Your Answers</h3>
@@ -1193,9 +1193,7 @@ window.addEventListener('DOMContentLoaded',function(){
     </div>
 </div>
 
-<!-- ============================================================
-     THREE.JS – LOCAL FILES
-     ============================================================ -->
+
 <script type="importmap">
 {
     "imports": {
@@ -1689,9 +1687,7 @@ window.addEventListener('DOMContentLoaded',function(){
     animate();
 </script>
 
-<!-- ============================================================
-     CONVERSATION LOGIC — POOL-NATIVE v7
-     ============================================================ -->
+
 <script>
 (function () {
     'use strict';

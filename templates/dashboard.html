@@ -14,7 +14,7 @@
     <meta name="csrf-token" content="{{ csrf_token }}" />
     <title>{{ selected_module|upper }} Master – Dashboard</title>
 
-    <!-- 🆕 Chart.js for Progress Chart -->
+    
     <script src="/static/js/chart.umd.js"></script>
 
     <style>
@@ -1306,7 +1306,7 @@ html, body {
         ">Continue Test →</a>
     </div>
     {% endif %}
-    <!-- ─── HEADER ─── -->
+    
     <header class="header">
         <div class="logo">
             <div>
@@ -1324,7 +1324,7 @@ html, body {
         </div>
     </header>
 
-    <!-- ─── MAIN ─── -->
+    
     <div class="container">
 
 {% if selected_module == 'ielts' %}
@@ -1402,7 +1402,7 @@ html, body {
 
 
         {% if selected_module != 'ielts' %}
-        <!-- ===== WELCOME BANNER ===== -->
+        
         <div class="welcome-banner" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:20px 24px;margin-bottom:18px;">
             <div>
                 <h2 style="margin:0 0 4px 0;font-size:20px;font-weight:900;color:#ffffff;">📌 {{ 'Global Student Visa Interview Studio' if selected_module == 'ukvi' else 'Ready to practice ' + selected_module|upper + '?' }}</h2>
@@ -1567,7 +1567,7 @@ html, body {
         </div>
         {% endif %}
 
-            <!-- Full Test Card (hidden for UKVI) -->
+            
             {% if selected_module == 'ielts' %}
             <div class="full-test-card" id="full-test-card" style="display:none !important;">
                 <h4>🤖 Mock Test with AI ({{ selected_module.upper() }})</h4>
@@ -1598,7 +1598,7 @@ html, body {
             {% endif %}
         </div>
 
-        <!-- ===== ACTIVE SESSIONS ===== -->
+        
         <div class="sessions-section" id="active-sessions">
             <h3>🔄 In‑Progress Tests</h3>
             <div class="sessions-list">
@@ -1660,7 +1660,7 @@ html, body {
             </div>
         </div>
 
-        <!-- ===== RESULTS SECTION ===== -->
+        
         <div class="results-section">
             <h3>📊 Recent {{ 'Visa Interview' if selected_module == 'ukvi' else selected_module.upper() }} Results</h3>
             <div class="results-list">
@@ -1780,9 +1780,9 @@ html, body {
             </div>
         </div>
 
-        <!-- ═══════════════════════════════════════════════════════ -->
-        <!-- ✅ PROGRESS CHART — Now at the BOTTOM                    -->
-        <!-- ═══════════════════════════════════════════════════════ -->
+        
+        
+        
         <div class="progress-section" id="progress-section">
             <div class="progress-header">
                 <h3>📈 Band Score Progress</h3>

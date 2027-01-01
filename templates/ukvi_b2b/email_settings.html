@@ -9,6 +9,7 @@
 {% endwith %}
 {% if partner.email_verified %}<div style="padding:12px;background:#f0fdf4;color:#065f46;border-radius:8px;margin-bottom:14px;font-size:13px;">✅ Verified {{ partner.email_last_test.strftime('%b %d %H:%M') if partner.email_last_test else '' }}</div>{% endif %}
 <form method="POST" action="{{ url_for('ukvi_b2b_email_settings_save') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
 <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 <div class="card">
 <h3>🔧 SMTP Configuration</h3>

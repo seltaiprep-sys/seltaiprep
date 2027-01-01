@@ -335,7 +335,7 @@
             <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
         </div>
 
-        <!-- Current Subscription Status -->
+        
         <div class="subscription-status">
             {% if subscription_active %}
                 <span>✅ <span class="active">Active Plan:</span> <strong>{{ plan_name }}</strong></span>
@@ -346,7 +346,7 @@
             {% endif %}
         </div>
 
-        <!-- 🆕 COUPON BOX -->
+        
         <div class="coupon-box">
             <label>
                 <i class="fas fa-ticket-alt" style="color:#667eea;"></i>
@@ -361,7 +361,7 @@
             <div id="discount-preview" class="discount-preview"></div>
         </div>
 
-        <!-- Plans Grid -->
+        
         <div class="plans-grid">
             {% for key, plan in plans.items() %}
             <div class="plan-card {% if key == '30days' %}best{% endif %}" data-plan-key="{{ key }}" data-original-price="{{ prices[key] }}">
@@ -386,14 +386,14 @@
                     </ul>
                 </div>
 
-                <!-- Payment Options -->
+                
                 <div class="payment-options">
                     {% if subscription_active and key == current_plan %}
                         <button class="btn-payment btn-active" disabled>
                             ✅ Currently Active
                         </button>
                     {% else %}
-                        <!-- eSewa (Automatic) -->
+                        
                         <button
                             type="button"
                             class="btn-payment btn-esewa"
@@ -403,7 +403,7 @@
                             💳 Pay via eSewa
                         </button>
 
-                        <!-- Manual (Bank Transfer) -->
+                        
                         <a
                             href="{{ url_for('manual_payment', module=module) }}?plan={{ key }}"
                             class="btn-payment btn-manual"

@@ -190,6 +190,7 @@
             <form method="POST" action="/admin/ukvi/pool/reset"
                   onsubmit="return confirm('Delete ALL UKVI pool entries and jobs? This cannot be undone.');"
                   style="display:inline;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                 <button type="submit" class="btn btn-danger">🗑️ Reset Pool + Jobs</button>
             </form>

@@ -142,7 +142,8 @@
         <p>Choose your plan, enter the transaction ID, and optionally upload a screenshot.</p>
 
         <form method="post" action="{{ url_for('verify_manual_payment') }}" enctype="multipart/form-data" id="payment-form">
-            <!-- ✅ CSRF token passed from the route -->
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+            
             <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 
             <input type="hidden" name="pending_id" value="{{ pending_id }}">

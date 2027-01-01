@@ -202,9 +202,10 @@
         {% endwith %}
 
         <form method="POST" action="{{ url_for('admin_payment_settings') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
             <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 
-            <!-- ═══ Manual Payment ═══ -->
+            
             <div class="toggle-row">
                 <div class="info">
                     <div class="title">
@@ -227,7 +228,7 @@
                 </label>
             </div>
 
-            <!-- ═══ eSewa Automatic ═══ -->
+            
             <div class="toggle-row">
                 <div class="info">
                     <div class="title">
@@ -250,7 +251,7 @@
                 </label>
             </div>
 
-            <!-- ═══ Khalti (Coming Soon) ═══ -->
+            
             <div class="toggle-row">
                 <div class="info">
                     <div class="title">

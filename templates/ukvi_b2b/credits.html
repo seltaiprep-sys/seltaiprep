@@ -61,6 +61,7 @@
             {% endif %}
         </div>
         <form method="POST" action="{{ url_for('ukvi_b2b_buy_credits', package_id=p.id) }}" style="margin-top: 15px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
             <select name="payment_method" class="form-control" style="margin-bottom: 8px; font-size: 13px; padding: 8px;">
                 <option value="manual">Manual (Bank Transfer)</option>
                 <option value="esewa">eSewa</option>
@@ -71,7 +72,7 @@
     </div>
 {% endfor %}
 
-    <!-- Card 6: Custom Test Credits (- / +) -->
+    
     <div class="card" style="text-align: center; border: 2px solid #4f46e5;">
         <h4 style="margin-bottom: 10px;">Custom Credits</h4>
         <div style="font-size: 28px; font-weight: 800; color: #1e40af; margin: 8px 0 4px;">
@@ -89,6 +90,7 @@
         <div id="price-single-credit" style="font-size: 22px; font-weight: 700; color: #059669;">Rs 100</div>
         <div style="font-size: 12px; color: #6b7280; margin-top: 5px;">Rs 100.0/credit</div>
         <form id="form-single-credit" method="POST" action="{{ url_for('ukvi_b2b_buy_custom') }}" style="margin-top: 15px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
             <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="custom_slots" value="0">
             <select name="payment_method" class="form-control" style="margin-bottom: 8px; font-size: 13px; padding: 8px;">
@@ -100,7 +102,7 @@
         </form>
     </div>
 
-    <!-- Card 7: Custom Student Slots (- / +) -->
+    
     <div class="card" style="text-align: center; border: 2px solid #0284c7;">
         <h4 style="margin-bottom: 10px;">Custom Student Slots</h4>
         <div style="font-size: 30px; font-weight: 800; color: #2563eb; margin: 10px 0;">
@@ -115,6 +117,7 @@
         <div id="price-single-slot" style="font-size: 22px; font-weight: 700; color: #059669;">Rs 50</div>
         <div style="font-size: 12px; color: #6b7280; margin-top: 5px;">Rs 50.0/slot</div>
         <form id="form-single-slot" method="POST" action="{{ url_for('ukvi_b2b_buy_custom') }}" style="margin-top: 15px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
             <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="custom_credits" value="0">
             <select name="payment_method" class="form-control" style="margin-bottom: 8px; font-size: 13px; padding: 8px;">

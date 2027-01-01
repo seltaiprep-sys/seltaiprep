@@ -1342,7 +1342,7 @@ body {
     </div>
 </div>
 
-            </div><!-- end seltai-left-showcase -->
+            </div>
 
             <div id="auth-container">
             <a class="back-to-modules" id="back-to-modules">← Back to modules</a>
@@ -1364,13 +1364,14 @@ body {
                 
             </div>
 
-            <!-- Message Boxes -->
+            
             <div id="error-msg" class="message-box error"></div>
             <div id="success-msg" class="message-box success"></div>
             {% if error %}<div class="message-box error" style="display:block;">{{ error }}</div>{% endif %}
 
-            <!-- ─── Login Form ─── -->
+            
             <form class="auth-form active" id="login-form" method="POST" action="{{ url_for('login') }}" novalidate>
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
                 <input type="hidden" name="module" id="login-module-input" value="ielts">
                 <a id="google-login-btn" href="/login/google?module={{ module|default('ielts') }}" onclick="var m=(document.getElementById('login-module-input')||{}).value||'ielts';this.href='/login/google?module='+encodeURIComponent(m);" class="btn btn-google">
                     <i class="fab fa-google"></i> Sign in with Google
@@ -1388,7 +1389,7 @@ body {
                     <input type="password" name="password" id="login-password" required autocomplete="current-password">
                     <div class="error-text" id="login-password-error">Please enter your password</div>
                 </div>
-                <!-- 🆕 Forgot password link -->
+                
                 <div class="forgot-row">
                     <a class="link-btn" id="forgot-password-link">Forgot password?</a>
                 </div>
@@ -1398,11 +1399,12 @@ body {
                 </button>
             </form>
 
-            <!-- ─── Register Form (simplified: username + password only) ─── -->
+            
             <form class="auth-form" id="register-form" method="POST" novalidate>
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
                 <input type="hidden" name="module" id="register-module-input" value="ielts">
 
-                <!-- ═══ STEP 1: Email + Username + Password ═══ -->
+                
                 <div id="reg-step-1">
                     <div class="form-group">
                         <label>Email Address <span style="color:#ef4444;">*</span></label>
@@ -1439,7 +1441,7 @@ body {
                     </button>
                 </div>
 
-                <!-- ═══ STEP 2: OTP Verification ═══ -->
+                
                 <div id="reg-step-2" style="display:none;">
                     <div style="text-align:center;padding:20px 0;">
                         <div style="font-size:56px;margin-bottom:8px;">📬</div>
@@ -1476,7 +1478,7 @@ body {
                 </div>
             </form>
 
-            <!-- ─── OTP Form ─── -->
+            
             <div class="auth-form" id="email-form" style="display:none !important;">
                 <input type="hidden" name="module" id="otp-module-input" value="ielts">
                 <div class="form-group">
@@ -1502,9 +1504,9 @@ body {
                 </div>
             </div>
 
-            <!-- ═══════════════════════════════════════════════════ -->
-            <!-- 🆕 FORGOT PASSWORD FORM                            -->
-            <!-- ═══════════════════════════════════════════════════ -->
+            
+            
+            
             <div class="auth-form" id="forgot-form">
                 <input type="hidden" name="module" id="forgot-module-input" value="ielts">
                 <h3 style="margin-bottom:8px; color:#333;">
@@ -1514,7 +1516,7 @@ body {
                     Enter your registered email — we'll send a reset code.
                 </p>
 
-                <!-- Step 1: Enter email -->
+                
                 <div id="forgot-step-1">
                     <div class="form-group">
                         <label>Email Address</label>
@@ -1530,7 +1532,7 @@ body {
                     </button>
                 </div>
 
-                <!-- Step 2: OTP + new password -->
+                
                 <div id="forgot-step-2" style="display:none;">
                     <div class="otp-section" style="display:block; background:#f8f9fa; border-radius:10px; padding:12px 16px; margin-bottom:16px; text-align:center;">
                         <i class="fas fa-envelope-circle-check" style="color:#667eea;"></i><br>
@@ -1558,8 +1560,8 @@ body {
             </div>
         </div>
 
-        <!-- ─── FOOTER ─── -->
-        </div><!-- end seltai-split-layout -->
+        
+        </div>
 
         <div class="footer">
             &copy; 2026 SELTAI PREP. All rights reserved.
@@ -1567,7 +1569,7 @@ body {
 
     </div>
 
-    <!-- ─── SCRIPTS ─── -->
+    
     <script>
         (function() {
             "use strict";

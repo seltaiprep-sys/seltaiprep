@@ -195,11 +195,12 @@
 
         <div class="grid">
 
-            <!-- ============ CREATE FORM ============ -->
+            
             <div>
                 <div class="card">
                     <h2><i class="fas fa-plus-circle"></i> Create Coupon</h2>
                     <form method="POST" action="{{ url_for('admin_coupons_create') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 
                         <div class="form-group">
@@ -344,7 +345,7 @@
                 </div>
             </div>
 
-            <!-- ============ LIST ============ -->
+            
             <div>
                 <div class="card">
                     <h2>
@@ -420,6 +421,7 @@
                                             <form method="POST"
                                                   action="{{ url_for('admin_coupons_toggle', coupon_id=c.id) }}"
                                                   style="display:inline;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
                                                 <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                                                 <button class="btn btn-sm {{ 'btn-warning' if c.is_active else 'btn-success' }}"
                                                         type="submit" title="Toggle active">
@@ -430,6 +432,7 @@
                                                   action="{{ url_for('admin_coupons_delete', coupon_id=c.id) }}"
                                                   style="display:inline;"
                                                   onsubmit="return confirm('Delete coupon {{ c.code }}?');">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
                                                 <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                                                 <button class="btn btn-sm btn-danger" type="submit">
                                                     <i class="fas fa-trash"></i>
@@ -472,7 +475,7 @@
         </div>
     </div>
 
-    <!-- ============ USAGE MODAL ============ -->
+    
     <div class="modal" id="usage-modal">
         <div class="modal-content">
             <div class="modal-header">

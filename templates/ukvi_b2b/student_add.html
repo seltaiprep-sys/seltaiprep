@@ -540,7 +540,7 @@ textarea.form-control {
         {% endfor %}
     {% endwith %}
 
-    <!-- Header -->
+    
     <div class="page-header">
         <h1>➕ Add New Student</h1>
         <p>Create a student, schedule their test, and generate a unique test link</p>
@@ -552,9 +552,10 @@ textarea.form-control {
     </div>
 
     <form method="POST" action="{{ url_for('ukvi_b2b_add_student') }}" id="add-student-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 
-        <!-- ═══ BASIC INFO ═══ -->
+        
         <div class="form-card">
             <div class="card-header">
                 <div class="card-icon icon-blue">👤</div>
@@ -594,7 +595,7 @@ textarea.form-control {
             </div>
         </div>
 
-        <!-- ═══ CREDENTIALS ═══ -->
+        
         <div class="form-card">
             <div class="card-header">
                 <div class="card-icon icon-amber">🔑</div>
@@ -629,7 +630,7 @@ textarea.form-control {
             </div>
         </div>
 
-        <!-- ═══ SCHEDULE ═══ -->
+        
         <div class="form-card">
             <div class="card-header">
                 <div class="card-icon icon-green">📅</div>
@@ -673,7 +674,7 @@ textarea.form-control {
             </div>
         </div>
 
-        <!-- ═══ PROFILE (highlighted) ═══ -->
+        
         <div class="form-card profile-card">
             <div class="card-header">
                 <div class="card-icon icon-purple">🎓</div>
@@ -695,7 +696,7 @@ textarea.form-control {
             </div>
 
             
-                <!-- ═══ 👤 Personal Information ═══ -->
+                
                 <div class="section-header ukvi-sections-v1">
                     <span class="section-icon">👤</span>
                     <span class="section-title">Personal Information</span>
@@ -717,7 +718,7 @@ textarea.form-control {
                 </div>
                 </div>
 
-                <!-- ═══ 🎓 Academic Information ═══ -->
+                
                 <div class="section-header ukvi-sections-v1">
                     <span class="section-icon">🎓</span>
                     <span class="section-title">Academic Information</span>
@@ -765,7 +766,7 @@ textarea.form-control {
                 </div>
                 </div>
 
-                <!-- ═══ 💰 Financial & Sponsor ═══ -->
+                
                 <div class="section-header ukvi-sections-v1">
                     <span class="section-icon">💰</span>
                     <span class="section-title">Financial & Sponsor</span>
@@ -820,7 +821,7 @@ textarea.form-control {
                 </div>
                 </div>
 
-                <!-- ═══ 🎯 Career & Experience ═══ -->
+                
                 <div class="section-header ukvi-sections-v1">
                     <span class="section-icon">🎯</span>
                     <span class="section-title">Career & Experience</span>
@@ -847,16 +848,16 @@ textarea.form-control {
 
         </div>
 
-        <!-- ═══ FORM PREVIEW (hidden until toggle) ═══ -->
+        
         <div id="form-preview" class="form-preview">
             <h3>📋 Preview (before saving)</h3>
             <div id="preview-content" class="preview-grid"></div>
         </div>
 
-        <!-- ═══ SAVE FEEDBACK ═══ -->
+        
         <div id="save-feedback" class="save-feedback"></div>
 
-        <!-- Clean Integrated Action Card -->
+        
         <div class="form-card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;background:#f8fafc;border:1.5px solid #e2e8f0;">
             <div class="footer-info" style="font-size:13.5px;color:#475569;">
                 💳 Credit Balance: <strong>{{ partner.credits_balance }}</strong> → <strong style="color:#4f46e5;">{{ partner.credits_balance - 1 }}</strong> after adding student
@@ -952,7 +953,7 @@ window.addEventListener('beforeunload', (e) => {
 })();
 </script>
 
-<!-- ═══ B2B PASSWORD MODAL v1 ═══ -->
+
 <style>
 #b2b-pw-modal {
     display: none;
@@ -1118,10 +1119,10 @@ window.addEventListener('beforeunload', (e) => {
     }
 })();
 </script>
-<!-- ═══ END B2B PASSWORD MODAL v1 ═══ -->
 
 
-<!-- ═══ UKVI FORM FEATURES v1 ═══ -->
+
+
 <script>
 (function() {
     'use strict';
@@ -1424,6 +1425,6 @@ window.addEventListener('beforeunload', (e) => {
     });
 })();
 </script>
-<!-- ═══ END UKVI FORM FEATURES v1 ═══ -->
+
 
 <script src="/static/js/ui-haptics.js?v=1796973106" defer></script>

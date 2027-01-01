@@ -305,13 +305,13 @@
 </head>
 <body>
 
-    <!-- ─── HEADER ─── -->
+    
     <div class="admin-header">
         <span>🎓 Full Test Bank Manager</span>
         <a href="{{ url_for('admin_dashboard') }}">← Back to Admin Dashboard</a>
     </div>
 
-    <!-- ─── FLASH MESSAGES ─── -->
+    
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             {% for category, message in messages %}
@@ -320,7 +320,7 @@
         {% endif %}
     {% endwith %}
 
-    <!-- ─── GENERATE NEW VARIANT ─── -->
+    
     <div class="card">
         <h2>➕ Generate New Full-Test Variant</h2>
 
@@ -374,7 +374,7 @@
         </form>
     </div>
 
-    <!-- ─── EXISTING VARIANTS ─── -->
+    
     <div class="card">
         <h2>📋 Existing Variants ({{ variants|length }})</h2>
 
@@ -489,7 +489,7 @@
         {% endif %}
     </div>
 
-    <!-- ─── INFO FOOTER ─── -->
+    
     <div class="card" style="background: #f8f9fc; border: 1px dashed #d1d5db;">
         <h2 style="font-size: 16px;">💡 How it works</h2>
         <ul style="font-size: 13px; color: #555; line-height: 1.9; padding-left: 20px;">
@@ -506,7 +506,7 @@
         </ul>
     </div>
 
-    <!-- ─── GENERATING OVERLAY ─── -->
+    
     <div class="gen-overlay" id="gen-overlay">
         <div class="spinner"></div>
         <h3>⏳ Generating…</h3>
@@ -514,7 +514,7 @@
            Please don't close this tab — the page will refresh automatically.</p>
     </div>
 
-    <!-- ─── JS ─── -->
+    
     <script>
         (function () {
             const form    = document.getElementById('gen-form');

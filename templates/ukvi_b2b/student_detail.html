@@ -94,9 +94,9 @@
     </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════ -->
-<!-- STUDENT LOGIN CREDENTIALS                           -->
-<!-- ═══════════════════════════════════════════════════ -->
+
+
+
 <div class="card" style="background: #f0f9ff; border: 2px solid #1e40af;">
     <h3 style="margin-bottom: 12px; color: #1e40af;">🔑 Student Login Credentials</h3>
     <p style="color: #6b7280; font-size: 13px; margin-bottom: 15px;">
@@ -131,6 +131,7 @@
     </div>
     
     <form method="POST" action="{{ url_for('ukvi_b2b_reset_student_password', student_id=student.id) }}" style="margin-top: 15px;">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
         <label style="display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; color: #4b5563;">
             🔄 Reset Password
@@ -159,6 +160,7 @@
         Need to move the interview time? Update the schedule below — the student's existing Portal link &amp; password stay unchanged.
     </p>
     <form method="POST" action="{{ url_for('ukvi_b2b_reschedule_student', student_id=student.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;">
             <div>
@@ -197,7 +199,7 @@
 {% endif %}
 
 {% if student.token_revoked or student.credit_refunded or student.token_used or student.test_completed_at %}
-<!-- ═══ REVOKED or COMPLETED — Schedule New Test ═══ -->
+
 <div class="card" style="background: {% if student.test_completed_at %}#f0fdf4{% else %}#fef2f2{% endif %}; border: 2px solid {% if student.test_completed_at %}#16a34a{% else %}#dc2626{% endif %};">
     <h3 style="margin-bottom: 12px; color: {% if student.test_completed_at %}#065f46{% else %}#991b1b{% endif %};">
         {% if student.test_completed_at %}
@@ -228,6 +230,7 @@
 
     <form method="POST" action="{{ url_for('ukvi_b2b_new_test_attempt', student_id=student.id) }}"
           onsubmit="return confirm('Schedule new test? 1 credit will be deducted.')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
@@ -249,7 +252,7 @@
         </div>
 
         
-<!-- 🎓 Optional Profile Update — reuse student, change university -->
+
 <div style="margin-top: 16px; padding: 16px; background: #f0f9ff; border-radius: 8px; border-left: 4px solid #3b82f6;">
     <label style="display: flex; align-items: center; cursor: pointer; font-weight: 600; color: #1e40af; font-size: 14px;">
         <input type="checkbox" name="update_profile" value="1"
@@ -296,7 +299,7 @@
                 <label style="font-size: 12px;">Home Country</label>
                 <input type="text" name="home_country" class="form-control" value="{{ student.home_country or 'Nepal' }}" placeholder="Nepal">
             </div>
-            <!-- ═══ 4 NEW UKVI INTERVIEW FIELDS ═══ -->
+            
             <div class="form-group">
                 <label style="font-size: 12px;">Sponsor Relationship</label>
                 <select name="sponsor_relationship" class="form-control">
@@ -393,12 +396,14 @@
     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <form method="POST" action="{{ url_for('ukvi_b2b_regenerate_link', student_id=student.id) }}"
               onsubmit="return confirm('Regenerate the link? Old link will stop working.')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
             <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
             <button class="btn btn-warning btn-sm">🔄 Regenerate Link</button>
         </form>
         {% if not student.test_completed_at %}
         <form method="POST" action="{{ url_for('ukvi_b2b_cancel_student', student_id=student.id) }}"
               onsubmit="return confirm('Cancel this student? 1 credit will be refunded.')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
             <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
             <button class="btn btn-danger btn-sm">❌ Cancel & Refund</button>
         </form>
@@ -451,9 +456,9 @@
 {% endif %}
 
 
-<!-- ═══════════════════════════════════════════════════════ -->
-<!-- UKVI CRM — Documents / CAS / Timeline / Payments       -->
-<!-- ═══════════════════════════════════════════════════════ -->
+
+
+
 <style>
 .crm-tabs { display:flex;gap:4px;margin-bottom:12px;border-bottom:2px solid #e5e7eb; }
 .crm-tab { padding:10px 16px;cursor:pointer;font-size:13px;font-weight:600;color:#6b7280;border:none;background:none;border-bottom:3px solid transparent;margin-bottom:-2px; }
@@ -575,7 +580,7 @@
         
     </div>
 
-    <!-- ═══ DOCUMENTS ═══ -->
+    
     <div id="crm-panel-docs" class="crm-panel active">
                 <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:12px;margin-bottom:14px;">
             <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:12px;margin-bottom:14px;">
@@ -653,7 +658,7 @@
         </div>
     </div>
 
-    <!-- ═══ CAS ═══ -->
+    
     <div id="crm-panel-cas" class="crm-panel">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
             <div>
@@ -688,7 +693,7 @@
         <button onclick="saveCAS()" class="crm-btn crm-btn-primary" style="margin-top:12px;">💾 Save CAS</button>
     </div>
 
-    <!-- ═══ TIMELINE ═══ -->
+    
     <div id="crm-panel-timeline" class="crm-panel">
         <div style="margin-bottom:12px;padding:10px 14px;background:#eff6ff;border-left:4px solid #3b82f6;border-radius:6px;font-size:12.5px;color:#1e40af;line-height:1.6;">
             💡 <strong>How to add a step:</strong> ① Choose stage &nbsp;→&nbsp; ② Write title &nbsp;→&nbsp; ③ Set date &nbsp;→&nbsp; ④ Click <strong>➕ Add</strong>
@@ -764,7 +769,7 @@
         </div>
     </div>
 
-    <!-- ═══ PAYMENTS ═══ -->
+    
     <div id="crm-panel-payments" class="crm-panel">
         <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
             <select id="pay-type" class="crm-input" style="flex:1;min-width:130px;">
@@ -919,7 +924,7 @@ function deletePayment(id) {
 </script>
 
 
-<!-- STUDENT TRACKING LINK -->
+
 
 
 <div class="card" style="background:#f0f9ff;border:2px solid #0ea5e9;">
@@ -929,7 +934,7 @@ function deletePayment(id) {
         <code id="trackLink" style="font-size:12px;color:#0369a1;word-break:break-all;">{{ request.url_root.rstrip('/') }}/ukvi/track/{{ student.public_track_token or student.test_token }}</code>
     
 
-<!-- ═══ Password Protection UI with Strength Meter ═══ -->
+
 <div style="margin-top:14px;padding:14px;background:#fffbeb;border:2px solid #f59e0b;border-radius:8px;">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
         <span style="font-size:20px;">🔒</span>
@@ -951,7 +956,7 @@ function deletePayment(id) {
         <input type="password" id="pw-new" placeholder="New password"
                style="width:100%;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:6px;font-size:13px;font-family:monospace;">
         
-        <!-- Strength bar -->
+        
         <div style="margin-top:8px;">
             <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#6b7280;margin-bottom:3px;">
                 <span>Strength:</span>
@@ -962,7 +967,7 @@ function deletePayment(id) {
             </div>
         </div>
         
-        <!-- Requirements checklist -->
+        
         <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px;">
             <div id="req-len" style="color:#dc2626;">✗ 8+ characters</div>
             <div id="req-upper" style="color:#dc2626;">✗ Uppercase (A-Z)</div>
@@ -1150,7 +1155,7 @@ function deletePayment(id) {
     }
 })();
 </script>
-<!-- ═══ B2B UI ENHANCEMENTS v1 ═══ -->
+
 <input type="hidden" id="b2b-expiry-remaining" value="{{ student.expiry_seconds_remaining|default('', true) }}">
 <input type="hidden" id="b2b-window-state" value="{{ student.expiry_window_state|default('', true) }}">
 
@@ -1394,9 +1399,9 @@ function deletePayment(id) {
     }
 })();
 </script>
-<!-- ═══ END B2B UI ENHANCEMENTS v1 ═══ -->
+
 {% endblock %}
-<!-- B2B_RESULT_LINK_V1 -->
+
 {% if student.test_completed_at %}
 <script>
 (function(){
@@ -1421,10 +1426,10 @@ function deletePayment(id) {
 })();
 </script>
 {% endif %}
-<!-- END B2B_RESULT_LINK_V1 -->
 
 
-<!-- NOTIFICATIONS CARD -->
+
+
 <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
         <h3 style="margin:0;">📬 Messages & Notifications</h3>
@@ -1451,7 +1456,7 @@ function deletePayment(id) {
 </div>
 
 
-<!-- ═══ Login Attempts Card ═══ -->
+
 <div class="card" id="login-attempts-card" style="display:none;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
         <h3 style="margin:0;">🔐 Login Activity</h3>
@@ -1537,7 +1542,7 @@ function deletePayment(id) {
 </script>
 
 
-<!-- [PATCHED] Global copy functions for test link + credentials -->
+
 <script>
 (function(){
   'use strict';
@@ -1579,7 +1584,7 @@ function deletePayment(id) {
 </script>
 
 
-<!-- [UX PATCH] Tab subtitles + roadmap card -->
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var tabMap = {

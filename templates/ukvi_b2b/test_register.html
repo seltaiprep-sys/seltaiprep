@@ -52,6 +52,7 @@
         </p>
         
         <form method="POST" action="{{ url_for('ukvi_b2b_test_register', token=student.test_token) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
             <div class="form-group">
                 <label>Username *</label>
                 <input type="text" name="username" required minlength="3" 
