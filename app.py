@@ -13931,7 +13931,7 @@ def _add_modern_security_headers(response):
     response.headers.setdefault(
         'Content-Security-Policy',
         "default-src 'self' data: blob:; "
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cloudflare.com https://google.com https://jsdelivr.net blob:; "
+        "script-src 'self' 'unsafe-inline' https://cloudflare.com https://google.com https://jsdelivr.net blob:; "
         "style-src 'self' 'unsafe-inline' https://cloudflare.com https://googleapis.com https://google.com; "
         "img-src 'self' data: blob: https:; "
         "font-src 'self' data: https://cloudflare.com https://gstatic.com; "
