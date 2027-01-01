@@ -201,7 +201,7 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 SECRET_KEY = os.environ.get('SECRET_KEY')
 if not SECRET_KEY and os.environ.get('FLASK_ENV') == 'production':
     raise RuntimeError("SECRET_KEY must be set in production environment.")
-app.config['SECRET_KEY'] = SECRET_KEY or 'dev-secret-key'
+import secrets as _sec; app.config['SECRET_KEY'] = SECRET_KEY or _sec.token_hex(32)
 
 _db_url = os.environ.get('DATABASE_URL', '').strip()
 
@@ -310,7 +310,7 @@ if REDIS_AVAILABLE:
     app.config['SESSION_TYPE'] = 'redis'
     app.config['SESSION_REDIS'] = redis_client
     app.config['SESSION_PERMANENT'] = True
-    app.config['SESSION_USE_SIGNER'] = False
+    app.config['SESSION_USE_SIGNER'] = True
     app.config['SESSION_KEY_PREFIX'] = 'ielts_session:'
     app.config['SESSION_REFRESH_EACH_REQUEST'] = True
     logger.info(" Session → Redis")
@@ -624,7 +624,7 @@ def validate_coupon_for_user(coupon, user_id, module, plan_key, amount):
 def record_coupon_usage(coupon, user_id, module, plan_key,
                         original_amount, discount_amount, txn_id=None):
     try:
-        coupon.times_used = (coupon.times_used or 0) + 1
+        db.session.query(Coupon).filter_by(id=coupon.id).update({Coupon.times_used: db.func.coalesce(Coupon.times_used, 0) + 1})
         coupon.updated_at = datetime.now(timezone.utc)
         final_amount = max(0, int(original_amount) - int(discount_amount))
         usage = CouponUsage(
@@ -770,7 +770,7 @@ def handle_exception(e):
             "success": False,
             "error": "An internal error occurred. Please try again later."
         }), 500
-    return render_template('error.html', error=str(e)), 500
+    return render_template('error.html', error='An internal error occurred. Please try again later.'), 500
 
 
 @app.errorhandler(404)
@@ -1214,7 +1214,7 @@ def generate_esewa_payment_url(amount, txn_uuid, product_code, success_url, fail
 
 def verify_esewa_signature(data, signature):
     if not signature or not ESEWA_SECRET_KEY:
-        return True
+        return False
     expected = generate_esewa_signature(
         f"pid={data.get('pid')}&refId={data.get('refId')}&amt={data.get('amt')}&txnId={data.get('txnId')}",
         ESEWA_SECRET_KEY
