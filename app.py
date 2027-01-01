@@ -13934,7 +13934,7 @@ def _add_modern_security_headers(response):
         'Content-Security-Policy',
         f"default-src 'self' data: blob:; "
         f"script-src 'self' 'nonce-{csp_nonce}' https://cloudflare.com https://google.com https://jsdelivr.net blob:; "
-        f"style-src 'self' 'unsafe-inline' https://cloudflare.com https://googleapis.com https://google.com; "
+        f"style-src 'self' 'nonce-{csp_nonce}' https://cloudflare.com https://googleapis.com https://google.com; "
         f"img-src 'self' data: blob: https:; "
         f"font-src 'self' data: https://cloudflare.com https://gstatic.com; "
         f"connect-src 'self' https://google.com https://cloudflare.com https://*.googleapis.com wss: blob: data:; "
@@ -13951,6 +13951,7 @@ def _add_modern_security_headers(response):
                 and not response.direct_passthrough):
             body = response.get_data(as_text=True)
             body = re.sub(r'<script(?![^>]*\bnonce=)', f'<script nonce="{csp_nonce}"', body, flags=re.IGNORECASE)
+            body = re.sub(r'<style(?![^>]*\bnonce=)', f'<style nonce="{csp_nonce}"', body, flags=re.IGNORECASE)
             if '</body>' in body and '/static/js/ai-chatbot.js' not in body:
                 body = body.replace('</body>', '<script src="/static/js/ai-chatbot.js?v=20261213c" defer></script>\n</body>', 1)
                 response.set_data(body)
