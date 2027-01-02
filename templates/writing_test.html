@@ -2729,11 +2729,11 @@ window.startWritingTest = startWritingTest;
         } else if (oc.includes('retake') || label.includes('Retake')) {
             e.preventDefault();
             if (typeof retakeTest === 'function') retakeTest();
-            else window.location.href = '/writing?retake=1';
+            else window.location.href = '/writing?retake=true';
         } else if (oc.includes('newTest') || oc.includes('startNew') || label.includes('New Test')) {
             e.preventDefault();
             if (typeof startNewTest === 'function') startNewTest();
-            else window.location.href = '/writing?new=1';
+            else window.location.href = '/writing?new=true';
         } else if (oc.includes('closeSubmitModal')) {
             e.preventDefault();
             if (typeof closeSubmitModal === 'function') closeSubmitModal();
