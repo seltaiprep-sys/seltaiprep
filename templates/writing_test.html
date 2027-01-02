@@ -1849,7 +1849,7 @@ body {
                 url += '&force_new=' + forceNew;
                 url += '&auto_generate=' + autoGenerate;
                 url += '&preserve_user_essay=' + preserveUserEssay;
-                if (RETAKE) url += '&retake=true';
+                if (RETAKE) { url = url.replace('&force_new=true', '&force_new=false') + '&retake=true&force_new=false'; }
                 if (FORCE_NEW_URL) url += '&force_new=true';
                 if (RESUME_ID && !RETAKE) url += '&resume=' + encodeURIComponent(RESUME_ID);
 
@@ -1952,8 +1952,9 @@ body {
                     resumeTask1Essay = answers.task1_essay || '';
                     resumeTask2Essay = answers.task2_essay || '';
                 } else if (data.retake === true) {
-                    task1Data = data.task1;
-                    task2Data = data.task2;
+                    const ext = (typeof extractTaskData === 'function') ? extractTaskData(data) : {};
+                    task1Data = data.task1 || ext.task1 || (data.test_data && data.test_data.task1) || {};
+                    task2Data = data.task2 || ext.task2 || (data.test_data && data.test_data.task2) || {};
                 } else {
                     const { task1, task2 } = extractTaskData(data);
                     if (!task1 || !task2) throw new Error('Invalid test data');
@@ -1982,6 +1983,10 @@ body {
         }
 
         function renderReadyScreen(isResume, t1Essay, t2Essay, isRetake) {
+            const ps = document.getElementById('preparing-screen');
+            const rs = document.getElementById('ready-screen');
+            if (ps) ps.style.setProperty('display', 'none', 'important');
+            if (rs) rs.style.setProperty('display', 'block', 'important');
             const t1Prompt = getPrompt(task1Data) || 'Task 1 prompt not available';
             const t2Prompt = getPrompt(task2Data) || 'Task 2 prompt not available';
 
