@@ -2167,8 +2167,8 @@ function mountHumanoid3D(containerId) {
                 }
             });
             camera.fov = 34; camera.near = 0.01; camera.far = 100; camera.updateProjectionMatrix();
-            camera.position.set(targetPos.x, targetPos.y - 0.04, targetPos.z + 0.95);
-            camera.lookAt(targetPos.x, targetPos.y - 0.08, targetPos.z);
+            camera.position.set(targetPos.x, targetPos.y - 0.12, targetPos.z + 1.45);
+            camera.lookAt(targetPos.x, targetPos.y - 0.18, targetPos.z);
     });
 
     const clock = new THREE.Clock();
