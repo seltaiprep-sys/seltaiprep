@@ -2086,7 +2086,7 @@ body {
                 ov.id = 'sp-writing-submitting-overlay';
                 ov.innerHTML = '<div style="position:fixed;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#38bdf8,#34d399,#38bdf8,transparent);box-shadow:0 0 22px #38bdf8;animation:spWriteScan 2.6s ease-in-out infinite;"></div>' +
                     '<div style="max-width:480px;width:100%;text-align:center;background:linear-gradient(155deg,rgba(15,23,42,0.96),rgba(30,27,75,0.94));border:1.5px solid rgba(56,189,248,0.5);border-radius:28px;padding:34px 28px;box-shadow:0 28px 80px rgba(0,0,0,0.75),0 0 40px rgba(56,189,248,0.25);">' +
-                        '<div style="width:74px;height:74px;margin:0 auto 18px;border-radius:50%;border:4px solid rgba(56,189,248,0.2);border-top-color:#38bdf8;border-right-color:#a78bfa;animation:spWriteSpin 1s linear infinite;display:flex;align-items:center;justify-content:center;font-size:28px;">✍️</div>' +
+                        '
                         '<div style="font-size:12px;font-weight:900;letter-spacing:1px;color:#38bdf8;margin-bottom:6px;">SELTAI AI EXAMINER</div>' +
                         '<h2 style="font-size:23px;font-weight:900;color:#ffffff;margin:0 0 8px;">Evaluating Your Writing...</h2>' +
                         '<p style="font-size:13.5px;color:#cbd5e1;margin:0 0 18px;">Checking Task Achievement, Coherence, Lexical Resource & Grammar...</p>' +
@@ -2621,7 +2621,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }).observe(res, { attributes: true, attributeFilter: ["style", "class"] });
 });
 </script>
-<script src="/static/js/ai_submit_loader.js?v=2"></script>
+<script src="/static/js/ai_submit_loader.js?v=20270102"></script>
 <div class="saved-toast" hidden style="display:none !important;visibility:hidden !important;opacity:0 !important;pointer-events:none !important;" id="writing-saved-toast" style="display:none;">
     <div class="toast saved-check" style="background:rgba(15,23,42,0.92);color:#fff;border:none;padding:10px 16px;">✓ Answer saved</div>
 </div>
