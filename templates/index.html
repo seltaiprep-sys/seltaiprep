@@ -3023,8 +3023,24 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         document.getElementById('seltai-pick-signin')?.addEventListener('click', (ev) => { ev.stopPropagation(); openFormTab('signin'); });
         document.getElementById('seltai-email-choice-card')?.addEventListener('click', () => openFormTab('register'));
         document.getElementById('seltai-change-mod-btn')?.addEventListener('click', () => {
-            dualWrap.style.display = 'none';
-            if (grid) grid.style.display = '';
+            if (window._seltaiWelcomeAudio) {
+                window._seltaiWelcomeAudio.pause();
+                window._seltaiWelcomeAudio.currentTime = 0;
+            }
+            isSpeaking = false;
+            dualWrap.style.setProperty('display', 'none', 'important');
+            if (grid) {
+                grid.style.setProperty('display', 'grid', 'important');
+                grid.style.opacity = '1';
+                grid.style.visibility = 'visible';
+            }
+            cards.forEach((c) => {
+                c.style.display = '';
+                c.style.opacity = '1';
+                c.style.visibility = 'visible';
+                c.classList.add('seltai-card-pop');
+            });
+            if (statusEl) statusEl.textContent = '✅ Select Your Exam Module';
         });
     }
 
