@@ -2146,7 +2146,7 @@ function mountHumanoid3D(containerId) {
         model = gltf.scene;
         model.traverse((c) => {
             if (c.isMesh && c.material && c.geometry && c.geometry.attributes && c.geometry.attributes.color) {
-                c.material.vertexColors = true;
+                c.material.vertexColors = false; c.material.roughness = 0.65; c.material.metalness = 0.05;
                 c.material.needsUpdate = true;
             }
         });
@@ -2167,8 +2167,8 @@ function mountHumanoid3D(containerId) {
                 }
             });
             camera.fov = 34; camera.near = 0.01; camera.far = 100; camera.updateProjectionMatrix();
-            camera.position.set(targetPos.x, targetPos.y - 0.12, targetPos.z + 1.45);
-            camera.lookAt(targetPos.x, targetPos.y - 0.18, targetPos.z);
+            const frontLight = new THREE.DirectionalLight(0xffffff, 2.4); frontLight.position.set(0, targetPos.y + 0.2, 2.5); scene.add(frontLight); camera.position.set(targetPos.x, targetPos.y - 0.03, targetPos.z + 0.78);
+            camera.lookAt(targetPos.x, targetPos.y - 0.05, targetPos.z);
     });
 
     const clock = new THREE.Clock();
