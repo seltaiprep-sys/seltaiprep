@@ -1362,7 +1362,7 @@ html, body {
                     </div>
                 </div>
                 <div class="dash-3d-btn-row">
-                    <button type="button" class="dash-3d-primary-btn" onclick="var b=document.querySelector('#full-test-card button, #full-test-card a'); if(b){b.click();}else{window.location.href='/listening';}">Start Full 4-Module Mock ⚡</button>
+                    {% set ielts_locked = (not module_status.has_subscription) and (module_status.free_tests_remaining <= 0) %}<a href="{{ url_for('subscription_page', module='ielts') if ielts_locked else '/ielts-full-test' }}" class="dash-3d-primary-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">Start Full 4-Module Mock ⚡ {% if ielts_locked %}🔒{% endif %}</a>
                     <a href="/speaking" class="dash-3d-secondary-btn">Quick 1-on-1 Practice</a>
                 </div>
             </div>
@@ -1555,7 +1555,7 @@ html, body {
 
             
             {% if selected_module == 'ielts' %}
-            <div class="full-test-card" id="full-test-card" style="display:none !important;">
+            {% if selected_module != "ielts" %}<div class="full-test-card" id="full-test-card">
                 <h4>🤖 Mock Test with AI ({{ selected_module.upper() }})</h4>
                 <p>Complete all sections in one sitting · Get a full AI score report</p>
                 <div class="full-test-btn-wrapper">
