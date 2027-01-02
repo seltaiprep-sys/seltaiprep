@@ -2632,7 +2632,7 @@ document.addEventListener('DOMContentLoaded', function() {
     transform: scale(1.04); transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #index-3d-examiner-canvas {
-    width: 260px; height: 300px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+    width: 220px; height: 245px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
     background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.35), rgba(15, 23, 42, 0.98));
     border: 2.5px solid #38bdf8; box-shadow: 0 0 38px rgba(56, 189, 248, 0.45);
     transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
@@ -2641,7 +2641,8 @@ document.addEventListener('DOMContentLoaded', function() {
     max-width: 980px; margin: 6px auto 10px; padding: 14px 22px; border-radius: 20px; gap: 18px;
     transform: scale(1); border-color: rgba(56, 189, 248, 0.32); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
 }
-.seltai-ai-ask-stage.seltai-stage-compact #index-3d-examiner-canvas { width: 84px; height: 84px; border-width: 1.5px; }
+.seltai-ai-ask-stage.seltai-stage-compact #index-3d-examiner-canvas { width: 168px !important; height: 188px !important; border-width: 2px; }
+#index-3d-examiner-canvas canvas { width: 100% !important; height: 100% !important; display: block; }
 .seltai-ai-ask-stage.seltai-stage-compact .seltai-ai-speech-bubble { padding: 10px 16px; }
 .seltai-ai-ask-stage.seltai-stage-compact .seltai-ai-question-text { font-size: 14px; min-height: 24px; }
 .seltai-ai-speech-bubble {
@@ -2956,8 +2957,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     const box = document.getElementById('index-3d-examiner-canvas');
     if (box) {
         box.innerHTML = '';
-        box.style.width = '260px';
-        box.style.height = '290px';
+        
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(34, 260 / 290, 0.05, 50);
         camera.position.set(0, 0.08, 1.38);
