@@ -489,7 +489,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 24px !important;
     max-width: 860px !important;
-    margin: 20px auto 34px !important;
+    margin: 6px auto 20px !important;
     padding: 0 16px !important;
     opacity: 1 !important;
     visibility: visible !important;
@@ -542,6 +542,11 @@
 @media (max-width: 640px) {
     .sp-choice-wrap { grid-template-columns: 1fr !important; }
 }
+
+.container { padding-top: 8px !important; }
+.header { padding: 10px 0 8px !important; margin-bottom: 6px !important; }
+#module-selection { padding-top: 4px !important; margin-top: 0 !important; }
+.module-grid { margin-top: 4px !important; gap: 18px !important; }
 </style>
 <link rel="stylesheet" href="/static/css/style.css?v=1796973106">
 <link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
@@ -2732,7 +2737,7 @@ document.addEventListener('DOMContentLoaded', function() {
     100% { opacity: 1; transform: var(--asc-pos, translateY(0px)); }
 }
 .seltai-ai-ask-stage {
-    position: relative; max-width: 860px; margin: 26px auto 24px; padding: 36px 38px;
+    position: relative; max-width: 880px; margin: 6px auto 12px; padding: 18px 26px;
     border-radius: 30px; background: linear-gradient(150deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.94));
     border: 2px solid rgba(56, 189, 248, 0.55); box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65), 0 0 45px rgba(56, 189, 248, 0.25);
     display: flex; align-items: center; justify-content: center; gap: 30px; flex-wrap: wrap; text-align: left;
@@ -2745,7 +2750,7 @@ document.addEventListener('DOMContentLoaded', function() {
     transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .seltai-ai-ask-stage.seltai-stage-compact {
-    max-width: 980px; margin: 6px auto 10px; padding: 14px 22px; border-radius: 20px; gap: 18px;
+    max-width: 980px; margin: 2px auto 8px; padding: 10px 18px; border-radius: 18px; gap: 16px;
     transform: scale(1); border-color: rgba(56, 189, 248, 0.32); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
 }
 .seltai-ai-ask-stage.seltai-stage-compact #index-3d-examiner-canvas { width: 168px !important; height: 188px !important; border-width: 2px; }
