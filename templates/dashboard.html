@@ -1269,6 +1269,45 @@ html, body {
 </style>
 
 <style>#full-test-card { display: none !important; }</style>
+
+<style>
+@keyframes spCardLightFlash {
+    0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85), 0 18px 40px rgba(0,0,0,0.42); border-color: #ffffff; transform: scale(1.02); }
+    50%  { box-shadow: 0 0 36px 10px rgba(56, 189, 248, 0.65), 0 0 65px rgba(129, 140, 248, 0.45); border-color: #38bdf8; transform: translateY(-6px) scale(1.03); }
+    100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0), 0 18px 40px rgba(0,0,0,0.42); transform: scale(1); }
+}
+.sp-click-light {
+    animation: spCardLightFlash 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.dash-3d-hero-card {
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.dash-3d-hero-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 55px rgba(56, 189, 248, 0.25);
+    border-color: #38bdf8;
+}
+</style>
+<script>
+document.addEventListener('click', function(e) {
+    const lrwsCard = e.target.closest('.sp-lrws-card, .dash-3d-skill-box');
+    if (lrwsCard) {
+        lrwsCard.classList.remove('sp-click-light');
+        void lrwsCard.offsetWidth;
+        lrwsCard.classList.add('sp-click-light');
+        return;
+    }
+    const liveCard = e.target.closest('.dash-3d-hero-card');
+    if (liveCard && !e.target.closest('a, button')) {
+        liveCard.classList.remove('sp-click-light');
+        void liveCard.offsetWidth;
+        liveCard.classList.add('sp-click-light');
+        const tourBtn = document.getElementById('seltai-dash-replay-btn');
+        if (tourBtn) tourBtn.click();
+    }
+}, true);
+</script>
 </head>
 
 
