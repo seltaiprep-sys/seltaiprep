@@ -1,5 +1,51 @@
 
 (function() {
+
+    function forceRenderTask1Chart() {
+        const sec = document.getElementById('chart-section');
+        const t1 = window.task1Data || {};
+        if (!sec) return;
+        const rawImg = t1.chart_base64 || t1.chart_image_url || t1.chart_url || t1.image_url ||
+                       (t1.chart_data && (t1.chart_data.chart_base64 || t1.chart_data.image_url)) || '';
+        const cData = t1.chart_data || (t1.type ? t1 : {});
+        if (typeof window.renderChart === 'function') {
+            window.renderChart(rawImg, cData);
+            if (sec.querySelector('img, svg, table, canvas')) return;
+        }
+        if (rawImg && rawImg.length > 50) {
+            const src = (rawImg.startsWith('data:image') || rawImg.startsWith('http') || rawImg.startsWith('/'))
+                        ? rawImg : ('data:image/png;base64,' + rawImg);
+            sec.innerHTML = '<img src="' + src + '" alt="Task 1 Chart" style="max-width:100%;height:auto;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,0.45);">';
+            return;
+        }
+        if (cData && Array.isArray(cData.headers) && Array.isArray(cData.rows)) {
+            let h = '<div style="width:100%;overflow-x:auto;"><h4 style="color:#7dd3fc;margin:0 0 10px;">' + (cData.title || 'Data Table') + '</h4><table style="width:100%;border-collapse:collapse;color:#f8fafc;font-size:13.5px;"><thead><tr style="background:rgba(56,189,248,0.2);">';
+            cData.headers.forEach(col => { h += '<th style="padding:9px;border:1px solid rgba(148,163,184,0.35);text-align:left;">' + col + '</th>'; });
+            h += '</tr></thead><tbody>';
+            cData.rows.forEach(row => {
+                h += '<tr>';
+                (Array.isArray(row) ? row : Object.values(row)).forEach(cell => {
+                    h += '<td style="padding:8px;border:1px solid rgba(148,163,184,0.25);">' + cell + '</td>';
+                });
+                h += '</tr>';
+            });
+            h += '</tbody></table></div>';
+            sec.innerHTML = h;
+            return;
+        }
+        if (cData && Array.isArray(cData.stages || cData.steps)) {
+            const steps = cData.stages || cData.steps;
+            let h = '<div style="width:100%;display:grid;gap:10px;text-align:left;">';
+            steps.forEach((st, idx) => {
+                const lbl = typeof st === 'string' ? st : (st.label || st.title || st.name || ('Stage ' + (idx + 1)));
+                const desc = typeof st === 'object' ? (st.description || st.detail || '') : '';
+                h += '<div style="padding:11px 14px;border-radius:12px;background:rgba(30,41,59,0.9);border-left:4px solid #38bdf8;color:#f8fafc;"><strong>Step ' + (idx + 1) + ':</strong> ' + lbl + (desc ? '<div style="font-size:12.5px;color:#cbd5e1;margin-top:3px;">' + desc + '</div>' : '') + '</div>';
+            });
+            h += '</div>';
+            sec.innerHTML = h;
+        }
+    }
+
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.getRegistrations().then(function(regs) {
             regs.forEach(function(r) { r.unregister(); });
@@ -85,7 +131,7 @@
             const p2 = document.getElementById('task2-prompt-text');
             if (p1) p1.textContent = window.task1Data.prompt || '';
             if (p2 && window.task2Data) p2.textContent = window.task2Data.prompt || '';
-            if (typeof renderChart === 'function') {
+            forceRenderTask1Chart(); if (false && typeof renderChart === 'function') {
                 renderChart(window.task1Data.chart_base64 || window.task1Data.chart_image_url || '', window.task1Data.chart_data || {});
             }
         }
