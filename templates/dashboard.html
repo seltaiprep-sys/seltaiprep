@@ -2124,7 +2124,7 @@ function mountHumanoid3D(containerId) {
     const box = document.getElementById(containerId);
     if (!box) return;
     box.innerHTML = '';
-    const w = box.clientWidth || 160, h = box.clientHeight || 160;
+    box.style.width='260px'; box.style.height='300px'; const w = 260, h = 300;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, w / h, 0.05, 50);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });

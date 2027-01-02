@@ -2631,7 +2631,7 @@ document.addEventListener('DOMContentLoaded', function() {
     transform: scale(1.04); transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #index-3d-examiner-canvas {
-    width: 196px; height: 196px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+    width: 260px; height: 300px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
     background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.35), rgba(15, 23, 42, 0.98));
     border: 2.5px solid #38bdf8; box-shadow: 0 0 38px rgba(56, 189, 248, 0.45);
     transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
@@ -2958,7 +2958,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 50);
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         rendererRef = renderer;
-        renderer.setSize(196, 196); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        box.style.width='260px'; box.style.height='300px'; camera.aspect=260/300; camera.updateProjectionMatrix(); renderer.setSize(260, 300); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         box.appendChild(renderer.domElement);
         scene.add(new THREE.AmbientLight(0xffffff, 1.6));
