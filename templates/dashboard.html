@@ -1406,7 +1406,7 @@ document.addEventListener('click', function(e) {
                     </div>
                 </div>
                 <div class="dash-3d-btn-row">
-                    {% set ielts_locked = (not module_status.has_subscription) and (module_status.free_tests_remaining <= 0) %}<a href="{{ url_for('subscription_page', module='ielts') if ielts_locked else '/ielts-full-test' }}" class="dash-3d-primary-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">Start Full 4-Module Mock ⚡ {% if ielts_locked %}🔒{% endif %}</a>
+                    {% set ielts_locked = (not module_status.get('has_subscription', False)) and (module_status.get('free_tests_remaining', 0) <= 0) %}<a href="{{ url_for('subscription_page', module='ielts') if ielts_locked else '/ielts-full-test' }}" class="dash-3d-primary-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;">Start Full 4-Module Mock ⚡ {% if ielts_locked %}🔒{% endif %}</a>
                     <a href="/speaking" class="dash-3d-secondary-btn">Quick 1-on-1 Practice</a>
                 </div>
             </div>
@@ -1451,10 +1451,10 @@ document.addEventListener('click', function(e) {
                 {% endif %}
                 <div class="stat" style="padding:10px 16px;text-align:center;">
                     <span class="number" style="display:block;font-size:20px;font-weight:900;color:#a78bfa;">
-                        {% if module_status.has_subscription %}
+                        {% if module_status.get('has_subscription', False) %}
                             {{ module_status.tests_remaining or '∞' }}
                         {% else %}
-                            {{ module_status.free_tests_remaining if module_status.free_tests_remaining is defined else 2 }}
+                            {{ module_status.get('free_tests_remaining', 0) if module_status.get('free_tests_remaining', 0) is defined else 2 }}
                         {% endif %}
                     </span>
                     <span class="label" style="font-size:11px;color:#94a3b8;">Remaining</span>
@@ -1604,7 +1604,7 @@ document.addEventListener('click', function(e) {
                 <p>Complete all sections in one sitting · Get a full AI score report</p>
                 <div class="full-test-btn-wrapper">
                     {% if selected_module == 'ielts' %}
-                        {% set has_sub = module_status.has_subscription %}
+                        {% set has_sub = module_status.get('has_subscription', False) %}
                         {% set free_remaining = 0 %}
                         {% for mod, data in module_status.modules.items() %}
                             {% set free_remaining = free_remaining + (data.free_limit - data.free_used) %}
@@ -1616,7 +1616,7 @@ document.addEventListener('click', function(e) {
                             ⚠️ Free tests exhausted. <a href="{{ url_for('subscription_page', module=selected_module) }}">Subscribe</a> to unlock.
                         </div>
                     {% elif selected_module == 'pte' %}
-                        {% set pte_locked = (not module_status.has_subscription) and (module_status.free_tests_remaining <= 0) %}
+                        {% set pte_locked = (not module_status.get('has_subscription', False)) and (module_status.get('free_tests_remaining', 0) <= 0) %}
                         <a href="/pte/real-test" class="btn-full-test {% if pte_locked %}locked{% endif %}" id="full-test-btn">Start Mock Test with AI →</a>
                         <span class="lock-icon {% if pte_locked %}visible{% endif %}" id="lock-icon">🔒</span>
                         <div class="subscription-warning {% if pte_locked %}visible{% endif %}" id="subscription-warning">
@@ -2405,7 +2405,7 @@ mountHumanoid3D('visa-3d-officer-box');
 
     const firstLoginKey = 'seltai_first_login_tour_done_' + mod + '_' + userName;
     const sessionGreetKey = 'seltai_session_greeted_' + mod + '_' + userName;
-    const remTests = "{{ module_status.tests_remaining if module_status.has_subscription else (module_status.free_tests_remaining if module_status.free_tests_remaining is defined else 2) }}";
+    const remTests = "{{ module_status.tests_remaining if module_status.get('has_subscription', False) else (module_status.get('free_tests_remaining', 0) if module_status.get('free_tests_remaining', 0) is defined else 2) }}";
     const resumeSkill = "{{ (active_sessions[0].test_type|replace('_', ' ')|title) if (active_sessions and active_sessions|length > 0 and active_sessions[0].test_type) else '' }}";
 
     if (!localStorage.getItem(firstLoginKey)) {
