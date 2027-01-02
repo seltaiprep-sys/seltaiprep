@@ -2969,9 +2969,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
             model.traverse((c) => { if (c.isMesh && c.material && c.geometry?.attributes?.color) { c.material.vertexColors = true; c.material.needsUpdate = true; } });
             scene.add(model);
             const bbox = new THREE.Box3().setFromObject(model), size = bbox.getSize(new THREE.Vector3()), center = bbox.getCenter(new THREE.Vector3());
-            const headY = bbox.max.y - size.y * 0.25;
-            camera.position.set(center.x, headY, center.z + Math.max(size.y * 0.62, 0.55));
-            camera.lookAt(center.x, headY - size.y * 0.06, center.z);
+            model.updateMatrixWorld(true);
+            const b2 = new THREE.Box3().setFromObject(model), s2 = b2.getSize(new THREE.Vector3()), c2 = b2.getCenter(new THREE.Vector3());
+            const faceY = b2.min.y + s2.y * 0.84;
+            camera.near = 0.01; camera.far = 100; camera.updateProjectionMatrix();
+            camera.position.set(c2.x, faceY, c2.z + Math.max(s2.y * 0.42, 0.35));
+            camera.lookAt(c2.x, faceY - s2.y * 0.04, c2.z);
         });
         const clock = new THREE.Clock();
         (function animate() {
