@@ -2615,19 +2615,24 @@ window.startWritingTest = startWritingTest;
     let scale = 1.0;
     function applyChartZoom() {
         const sec = document.getElementById('chart-section');
-        const img = sec ? sec.querySelector('img') : null;
+        const target = sec ? sec.querySelector('img, svg, canvas') : null;
         const lbl = document.getElementById('t1-zoom-level');
+        const pct = Math.round(scale * 100);
         if (sec) {
-            sec.style.overflow = 'auto';
-            sec.style.maxHeight = scale > 1 ? '540px' : 'none';
+            sec.style.setProperty('overflow', 'auto', 'important');
+            sec.style.setProperty('align-items', pct > 100 ? 'flex-start' : 'center', 'important');
+            sec.style.setProperty('justify-content', pct > 100 ? 'flex-start' : 'center', 'important');
+            sec.style.setProperty('max-height', pct > 100 ? '560px' : 'none', 'important');
         }
-        if (img) {
-            img.style.transformOrigin = 'top center';
-            img.style.transition = 'transform 0.2s ease';
-            img.style.transform = 'scale(' + scale.toFixed(2) + ')';
-            img.style.cursor = scale > 1 ? 'zoom-out' : 'zoom-in';
+        if (target) {
+            target.style.setProperty('width', pct + '%', 'important');
+            target.style.setProperty('max-width', 'none', 'important');
+            target.style.setProperty('max-height', 'none', 'important');
+            target.style.setProperty('height', 'auto', 'important');
+            target.style.setProperty('transition', 'width 0.18s ease', 'important');
+            target.style.cursor = pct > 100 ? 'zoom-out' : 'zoom-in';
         }
-        if (lbl) lbl.textContent = Math.round(scale * 100) + '%';
+        if (lbl) lbl.textContent = pct + '%';
     }
     document.addEventListener('click', function(e) {
         if (e.target.closest('#t1-zoom-in')) {
@@ -2639,7 +2644,7 @@ window.startWritingTest = startWritingTest;
         } else if (e.target.closest('#t1-zoom-reset')) {
             scale = 1.0;
             applyChartZoom();
-        } else if (e.target.closest('#chart-section img')) {
+        } else if (e.target.closest('#chart-section img, #chart-section svg')) {
             scale = scale > 1.0 ? 1.0 : 1.75;
             applyChartZoom();
         }
