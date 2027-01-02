@@ -1011,14 +1011,16 @@ body {
                 const el = document.getElementById(id);
                 if (!el) return;
                 if (id === name) {
-                    if (id === 'test-screen') { el.style.display = 'block'; el.classList.remove('active'); }
-                    else el.classList.add('active');
-                } else {
-                    if (id === 'test-screen') el.style.display = 'none';
+                    el.style.setProperty('display', 'block', 'important');
+                    if (id !== 'test-screen') el.classList.add('active');
                     else el.classList.remove('active');
+                } else {
+                    el.style.setProperty('display', 'none', 'important');
+                    el.classList.remove('active');
                 }
             });
-            document.getElementById('results-screen').style.display = 'none';
+            const rs = document.getElementById('results-screen');
+            if (rs) rs.style.setProperty('display', 'none', 'important');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -2285,7 +2287,9 @@ body {
         });
 
         // ─── Init ───
-        document.addEventListener('DOMContentLoaded', function() {
+        function _bootWritingPage() {
+            if (window.__writingBooted) return;
+            window.__writingBooted = true;
             try {
                 const savedFont = localStorage.getItem('writing_font_size');
                 if (savedFont) setFontSize(savedFont);
@@ -2293,7 +2297,12 @@ body {
             applyFullTestMode();
             applyRetakeMode();
             initializeNewTest();
-        });
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', _bootWritingPage);
+        } else {
+            _bootWritingPage();
+        }
     </script>
 <script src="/static/js/sw-register.js"></script>
 <script src="/static/js/push-notifications.js"></script>
