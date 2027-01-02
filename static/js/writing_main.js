@@ -4,7 +4,7 @@
             return meta ? meta.getAttribute('content') : '';
         }
 
-        const SERVER_FULL_TEST_MODE = {{ 'true' if full_test_mode else 'false' }};
+        const SERVER_FULL_TEST_MODE = window.location.search.includes('full_test=true');
         const urlParams = new URLSearchParams(window.location.search);
         const URL_FULL_TEST = urlParams.get('full_test') === 'true';
         const RESUME_ID = urlParams.get('resume');
