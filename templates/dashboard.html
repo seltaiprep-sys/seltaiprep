@@ -1279,11 +1279,11 @@ html, body {
 .sp-click-light {
     animation: spCardLightFlash 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-.dash-3d-hero-card {
+.dash-3d-studio-card {
     cursor: pointer;
     transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
-.dash-3d-hero-card:hover {
+.dash-3d-studio-card:hover {
     transform: translateY(-4px);
     box-shadow: 0 24px 55px rgba(56, 189, 248, 0.25);
     border-color: #38bdf8;
@@ -1292,13 +1292,16 @@ html, body {
 <script>
 document.addEventListener('click', function(e) {
     const lrwsCard = e.target.closest('.sp-lrws-card, .dash-3d-skill-box');
-    if (lrwsCard) {
+    if (lrwsCard && lrwsCard.href && !lrwsCard.dataset.navigating) {
+        e.preventDefault();
+        lrwsCard.dataset.navigating = '1';
         lrwsCard.classList.remove('sp-click-light');
         void lrwsCard.offsetWidth;
         lrwsCard.classList.add('sp-click-light');
+        setTimeout(() => { window.location.href = lrwsCard.href; }, 340);
         return;
     }
-    const liveCard = e.target.closest('.dash-3d-hero-card');
+    const liveCard = e.target.closest('.dash-3d-studio-card');
     if (liveCard && !e.target.closest('a, button')) {
         liveCard.classList.remove('sp-click-light');
         void liveCard.offsetWidth;
