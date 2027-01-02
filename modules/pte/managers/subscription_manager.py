@@ -158,23 +158,9 @@ class PTESubscriptionManager:
         status = self.get_subscription_status(user_id)
 
         if status.get('has_subscription'):
-            tests_remaining = status.get('tests_remaining', 0) or 0
             plan = status.get('plan', '')
-
-            # Unlimited plans always allowed
-            if self._is_unlimited(plan, tests_remaining):
-                logger.debug(f"User {user_id} has unlimited plan ({plan})")
-                return True, None, False
-
-            if tests_remaining > 0:
-                logger.debug(
-                    f"User {user_id} has subscription ({plan}), "
-                    f"{tests_remaining} tests left"
-                )
-                return True, None, False
-
-            logger.warning(f"User {user_id} subscription active but 0 tests remaining")
-            return False, "No tests remaining. Please renew your subscription.", True
+            logger.debug(f"User {user_id} has active subscription ({plan}) - unlimited until expiry")
+            return True, None, False
 
         # Free tier
         limit = self._get_free_limit(test_type)

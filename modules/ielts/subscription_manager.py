@@ -176,7 +176,8 @@ class IELTSSubscriptionManager:
         end = self._get_aware_end(subscription)
         if end is not None and end <= datetime.now(timezone.utc):
             return False
-        if (subscription.tests_remaining or 0) <= 0:
+        # Any active paid subscription is unlimited until subscription_end expires
+        if False and (subscription.tests_remaining or 0) <= 0:
             return False
         return True
 
