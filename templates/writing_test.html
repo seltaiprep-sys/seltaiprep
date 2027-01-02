@@ -2064,10 +2064,7 @@ body {
             const t1 = document.getElementById('task1-essay').value.trim();
             const t2 = document.getElementById('task2-essay').value.trim();
 
-            if (!isAutoSubmitting && !t1 && !t2) {
-                alert('⚠️ Both tasks are empty.');
-                return;
-            }
+            // Allow submitting even with 0 words
 
             isSubmitting = true;
             clearInterval(timerInterval);
@@ -2686,9 +2683,10 @@ window.startWritingTest = startWritingTest;
         } else if (oc.includes('closeSubmitModal')) {
             e.preventDefault();
             if (typeof closeSubmitModal === 'function') closeSubmitModal();
-        } else if (oc.includes('submitWritingTest')) {
+        } else if (oc.includes('confirmSubmit') || oc.includes('submitWritingTest') || oc.includes('submitTest') || label.includes('Submit Now') || label.includes('Confirm Submit')) {
             e.preventDefault();
-            if (typeof submitWritingTest === 'function') submitWritingTest();
+            if (typeof confirmSubmit === 'function') confirmSubmit();
+            else if (typeof submitTest === 'function') submitTest();
         }
     });
 })();
