@@ -59,56 +59,57 @@
             margin-right: 10px;
         }
         .module-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 24px;
-            max-width: 900px;
-            margin: 0 auto;
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 22px !important;
+            max-width: 980px !important;
+            margin: 8px auto 20px !important;
+            padding: 0 12px !important;
+            align-items: stretch !important;
         }
         .module-card {
-            background: rgba(255,255,255,0.12);
-            backdrop-filter: blur(12px);
-            border-radius: 20px;
-            padding: 30px 25px 25px;
-            color: white;
-            cursor: pointer;
-            transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
-            border: 2px solid rgba(255,255,255,0.15);
-            text-decoration: none;
-            display: block;
-            text-align: center;
+            background: linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(30, 27, 75, 0.88)) !important;
+            backdrop-filter: blur(16px) !important;
+            border-radius: 22px !important;
+            padding: 24px 20px 22px !important;
+            color: #ffffff !important;
+            cursor: pointer !important;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+            border: 1.5px solid rgba(129, 140, 248, 0.32) !important;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42) !important;
+            text-decoration: none !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            text-align: center !important;
+            min-height: 245px !important;
         }
         .module-card:hover {
-            transform: translateY(-8px) scale(1.02);
-            box-shadow: 0 20px 50px rgba(0,0,0,0.25);
-            background: rgba(255,255,255,0.20);
-            border-color: rgba(255,255,255,0.35);
+            transform: translateY(-6px) !important;
+            box-shadow: 0 24px 55px rgba(56, 189, 248, 0.25) !important;
+            border-color: #38bdf8 !important;
         }
-        .module-card .icon {
-            font-size: 3.5em;
-            display: block;
-            margin-bottom: 12px;
+        .sp-mod-icon {
+            width: 58px; height: 58px; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; margin-bottom: 12px;
+            background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
         }
-        .module-card h3 {
-            font-size: 1.8em;
-            font-weight: 700;
-            margin-bottom: 6px;
+        .sp-mod-title { font-size: 19px; font-weight: 900; color: #ffffff; margin-bottom: 4px; letter-spacing: -0.2px; }
+        .sp-mod-sub { font-size: 12.5px; color: #cbd5e1; line-height: 1.45; margin-bottom: 12px; }
+        .sp-mod-pill {
+            display: inline-block; padding: 4px 12px; border-radius: 999px;
+            font-size: 11px; font-weight: 800; letter-spacing: 0.4px; margin-bottom: 14px;
         }
-        .module-card p {
-            font-size: 0.95em;
-            opacity: 0.9;
-            margin-bottom: 10px;
-            line-height: 1.4;
+        .sp-mod-cta {
+            width: 100%; padding: 10px 14px; border-radius: 12px;
+            font-size: 13px; font-weight: 800; color: #ffffff;
+            background: linear-gradient(90deg, #2563eb, #0ea5e9);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
         }
-        .module-card .module-tag {
-            display: inline-block;
-            background: rgba(255,255,255,0.2);
-            padding: 4px 16px;
-            border-radius: 30px;
-            font-size: 0.75em;
-            font-weight: 600;
-            letter-spacing: 0.3px;
-            text-transform: uppercase;
+        @media (max-width: 820px) {
+            .module-grid { grid-template-columns: 1fr !important; max-width: 440px !important; }
         }
         .module-card .arrow {
             display: inline-block;
@@ -1395,32 +1396,33 @@ body {
         <div id="module-selection" class="slide-up">
             <div class="module-grid">
                 <div class="module-card" data-module="ielts" onclick="seltaiOpenAuth('ielts')">
-                    <div style="font-size:32px;">🎓</div>
-                    <div style="font-size:12.5px;font-weight:700;color:#cbd5e1;margin-top:4px;">AI Readiness Score:<br><strong style="color:#ffffff;font-size:14px;">IELTS Band</strong></div>
-                    <div style="margin:10px auto;width:82px;height:82px;border-radius:50%;background:conic-gradient(#38bdf8 0% 85%, rgba(255,255,255,0.12) 85% 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 22px rgba(56,189,248,0.35);">
-                        <div style="width:64px;height:64px;border-radius:50%;background:#0f172a;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;color:#ffffff;">8.5</div>
+                    <div>
+                        <div class="sp-mod-icon" style="margin:0 auto 12px;background:rgba(56,189,248,0.16);border-color:rgba(56,189,248,0.45);">🎓</div>
+                        <div class="sp-mod-title">IELTS Academic &amp; GT</div>
+                        <div class="sp-mod-sub">Listening, Reading, Writing &amp; 3D AI Speaking Examiner</div>
+                        <span class="sp-mod-pill" style="background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);">TARGET BAND 8.5+</span>
                     </div>
-                    <div style="font-size:12px;font-weight:800;color:#38bdf8;">Target Matched 🎯 →</div>
+                    <div class="sp-mod-cta">Start IELTS Practice →</div>
                 </div>
 
                 <div class="module-card" data-module="pte" onclick="seltaiOpenAuth('pte')">
-                    <div style="font-size:32px;">🎙️</div>
-                    <div style="font-size:12.5px;font-weight:700;color:#cbd5e1;margin-top:4px;">PTE Academic:</div>
-                    <div style="font-size:32px;font-weight:900;color:#ffffff;margin:6px 0;">79+</div>
-                    <div style="height:8px;background:rgba(255,255,255,0.1);border-radius:999px;overflow:hidden;margin:6px 0 12px;">
-                        <div style="width:84%;height:100%;background:linear-gradient(90deg,#818cf8,#38bdf8);border-radius:999px;"></div>
+                    <div>
+                        <div class="sp-mod-icon" style="margin:0 auto 12px;background:rgba(129,140,248,0.18);border-color:rgba(129,140,248,0.45);">🎙️</div>
+                        <div class="sp-mod-title">PTE Academic AI</div>
+                        <div class="sp-mod-sub">Real-Time Speech Scoring, Read Aloud, Describe Image &amp; Mock Tests</div>
+                        <span class="sp-mod-pill" style="background:rgba(129,140,248,0.18);color:#c7d2fe;border:1px solid rgba(129,140,248,0.35);">TARGET SCORE 79+</span>
                     </div>
-                    <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(167,139,250,0.35);border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:700;color:#ddd6fe;">View 3D Evaluation →</div>
+                    <div class="sp-mod-cta" style="background:linear-gradient(90deg,#4f46e5,#7c3aed);">Start PTE Practice →</div>
                 </div>
 
                 <div class="module-card" data-module="ukvi" onclick="seltaiOpenAuth('ukvi')">
-                    <div><span style="font-size:34px;">🌍</span><span style="font-size:9.5px;font-weight:800;color:#6ee7b7;display:block;">UK · USA · AUS · CAN</span></div>
-                    <div style="font-size:13px;font-weight:800;color:#ffffff;margin-top:6px;">Global Student Visa Simulation</div>
-                    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0;">
-                        <div style="text-align:left;"><div style="font-size:26px;font-weight:900;color:#34d399;line-height:1;">94%</div><div style="font-size:10.5px;color:#cbd5e1;">Approval Readiness</div></div>
-                        <span style="background:rgba(52,211,153,0.18);border:1px solid #34d399;color:#a7f3d0;padding:5px 8px;border-radius:8px;font-size:10.5px;font-weight:900;">VISA ✓</span>
+                    <div>
+                        <div class="sp-mod-icon" style="margin:0 auto 12px;background:rgba(52,211,153,0.16);border-color:rgba(52,211,153,0.45);">🛂</div>
+                        <div class="sp-mod-title">Global Student Visa</div>
+                        <div class="sp-mod-sub">3D Embassy Visa Officer Simulation for UK, USA, Australia &amp; Canada</div>
+                        <span class="sp-mod-pill" style="background:rgba(52,211,153,0.16);color:#6ee7b7;border:1px solid rgba(52,211,153,0.35);">94% CREDIBILITY PREP</span>
                     </div>
-                    <div style="font-size:12px;font-weight:800;color:#34d399;">Start Visa Mock →</div>
+                    <div class="sp-mod-cta" style="background:linear-gradient(90deg,#059669,#0d9488);">Start Visa Interview →</div>
                 </div>
             </div>
         </div>
