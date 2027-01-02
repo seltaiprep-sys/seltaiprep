@@ -2192,6 +2192,14 @@ body {
             document.getElementById('task1-score').textContent = userTask1;
             document.getElementById('task2-score').textContent = userTask2;
 
+            if (typeof window.playSeltai5SecReveal === 'function') {
+                const rs = document.getElementById('results-screen');
+                if (rs) rs.style.setProperty('display', 'none', 'important');
+                window.playSeltai5SecReveal(userOverall, 'IELTS Writing Band Score', function() {
+                    if (rs) rs.style.setProperty('display', 'block', 'important');
+                });
+            }
+
             let h = '';
             if (r.feedback) h += '<div style="margin-bottom:15px;"><strong>💬 Feedback:</strong><br>' + escapeHtml(r.feedback) + '</div>';
             if (r.task1_feedback) h += '<div style="margin-bottom:10px;"><strong>📊 Task 1:</strong> ' + escapeHtml(r.task1_feedback) + '</div>';
