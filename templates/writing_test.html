@@ -2173,8 +2173,13 @@ body {
 
         // ─── Results display ───
         function displayResults(r) {
-            document.getElementById('test-screen').style.display = 'none';
-            document.getElementById('results-screen').style.display = 'block';
+            const _ov = document.getElementById('sp-writing-submitting-overlay');
+            if (_ov) { _ov.classList.remove('active'); _ov.remove(); }
+            isSubmitting = false;
+            const ts = document.getElementById('test-screen');
+            const rs = document.getElementById('results-screen');
+            if (ts) ts.style.setProperty('display', 'none', 'important');
+            if (rs) rs.style.setProperty('display', 'block', 'important');
 
             const upgraded1IsModel = (typeof r.upgraded1 === 'object' && r.upgraded1 !== null && (r.upgraded1.is_model_essay === true || r.upgraded1.short_response === true));
             const upgraded2IsModel = (typeof r.upgraded2 === 'object' && r.upgraded2 !== null && (r.upgraded2.is_model_essay === true || r.upgraded2.short_response === true));
