@@ -1166,9 +1166,15 @@ body {
         // ─── Pagination ───
         function showPage(n) {
             currentPage = n;
-            document.querySelectorAll('.page-container').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.page-container').forEach(el => {
+                el.classList.remove('active');
+                el.style.setProperty('display', 'none', 'important');
+            });
             const target = document.getElementById('page-' + n);
-            if (target) target.classList.add('active');
+            if (target) {
+                target.classList.add('active');
+                target.style.setProperty('display', 'block', 'important');
+            }
 
             const step1 = document.getElementById('step-1');
             const step2 = document.getElementById('step-2');
@@ -2660,6 +2666,31 @@ window.startWritingTest = startWritingTest;
             applyChartZoom();
         }
     }, { passive: false });
+})();
+
+(function() {
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('button, .step');
+        if (!btn) return;
+        const oc = btn.getAttribute('onclick') || '';
+        const label = (btn.textContent || '').trim();
+        if (oc.includes('nextPage') || label.includes('Next: Task 2') || btn.id === 'step-2') {
+            e.preventDefault();
+            if (typeof showPage === 'function') showPage(2);
+        } else if (oc.includes('prevPage') || label.includes('Back to Task 1') || btn.id === 'step-1') {
+            e.preventDefault();
+            if (typeof showPage === 'function') showPage(1);
+        } else if (oc.includes('openSubmitModal') || label.includes('Submit Writing')) {
+            e.preventDefault();
+            if (typeof openSubmitModal === 'function') openSubmitModal();
+        } else if (oc.includes('closeSubmitModal')) {
+            e.preventDefault();
+            if (typeof closeSubmitModal === 'function') closeSubmitModal();
+        } else if (oc.includes('submitWritingTest')) {
+            e.preventDefault();
+            if (typeof submitWritingTest === 'function') submitWritingTest();
+        }
+    });
 })();
 </script>
 </body>
