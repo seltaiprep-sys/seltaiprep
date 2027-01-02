@@ -42,7 +42,7 @@
             {% endif %}
         {% endwith %}
         <form method="POST">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <main id="main-content">
         <div class="module-grid">
                 <div class="module-card">

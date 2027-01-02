@@ -64,7 +64,7 @@
         <div class="card">
             <h2>➕ Create New Partner</h2>
             <form method="POST" action="{{ url_for('admin_ukvi_b2b_create_partner') }}">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                 <div class="grid-2">
                     <div class="form-group">
@@ -114,7 +114,7 @@
                         <td>{{ p.created_at.strftime('%Y-%m-%d') if p.created_at else '-' }}</td>
                         <td>
                             <form method="POST" action="{{ url_for('admin_ukvi_b2b_verify_purchase', purchase_id=p.id) }}" style="display: inline;">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                 <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                                 <button type="submit" class="btn btn-success btn-sm">✅ Verify</button>
                             </form>
@@ -163,13 +163,13 @@
                         <td>
                             {% if not p.is_admin_approved %}
                             <form method="POST" action="{{ url_for('admin_ukvi_b2b_approve_partner', partner_id=p.id) }}" style="display: inline;">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                 <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                                 <button type="submit" class="btn btn-success btn-sm">✅ Approve</button>
                             </form>
                             {% endif %}
                             <form method="POST" action="{{ url_for('admin_ukvi_b2b_add_credits', partner_id=p.id) }}" style="display: inline;">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                 <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                                 <input type="number" name="amount" placeholder="+/-" style="width: 60px; padding: 4px; font-size: 12px;">
                                 <button type="submit" class="btn btn-primary btn-sm">Adjust</button>

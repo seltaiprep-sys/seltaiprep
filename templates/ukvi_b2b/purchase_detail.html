@@ -69,7 +69,7 @@
     </div>
 
     <form method="POST" action="{{ url_for('ukvi_b2b_submit_proof', purchase_id=purchase.id) }}" enctype="multipart/form-data">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
         <div class="form-group">
             <label>Transaction ID / Reference Number *</label>

@@ -201,7 +201,7 @@
         </p>
 
         <form method="POST" action="{{ url_for('admin_full_test_bank_generate') }}" class="generate-form">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 
             <label>
@@ -318,7 +318,7 @@
                             <form method="POST"
                                   action="{{ url_for('admin_full_test_bank_backfill_audio', variant_id=v.id) }}"
                                   style="display:inline;">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                 <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                                 <button type="submit" class="action-btn backfill"
                                         title="Generate missing audio without regenerating scripts">
@@ -334,7 +334,7 @@
                               action="{{ url_for('admin_full_test_bank_delete', bank_id=v.id) }}"
                               style="display:inline;"
                               onsubmit="return confirm('Delete variant #{{ v.id }}? This cannot be undone.');">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
                             <button type="submit" class="action-btn delete">🗑️ Delete</button>
                         </form>

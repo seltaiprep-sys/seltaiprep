@@ -335,7 +335,7 @@
               class="gen-form"
               id="gen-form">
             {# NOTE: यदि Flask-WTF / CSRFProtect प्रयोग गर्नुहुन्छ भने तलको line बदल्नुहोस्:
-               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                र server तर्फ 'csrf_token' key expect गर्नुहोस् (underscore बिना). #}
             <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 

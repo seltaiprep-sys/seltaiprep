@@ -552,7 +552,7 @@ textarea.form-control {
     </div>
 
     <form method="POST" action="{{ url_for('ukvi_b2b_add_student') }}" id="add-student-form">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 
         

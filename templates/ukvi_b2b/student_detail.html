@@ -131,7 +131,7 @@
     </div>
     
     <form method="POST" action="{{ url_for('ukvi_b2b_reset_student_password', student_id=student.id) }}" style="margin-top: 15px;">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
         <label style="display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; color: #4b5563;">
             🔄 Reset Password
@@ -160,7 +160,7 @@
         Need to move the interview time? Update the schedule below — the student's existing Portal link &amp; password stay unchanged.
     </p>
     <form method="POST" action="{{ url_for('ukvi_b2b_reschedule_student', student_id=student.id) }}">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;">
             <div>
@@ -230,7 +230,7 @@
 
     <form method="POST" action="{{ url_for('ukvi_b2b_new_test_attempt', student_id=student.id) }}"
           onsubmit="return confirm('Schedule new test? 1 credit will be deducted.')">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
@@ -396,14 +396,14 @@
     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <form method="POST" action="{{ url_for('ukvi_b2b_regenerate_link', student_id=student.id) }}"
               onsubmit="return confirm('Regenerate the link? Old link will stop working.')">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
             <button class="btn btn-warning btn-sm">🔄 Regenerate Link</button>
         </form>
         {% if not student.test_completed_at %}
         <form method="POST" action="{{ url_for('ukvi_b2b_cancel_student', student_id=student.id) }}"
               onsubmit="return confirm('Cancel this student? 1 credit will be refunded.')">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
             <button class="btn btn-danger btn-sm">❌ Cancel & Refund</button>
         </form>

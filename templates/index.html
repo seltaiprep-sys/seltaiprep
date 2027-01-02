@@ -1372,7 +1372,7 @@ body {
 
             
             <form class="auth-form active" id="login-form" method="POST" action="{{ url_for('login') }}" novalidate>
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <input type="hidden" name="module" id="login-module-input" value="ielts">
                 <a id="google-login-btn" href="/login/google?module={{ module|default('ielts') }}" onclick="var m=(document.getElementById('login-module-input')||{}).value||'ielts';this.href='/login/google?module='+encodeURIComponent(m);" class="btn btn-google">
                     <i class="fab fa-google"></i> Sign in with Google
@@ -1402,7 +1402,7 @@ body {
 
             
             <form class="auth-form" id="register-form" method="POST" novalidate>
-<input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else session.get('_csrf_token', '') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <input type="hidden" name="module" id="register-module-input" value="ielts">
 
                 
