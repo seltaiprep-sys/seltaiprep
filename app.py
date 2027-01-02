@@ -8276,10 +8276,11 @@ def start_writing():
 
         incomplete_count, reached_limit = check_resume_limit(user_id, test_type='writing', module=module)
         if reached_limit:
-            return jsonify({
-                'error': f'You have {incomplete_count} incomplete writing tests. Max 5 allowed.',
-                'redirect_to': '/saved-tests'
-            }), 400
+            # Auto-prune oldest incomplete writing sessions so new generation is never blocked
+            stale = TestSession.query.filter_by(user_id=user_id, test_type='writing', status='in_progress').order_by(TestSession.start_time.asc()).all()
+            for old_s in stale[:max(1, len(stale) - 2)]:
+                db.session.delete(old_s)
+            db.session.commit()
         if module != 'ielts':
             return jsonify({'error': 'Writing route only available for IELTS module'}), 400
 
@@ -8324,13 +8325,11 @@ def start_writing():
                     'message': 'Another user is generating this test. Please retry.',
                     'retry_after': 3,
                 }), 202
-            if source == 'exhausted':
-                return jsonify({
-                    'success': False,
-                    'source': 'exhausted',
-                    'error': 'Test pool is currently full. Please try again shortly.'
-                }), 503
-            if source == 'failed' or not result:
+            if source in ('exhausted', 'failed') or not result:
+                logger.info(f"⚡ [writing/start] Pool returned {source}; falling back to direct AI generation for user {user_id}")
+                result = _gen()
+                source = 'on_demand_fallback'
+            if not result:
                 return jsonify({
                     'success': False,
                     'source': 'failed',
