@@ -310,7 +310,7 @@ if REDIS_AVAILABLE:
     app.config['SESSION_TYPE'] = 'redis'
     app.config['SESSION_REDIS'] = redis_client
     app.config['SESSION_PERMANENT'] = True
-    app.config['SESSION_USE_SIGNER'] = True
+    app.config['SESSION_USE_SIGNER'] = False
     app.config['SESSION_KEY_PREFIX'] = 'ielts_session:'
     app.config['SESSION_REFRESH_EACH_REQUEST'] = True
     logger.info(" Session → Redis")
