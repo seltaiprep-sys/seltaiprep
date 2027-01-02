@@ -1684,9 +1684,13 @@ body {
         function renderTestData() {
             if (!task1Data) task1Data = { prompt: 'Task 1 prompt not available', chart_base64: '', chart_data: {} };
             if (!task2Data) task2Data = { prompt: 'Task 2 prompt not available' };
-            document.getElementById('task1-prompt-text').textContent = getPrompt(task1Data) || 'Task 1 prompt not available';
-            document.getElementById('task2-prompt-text').textContent = getPrompt(task2Data) || 'Task 2 prompt not available';
-            renderChart(task1Data.chart_base64 || task1Data.chart_image_url || '', task1Data.chart_data || {});
+            const p1 = getPrompt(task1Data) || task1Data.question || task1Data.text || 'Summarise the information by selecting and reporting the main features.';
+            const p2 = getPrompt(task2Data) || task2Data.question || task2Data.text || 'Write an essay on the given topic.';
+            document.getElementById('task1-prompt-text').textContent = p1;
+            document.getElementById('task2-prompt-text').textContent = p2;
+            const imgSrc = task1Data.chart_base64 || task1Data.chart_image_url || task1Data.chart_url || task1Data.image_url || (task1Data.chart_data && (task1Data.chart_data.chart_base64 || task1Data.chart_data.image_url)) || '';
+            const cData = task1Data.chart_data || (task1Data.type ? task1Data : {});
+            renderChart(imgSrc, cData);
         }
 
         // ─── Draft management ───
@@ -2292,7 +2296,8 @@ body {
         });
     </script>
 <script src="/static/js/sw-register.js"></script>
-<script src="/static/js/push-notifications.js">
+<script src="/static/js/push-notifications.js"></script>
+<script>
         // ═══════════════════════════════════════════════════
         // FULLSCREEN CHART VIEWER
         // ═══════════════════════════════════════════════════
