@@ -1986,7 +1986,11 @@ body {
         function startWritingTest() {
             if (testStarted) return;
             testStarted = true;
-            showScreen('test-screen');
+            const rs = document.getElementById('ready-screen');
+            const ts = document.getElementById('test-screen');
+            if (rs) rs.style.setProperty('display', 'none', 'important');
+            if (ts) ts.style.setProperty('display', 'block', 'important');
+            if (typeof showScreen === 'function') showScreen('test-screen');
             renderTestData();
 
             const t1Essay = window.__resumeTask1Essay || '';
@@ -2591,6 +2595,18 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 })();
+
+document.addEventListener('DOMContentLoaded', function() {
+    const startBtn = document.getElementById('btn-start-writing');
+    if (startBtn) {
+        startBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (typeof window.startWritingTest === 'function') window.startWritingTest();
+            else if (typeof startWritingTest === 'function') startWritingTest();
+        });
+    }
+});
+window.startWritingTest = startWritingTest;
 </script>
 </body>
 
