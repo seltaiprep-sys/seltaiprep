@@ -1856,6 +1856,8 @@ body {
         async function initializeNewTest() {
             showScreen('preparing-screen');
             startPrepTimer();
+            const _pm = document.getElementById('prep-message');
+            if (_pm) _pm.textContent = '🤖 Generating fresh IELTS Task 1 visual chart & Task 2 essay topic with AI...';
 
             try {
                 const forceNew = document.getElementById('force-new-check').checked;
