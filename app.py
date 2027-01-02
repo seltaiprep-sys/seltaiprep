@@ -7608,12 +7608,9 @@ def start_listening():
                 generate_fn=_gen,
             )
             if source == 'waiting':
-                return jsonify({
-                    'success': False,
-                    'source': 'waiting',
-                    'message': 'Another user is generating this test. Please retry.',
-                    'retry_after': 3,
-                }), 202
+                logger.info(f"⚡ [writing/start] Pool waiting; generating Writing test directly for user {user_id}")
+                result = _gen()
+                source = 'on_demand_direct'
             if source == 'exhausted':
                 return jsonify({
                     'success': False,
