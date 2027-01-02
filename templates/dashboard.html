@@ -2155,11 +2155,20 @@ function mountHumanoid3D(containerId) {
         const size = bbox.getSize(new THREE.Vector3());
         const center = bbox.getCenter(new THREE.Vector3());
         model.updateMatrixWorld(true);
-            const b2 = new THREE.Box3().setFromObject(model), s2 = b2.getSize(new THREE.Vector3()), c2 = b2.getCenter(new THREE.Vector3());
-            const faceY = b2.min.y + s2.y * 0.84;
-            camera.near = 0.01; camera.far = 100; camera.updateProjectionMatrix();
-            camera.position.set(c2.x, faceY, c2.z + Math.max(s2.y * 0.42, 0.35));
-            camera.lookAt(c2.x, faceY - s2.y * 0.04, c2.z);
+            const b0 = new THREE.Box3().setFromObject(model), s0 = b0.getSize(new THREE.Vector3()), c0 = b0.getCenter(new THREE.Vector3());
+            const normScale = 1.75 / Math.max(s0.y, 0.001);
+            model.scale.multiplyScalar(normScale);
+            model.position.set(-c0.x * normScale, -b0.min.y * normScale, -c0.z * normScale);
+            model.updateMatrixWorld(true);
+            let targetPos = new THREE.Vector3(0, 1.52, 0);
+            model.traverse((obj) => {
+                if (obj.isBone && /head/i.test(obj.name) && !/top|end/i.test(obj.name)) {
+                    obj.getWorldPosition(targetPos);
+                }
+            });
+            camera.fov = 34; camera.near = 0.01; camera.far = 100; camera.updateProjectionMatrix();
+            camera.position.set(targetPos.x, targetPos.y + 0.02, targetPos.z + 0.58);
+            camera.lookAt(targetPos.x, targetPos.y - 0.02, targetPos.z);
     });
 
     const clock = new THREE.Clock();
