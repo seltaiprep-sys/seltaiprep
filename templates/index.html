@@ -467,6 +467,19 @@
     gap: 10px !important;
 }
 
+#seltai-dual-auth-cards {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 22px !important;
+    max-width: 860px !important;
+    margin: 18px auto 30px !important;
+    padding: 0 16px !important;
+    position: relative !important;
+    z-index: 80 !important;
+}
+#seltai-dual-auth-cards[style*="display: none"] {
+    display: none !important;
+}
 @media (max-width: 640px) {
     #seltai-dual-auth-cards { grid-template-columns: 1fr !important; }
 }
@@ -2820,7 +2833,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
             cardsRevealed = true;
 
             const authBox = document.getElementById('auth-container');
-            const backdrop = document.getElementById('seltai-auth-backdrop');
+            openAuthModalAfterSpeech(mod); const backdrop = document.getElementById('seltai-auth-backdrop');
             const dualWrap = document.getElementById('seltai-dual-auth-cards');
             if (authBox) { authBox.classList.remove('seltai-auth-open'); authBox.style.display = 'none'; }
             if (backdrop) backdrop.style.display = 'none';
