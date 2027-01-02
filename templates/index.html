@@ -483,6 +483,65 @@
 @media (max-width: 640px) {
     #seltai-dual-auth-cards { grid-template-columns: 1fr !important; }
 }
+
+.sp-choice-wrap {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+    max-width: 860px !important;
+    margin: 20px auto 34px !important;
+    padding: 0 16px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+.sp-choice-bar {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: #0f172a !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 14px !important;
+    padding: 12px 18px !important;
+    color: #f8fafc !important;
+}
+.sp-card-google {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-decoration: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 2.5px solid #38bdf8 !important;
+    border-radius: 24px !important;
+    padding: 30px 24px !important;
+    text-align: center !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5) !important;
+    opacity: 1 !important;
+    transition: transform 0.2s ease !important;
+}
+.sp-card-google:hover { transform: translateY(-4px) !important; }
+.sp-card-email {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    background: linear-gradient(155deg, #0f172a 0%, #1e1b4b 100%) !important;
+    color: #ffffff !important;
+    border: 2.5px solid #a78bfa !important;
+    border-radius: 24px !important;
+    padding: 30px 24px !important;
+    text-align: center !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55) !important;
+    opacity: 1 !important;
+    transition: transform 0.2s ease !important;
+}
+.sp-card-email:hover { transform: translateY(-4px) !important; }
+@media (max-width: 640px) {
+    .sp-choice-wrap { grid-template-columns: 1fr !important; }
+}
 </style>
 <link rel="stylesheet" href="/static/css/style.css?v=1796973106">
 <link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
@@ -2911,27 +2970,28 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
             dualWrap.id = 'seltai-dual-auth-cards';
             stage.parentNode.insertBefore(dualWrap, stage.nextSibling);
         }
-        dualWrap.style.cssText = 'max-width:860px;margin:18px auto 32px;display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:0 16px;position:relative;z-index:60;';
+        dualWrap.className = 'sp-choice-wrap';
+        dualWrap.style.display = 'grid';
         dualWrap.innerHTML =
-            '<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.35);border-radius:14px;padding:10px 16px;">' +
-                '<span style="color:#e2e8f0;font-size:13.5px;font-weight:800;">Selected Module: <span style="color:#38bdf8;text-transform:uppercase;">' + mod + '</span></span>' +
-                '<button type="button" id="seltai-change-mod-btn" style="background:rgba(56,189,248,0.16);border:1px solid #38bdf8;color:#bae6fd;padding:6px 14px;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer;">← Change Module</button>' +
+            '<div class="sp-choice-bar">' +
+                '<span style="font-size:14px;font-weight:800;">Selected Module: <span style="color:#38bdf8;text-transform:uppercase;">' + mod + '</span></span>' +
+                '<button type="button" id="seltai-change-mod-btn" style="background:#1e293b;border:1.5px solid #38bdf8;color:#bae6fd;padding:7px 15px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;">← Change Module</button>' +
             '</div>' +
-            '<a href="/login/google?module=' + encodeURIComponent(mod) + '" style="text-decoration:none;background:linear-gradient(155deg,rgba(255,255,255,0.98),rgba(241,245,249,0.95));border:2px solid #38bdf8;border-radius:24px;padding:28px 24px;text-align:center;box-shadow:0 22px 55px rgba(0,0,0,0.45);transition:transform 0.25s ease;display:block;animation:seltaiCardPopIn 0.55s ease forwards;">' +
-                '<div style="width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:#ffffff;box-shadow:0 8px 22px rgba(15,23,42,0.14);display:flex;align-items:center;justify-content:center;">' +
+            '<a href="/login/google?module=' + encodeURIComponent(mod) + '" class="sp-card-google">' +
+                '<div style="width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:#f8fafc;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;">' +
                     '<svg width="34" height="34" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>' +
                 '</div>' +
-                '<div style="font-size:19px;font-weight:900;color:#0f172a;margin-bottom:6px;">Continue with Google</div>' +
-                '<div style="font-size:13px;color:#475569;margin-bottom:14px;">१ क्लिकमा सिधै ' + mod.toUpperCase() + ' खाता खोल्नुहोस्</div>' +
-                '<span style="display:inline-block;padding:9px 20px;border-radius:12px;background:linear-gradient(90deg,#2563eb,#0ea5e9);color:#ffffff;font-size:13px;font-weight:800;">Google बाट प्रवेश गर्नुहोस् →</span>' +
+                '<div style="font-size:20px;font-weight:900;color:#0f172a;margin-bottom:6px;">Continue with Google</div>' +
+                '<div style="font-size:13.5px;color:#475569;margin-bottom:16px;">१ क्लिकमा सिधै ' + mod.toUpperCase() + ' खाता खोल्नुहोस्</div>' +
+                '<span style="display:inline-block;padding:10px 22px;border-radius:12px;background:#2563eb;color:#ffffff;font-size:13.5px;font-weight:800;">Google बाट प्रवेश गर्नुहोस् →</span>' +
             '</a>' +
-            '<div id="seltai-email-choice-card" style="cursor:pointer;background:linear-gradient(155deg,rgba(15,23,42,0.96),rgba(30,27,75,0.94));border:2px solid #a78bfa;border-radius:24px;padding:28px 24px;text-align:center;box-shadow:0 22px 55px rgba(0,0,0,0.55);animation:seltaiCardPopIn 0.65s ease forwards;">' +
+            '<div id="seltai-email-choice-card" class="sp-card-email">' +
                 '<div style="width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:rgba(167,139,250,0.2);border:1.5px solid #a78bfa;display:flex;align-items:center;justify-content:center;font-size:30px;">📧</div>' +
-                '<div style="font-size:19px;font-weight:900;color:#ffffff;margin-bottom:6px;">Register / Sign In with Gmail</div>' +
-                '<div style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">नयाँ खाता दर्ता (New &amp; Confirm Password) वा Sign In</div>' +
-                '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
-                    '<button type="button" id="seltai-pick-register" style="padding:9px 18px;border-radius:12px;border:none;background:linear-gradient(90deg,#10b981,#0ea5e9);color:#ffffff;font-size:13px;font-weight:800;cursor:pointer;">✨ Register</button>' +
-                    '<button type="button" id="seltai-pick-signin" style="padding:9px 18px;border-radius:12px;border:1.5px solid #818cf8;background:rgba(99,102,241,0.22);color:#ffffff;font-size:13px;font-weight:800;cursor:pointer;">🔑 Sign In</button>' +
+                '<div style="font-size:20px;font-weight:900;color:#ffffff;margin-bottom:6px;">Register / Sign In with Gmail</div>' +
+                '<div style="font-size:13.5px;color:#cbd5e1;margin-bottom:16px;">नयाँ खाता दर्ता वा पासवर्डबाट Sign In</div>' +
+                '<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">' +
+                    '<button type="button" id="seltai-pick-register" style="padding:10px 20px;border-radius:12px;border:none;background:#10b981;color:#ffffff;font-size:13.5px;font-weight:800;cursor:pointer;">✨ Register</button>' +
+                    '<button type="button" id="seltai-pick-signin" style="padding:10px 20px;border-radius:12px;border:1.5px solid #818cf8;background:#312e81;color:#ffffff;font-size:13.5px;font-weight:800;cursor:pointer;">🔑 Sign In</button>' +
                 '</div>' +
             '</div>';
 
