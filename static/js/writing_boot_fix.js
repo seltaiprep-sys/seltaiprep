@@ -62,4 +62,34 @@
             if (pm) pm.textContent = '⚠️ Error loading test: ' + err.message;
         }
     }, 2500);
+
+    // Direct CSP-safe handler for "Start Writing Test" button
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('#btn-start-writing, .btn-start-test');
+        if (!btn) return;
+        e.preventDefault();
+        if (typeof window.startWritingTest === 'function') {
+            window.startWritingTest();
+            return;
+        }
+        const rs = document.getElementById('ready-screen');
+        const ts = document.getElementById('test-screen');
+        const ps = document.getElementById('preparing-screen');
+        if (ps) ps.style.setProperty('display', 'none', 'important');
+        if (rs) rs.style.setProperty('display', 'none', 'important');
+        if (ts) ts.style.setProperty('display', 'block', 'important');
+        if (typeof renderTestData === 'function') {
+            renderTestData();
+        } else if (window.task1Data) {
+            const p1 = document.getElementById('task1-prompt-text');
+            const p2 = document.getElementById('task2-prompt-text');
+            if (p1) p1.textContent = window.task1Data.prompt || '';
+            if (p2 && window.task2Data) p2.textContent = window.task2Data.prompt || '';
+            if (typeof renderChart === 'function') {
+                renderChart(window.task1Data.chart_base64 || window.task1Data.chart_image_url || '', window.task1Data.chart_data || {});
+            }
+        }
+        if (typeof showPage === 'function') showPage(1);
+        if (typeof startTimer === 'function') startTimer();
+    }, true);
 })();
