@@ -1860,9 +1860,9 @@ body {
             if (_pm) _pm.textContent = '🤖 Generating fresh IELTS Task 1 visual chart & Task 2 essay topic with AI...';
 
             try {
-                const forceNew = document.getElementById('force-new-check').checked;
-                const autoGenerate = document.getElementById('auto-gen-check').checked;
-                const preserveUserEssay = document.getElementById('preserve-essay-check').checked;
+                const forceNew = !!document.getElementById('force-new-check')?.checked;
+                const autoGenerate = document.getElementById('auto-gen-check') ? document.getElementById('auto-gen-check').checked : true;
+                const preserveUserEssay = document.getElementById('preserve-essay-check') ? document.getElementById('preserve-essay-check').checked : true;
 
                 let url = '/writing/start?difficulty=easy&from_full_test=' + IS_FROM_FULL_TEST;
                 url += '&force_new=' + forceNew;
@@ -2127,8 +2127,8 @@ body {
             const btn = document.getElementById('submit-btn');
             if (btn) { btn.disabled = true; btn.textContent = '⏳ Submitting...'; }
 
-            const autoGenerate = document.getElementById('auto-gen-check').checked;
-            const preserveUserEssay = document.getElementById('preserve-essay-check').checked;
+            const autoGenerate = document.getElementById('auto-gen-check') ? document.getElementById('auto-gen-check').checked : true;
+            const preserveUserEssay = document.getElementById('preserve-essay-check') ? document.getElementById('preserve-essay-check').checked : true;
 
             try {
                 const body = {
