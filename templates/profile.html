@@ -246,6 +246,7 @@ body {
     .section { padding: 18px; }
 }
 </style>
+<link rel="stylesheet" href="/static/css/style.css?v=1796973106">
 </head>
 <body>
 <div class="container">
@@ -339,23 +340,23 @@ body {
             <span>Account Stats</span>
         </div>
         <div class="stats-grid">
-            <div class="stat-box">
+            <div class="stat-box slide-up">
                 <div class="value" id="stat-total-tests">0</div>
                 <div class="label">Total Tests</div>
             </div>
-            <div class="stat-box">
+            <div class="stat-box slide-up">
                 <div class="value" id="stat-ielts-tests">0</div>
                 <div class="label">IELTS</div>
             </div>
-            <div class="stat-box">
+            <div class="stat-box slide-up">
                 <div class="value" id="stat-pte-tests">0</div>
                 <div class="label">PTE</div>
             </div>
-            <div class="stat-box">
+            <div class="stat-box slide-up" id="box-best-ielts">
                 <div class="value" id="stat-best-ielts">—</div>
                 <div class="label">Best IELTS</div>
             </div>
-            <div class="stat-box">
+            <div class="stat-box slide-up" id="box-best-pte">
                 <div class="value" id="stat-best-pte">—</div>
                 <div class="label">Best PTE</div>
             </div>
@@ -433,12 +434,22 @@ body {
             
             const ieltsScores = ieltsTests.map(t => Number(t.band_score || t.score)).filter(n => n > 0);
             if (ieltsScores.length > 0) {
-                document.getElementById('stat-best-ielts').textContent = Math.max(...ieltsScores).toFixed(1);
+                const best = Math.max(...ieltsScores).toFixed(1);
+                document.getElementById('stat-best-ielts').textContent = best;
+                if (parseFloat(best) >= 7.5) {
+                    const box = document.getElementById('box-best-ielts');
+                    if (box) box.classList.add('pulse');
+                }
             }
             
             const pteScores = pteTests.map(t => Number(t.score || t.band_score)).filter(n => n > 0);
             if (pteScores.length > 0) {
-                document.getElementById('stat-best-pte').textContent = Math.round(Math.max(...pteScores));
+                const best = Math.round(Math.max(...pteScores));
+                document.getElementById('stat-best-pte').textContent = best;
+                if (best >= 75) {
+                    const box = document.getElementById('box-best-pte');
+                    if (box) box.classList.add('pulse');
+                }
             }
         } catch (e) {
             console.warn('[Profile] Stats error:', e);

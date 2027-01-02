@@ -816,6 +816,7 @@
             ∞
         {% endif %}
     {% endmacro %}
+<link rel="stylesheet" href="/static/css/style.css?v=1796973106">
 <link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
 <link rel="manifest" href="/static/manifest.json">
 <style id="seltai-modern-dashboard-ui">
@@ -1368,31 +1369,31 @@ html, body {
 
             {% set best_b = (results[0].band_score|round(1)) if (results and results[0]) else 8.0 %}
             <div class="dash-3d-skills-2x2">
-                <a href="/listening" class="dash-3d-skill-box s-listen">
+                <a href="/listening" class="dash-3d-skill-box s-listen scale-in">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
                         <div><div style="font-size:30px;margin-bottom:6px;">🎧</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Listening</div><div style="font-size:11.5px;color:#94a3b8;">4 sections · 40 Qs</div></div>
-                        <div class="dash-3d-band-ring" style="background:conic-gradient(#38bdf8 0% 88%, rgba(255,255,255,0.1) 88% 100%);"><div class="dash-3d-band-inner"><span>Band</span><strong>{{ best_b }}</strong></div></div>
+                        <div class="dash-3d-band-ring {% if best_b >= 7.5 %}pulse{% endif %}" style="background:conic-gradient(#38bdf8 0% 88%, rgba(255,255,255,0.1) 88% 100%);"><div class="dash-3d-band-inner"><span>Band</span><strong>{{ best_b }}</strong></div></div>
                     </div>
                     <div class="dash-3d-practice-pill">Practice Module →</div>
                 </a>
-                <a href="/reading" class="dash-3d-skill-box s-read">
+                <a href="/reading" class="dash-3d-skill-box s-read scale-in">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
                         <div><div style="font-size:30px;margin-bottom:6px;">📖</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Reading</div><div style="font-size:11.5px;color:#94a3b8;">3 passages · 40 Qs</div></div>
-                        <div class="dash-3d-band-ring" style="background:conic-gradient(#34d399 0% 84%, rgba(255,255,255,0.1) 84% 100%);"><div class="dash-3d-band-inner"><span>Band</span><strong>{{ best_b }}</strong></div></div>
+                        <div class="dash-3d-band-ring {% if best_b >= 7.5 %}pulse{% endif %}" style="background:conic-gradient(#34d399 0% 84%, rgba(255,255,255,0.1) 84% 100%);"><div class="dash-3d-band-inner"><span>Band</span><strong>{{ best_b }}</strong></div></div>
                     </div>
                     <div class="dash-3d-practice-pill">Practice Module →</div>
                 </a>
-                <a href="/writing" class="dash-3d-skill-box s-write">
+                <a href="/writing" class="dash-3d-skill-box s-write scale-in">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
                         <div><div style="font-size:30px;margin-bottom:6px;">✍️</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Writing <span style="font-size:10px;background:rgba(251,191,36,0.2);color:#fde68a;padding:2px 7px;border-radius:999px;">AI Grader</span></div><div style="font-size:11.5px;color:#94a3b8;">2 tasks · 60 min</div></div>
-                        <div class="dash-3d-band-ring" style="background:conic-gradient(#fbbf24 0% 78%, rgba(255,255,255,0.1) 78% 100%);"><div class="dash-3d-band-inner"><span>Band</span><strong>{{ best_b }}</strong></div></div>
+                        <div class="dash-3d-band-ring {% if best_b >= 7.5 %}pulse{% endif %}" style="background:conic-gradient(#fbbf24 0% 78%, rgba(255,255,255,0.1) 78% 100%);"><div class="dash-3d-band-inner"><span>Band</span><strong>{{ best_b }}</strong></div></div>
                     </div>
                     <div class="dash-3d-practice-pill">Practice Module →</div>
                 </a>
-                <a href="/speaking" class="dash-3d-skill-box s-speak">
+                <a href="/speaking" class="dash-3d-skill-box s-speak scale-in">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
                         <div><div style="font-size:30px;margin-bottom:6px;">🎙️</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Speaking <span style="font-size:10px;background:rgba(167,139,250,0.22);color:#ddd6fe;padding:2px 7px;border-radius:999px;">3D Cue Card</span></div><div style="font-size:11.5px;color:#94a3b8;">3 parts · 11–14 min</div></div>
-                        <div class="dash-3d-band-ring" style="background:conic-gradient(#a78bfa 0% 88%, rgba(255,255,255,0.1) 88% 100%);"><div class="dash-3d-band-inner"><span>Band</span><strong>{{ best_b }}</strong></div></div>
+                        <div class="dash-3d-band-ring {% if best_b >= 7.5 %}pulse{% endif %}" style="background:conic-gradient(#a78bfa 0% 88%, rgba(255,255,255,0.1) 88% 100%);"><div class="dash-3d-band-inner"><span>Band</span><strong>{{ best_b }}</strong></div></div>
                     </div>
                     <div class="dash-3d-practice-pill">Practice Module →</div>
                 </a>
@@ -1409,12 +1410,12 @@ html, body {
                 <div class="sub" style="color:#94a3b8;font-size:13px;">{{ 'Practice realistic 3D embassy interviews for UK, USA, Australia, Canada, NZ & Europe.' if selected_module == 'ukvi' else 'Choose a skill below or jump straight into a full AI mock test.' }}</div>
             </div>
             <div class="welcome-stats" style="display:flex;gap:16px;align-items:center;">
-                <div class="stat" style="padding:10px 16px;text-align:center;">
+                <div class="stat slide-up" style="padding:10px 16px;text-align:center;">
                     <span class="number" style="display:block;font-size:20px;font-weight:900;color:#38bdf8;">{{ results|length }}</span>
                     <span class="label" style="font-size:11px;color:#94a3b8;">Tests taken</span>
                 </div>
                 {% if results and results[0] %}
-                <div class="stat" style="padding:10px 16px;text-align:center;">
+                <div class="stat slide-up {% if results[0].band_score|round(1) >= 7.5 %}pulse{% endif %}" style="padding:10px 16px;text-align:center;">
                     <span class="number" style="display:block;font-size:20px;font-weight:900;color:#34d399;">{{ results[0].band_score|round(1) }}</span>
                     <span class="label" style="font-size:11px;color:#94a3b8;">Latest score</span>
                 </div>
@@ -1463,24 +1464,24 @@ html, body {
                 </div>
 
                 <div class="dash-3d-skills-2x2" style="grid-template-columns:repeat(3, minmax(0, 1fr)); justify-items:stretch;">
-                    <a href="/pte/listening" class="dash-3d-skill-box s-listen">
+                    <a href="/pte/listening" class="dash-3d-skill-box s-listen scale-in">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
                             <div><div style="font-size:30px;margin-bottom:6px;">🎧</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Listening</div><div style="font-size:11.5px;color:#94a3b8;">12–14 Qs · Dictation &amp; Blanks</div></div>
-                            <div class="dash-3d-band-ring" style="background:conic-gradient(#38bdf8 0% 88%, rgba(255,255,255,0.1) 88% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
+                            <div class="dash-3d-band-ring {% if pte_best >= 75 %}pulse{% endif %}" style="background:conic-gradient(#38bdf8 0% 88%, rgba(255,255,255,0.1) 88% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
                         </div>
                         <div class="dash-3d-practice-pill">Practice Module →</div>
                     </a>
-                    <a href="/pte/reading" class="dash-3d-skill-box s-read">
+                    <a href="/pte/reading" class="dash-3d-skill-box s-read scale-in">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
                             <div><div style="font-size:30px;margin-bottom:6px;">📖</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Reading</div><div style="font-size:11.5px;color:#94a3b8;">12–13 Qs · Re-order &amp; Fill</div></div>
-                            <div class="dash-3d-band-ring" style="background:conic-gradient(#34d399 0% 84%, rgba(255,255,255,0.1) 84% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
+                            <div class="dash-3d-band-ring {% if pte_best >= 75 %}pulse{% endif %}" style="background:conic-gradient(#34d399 0% 84%, rgba(255,255,255,0.1) 84% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
                         </div>
                         <div class="dash-3d-practice-pill">Practice Module →</div>
                     </a>
-                    <a href="/pte/speaking-writing" class="dash-3d-skill-box s-speak">
+                    <a href="/pte/speaking-writing" class="dash-3d-skill-box s-speak scale-in">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
                             <div><div style="font-size:30px;margin-bottom:6px;">🎤✍️</div><div style="font-size:18px;font-weight:800;color:#ffffff;">Speaking &amp; Writing</div><div style="font-size:11.5px;color:#94a3b8;">38 tasks · Real Exam Flow</div></div>
-                            <div class="dash-3d-band-ring" style="background:conic-gradient(#a78bfa 0% 90%, rgba(255,255,255,0.1) 90% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
+                            <div class="dash-3d-band-ring {% if pte_best >= 75 %}pulse{% endif %}" style="background:conic-gradient(#a78bfa 0% 90%, rgba(255,255,255,0.1) 90% 100%);"><div class="dash-3d-band-inner"><span>PTE</span><strong>{{ pte_best }}</strong></div></div>
                         </div>
                         <div class="dash-3d-practice-pill">Practice Module →</div>
                     </a>
@@ -1792,7 +1793,7 @@ html, body {
                     <option value="100">All tests</option>
                 </select>
             </div>
-            <div class="progress-chart-wrapper" id="progress-chart-wrapper">
+            <div class="progress-chart-wrapper slide-up" id="progress-chart-wrapper">
                 <canvas id="progressChart"></canvas>
             </div>
             <div class="progress-empty" id="progress-empty" style="display:none;">

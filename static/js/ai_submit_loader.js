@@ -17,6 +17,8 @@
             <style>
                 @keyframes seltai3dLaser { 0%,100%{top:6%;opacity:0.9;} 50%{top:94%;opacity:1;} }
                 @keyframes seltaiPulseGlow { 0%,100%{box-shadow:0 0 36px rgba(56,189,248,0.3);} 50%{box-shadow:0 0 65px rgba(129,140,248,0.6);} }
+                @keyframes stampPop { 0%{transform:scale(0);opacity:0;} 80%{transform:scale(1.15);} 100%{transform:scale(1);opacity:1;} }
+                @keyframes stampGlow { 0%,100%{box-shadow:0 0 0 0 rgba(40,167,69,0.4);} 50%{box-shadow:0 0 20px 8px rgba(40,167,69,0.5);} }
             </style>
             <div style="position:fixed;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#38bdf8,#34d399,#38bdf8,transparent);box-shadow:0 0 24px #38bdf8;animation:seltai3dLaser 3s ease-in-out infinite;pointer-events:none;"></div>
             <div style="width:100%;max-width:680px;text-align:center;background:linear-gradient(155deg,rgba(15,23,42,0.95),rgba(30,27,75,0.92));border:1.5px solid rgba(56,189,248,0.48);border-radius:32px;padding:36px 30px;animation:seltaiPulseGlow 3s ease-in-out infinite;">
@@ -37,6 +39,11 @@
                         </svg>
                     </div>
                     <div id="ovScore" style="font-size:60px;font-weight:900;line-height:1;background:linear-gradient(90deg,#38bdf8,#34d399,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">--</div>
+                    <!-- Verified by SELTAI Examiner stamp -->
+                    <div id="ovVerifiedStamp" style="display:inline-flex;align-items:center;gap:8px;margin-top:14px;opacity:0;">
+                        <div style="width:28px;height:28px;border:2px solid #28a745;border-radius:50%;background:#fff;color:#28a745;font-size:14px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;position:relative;">✓</div>
+                        <div style="font-size:13px;font-weight:800;color:#28a745;">Verified by SELTAI Examiner</div>
+                    </div>
                 </div>
                 <div style="width:100%;max-width:420px;height:7px;border-radius:999px;background:rgba(255,255,255,0.1);margin:14px auto 8px;overflow:hidden;"><div id="ovBar" style="height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#34d399,#818cf8);"></div></div>
                 <div id="ovTimer" style="font-size:12.5px;color:#94a3b8;font-weight:700;">Deep AI Evaluation in progress (15s)...</div>
@@ -112,10 +119,22 @@
                             const cur = rawScore * (1 - Math.pow(1 - p, 3));
                             document.getElementById('ovScore').textContent = isPte ? Math.round(cur) : cur.toFixed(1);
                             if (p < 1) requestAnimationFrame(tick);
-                            else document.getElementById('ovScore').textContent = isPte ? Math.round(rawScore) : rawScore.toFixed(1);
+                            else {
+                                document.getElementById('ovScore').textContent = isPte ? Math.round(rawScore) : rawScore.toFixed(1);
+                                const stamp = document.getElementById('ovVerifiedStamp');
+                                if (stamp) {
+                                    stamp.style.opacity = '1';
+                                    stamp.style.animation = 'stampPop 0.7s cubic-bezier(0.175,0.885,0.32,1.275) both, stampGlow 2.5s ease-in-out infinite';
+                                }
+                            }
                         })(t0);
                     } else {
                         document.getElementById('ovScore').textContent = 'VERIFIED';
+                        const stamp = document.getElementById('ovVerifiedStamp');
+                        if (stamp) {
+                            stamp.style.opacity = '1';
+                            stamp.style.animation = 'stampPop 0.7s cubic-bezier(0.175,0.885,0.32,1.275) both, stampGlow 2.5s ease-in-out infinite';
+                        }
                     }
                 }, 120);
             }

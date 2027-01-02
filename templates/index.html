@@ -436,6 +436,7 @@
             .auth-header { flex-direction: column; gap: 6px; }
         }
     </style>
+<link rel="stylesheet" href="/static/css/style.css?v=1796973106">
 <link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
 <link rel="manifest" href="/static/manifest.json">
 
@@ -1217,7 +1218,7 @@ body {
 
 
 <body>
-    <nav class="seltai-topbar">
+    <nav class="seltai-topbar slide-up">
         <div class="seltai-topbar-inner">
             <a href="/" class="seltai-brand">🎓 <span>SELTAI</span> PREP</a>
             <div class="seltai-trust-pills">
@@ -1232,8 +1233,8 @@ body {
     <div class="container">
         <div class="seltai-split-layout">
             <div class="seltai-left-showcase">
-<div class="holo-top-grid">
-    <div class="holo-glass-panel">
+<div class="holo-top-grid slide-up">
+    <div class="holo-glass-panel fade-in">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
             <span style="font-size:11.5px;font-weight:800;letter-spacing:1px;color:#94a3b8;text-transform:uppercase;">3D AI EXAMINER STUDIO<br><strong style="color:#38bdf8;font-size:12.5px;">• Dr. Elena (IELTS · PTE · Global Visa AI)</strong></span>
             <span style="background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.4);color:#6ee7b7;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:800;">● ONLINE 24/7</span>
@@ -1279,7 +1280,7 @@ body {
     </div>
 
     <div class="holo-right-col">
-        <div id="module-selection">
+        <div id="module-selection" class="slide-up">
             <div class="module-grid">
                 <div class="module-card" data-module="ielts" onclick="seltaiOpenAuth('ielts')">
                     <div style="font-size:32px;">🎓</div>
@@ -3087,5 +3088,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     pointer-events: none !important;
 }
 </style>
+<div class="saved-toast" id="index-saved-toast" style="display:none;">
+    <div class="toast saved-check" style="background:rgba(15,23,42,0.92);color:#fff;border:none;padding:10px 16px;">✓ Action saved</div>
+</div>
 </body>
 </html>

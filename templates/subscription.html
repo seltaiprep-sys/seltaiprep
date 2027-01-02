@@ -112,7 +112,11 @@
         @media (max-width: 600px) {
             .plans-grid { grid-template-columns: 1fr; }
         }
+        /* Trust enhancements for plan cards */
+        .plan.scale-in{animation:scaleIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275) both;}
+        .plan:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(0,0,0,0.12);border-color:#28a745;}
     </style>
+<link rel="stylesheet" href="/static/css/style.css?v=1796973106">
 <link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
 <link rel="manifest" href="/static/manifest.json">
 </head>
@@ -124,7 +128,7 @@
     <div class="plans-grid">
 
         
-        <div class="plan">
+        <div class="plan scale-in" style="animation-delay:0.08s;">
             <h2>IELTS</h2>
             <div class="price">NPR 1,499 <small>/ month</small></div>
             <ul>
@@ -141,7 +145,7 @@
         </div>
 
         
-        <div class="plan">
+        <div class="plan scale-in" style="animation-delay:0.16s;">
             <h2>PTE</h2>
             <div class="price">NPR 1,499 <small>/ month</small></div>
             <ul>
@@ -158,7 +162,7 @@
         </div>
 
         
-        <div class="plan">
+        <div class="plan scale-in" style="animation-delay:0.24s;">
             <h2>UKVI</h2>
             <div class="price">NPR 999 <small>/ month</small></div>
             <ul>

@@ -134,7 +134,12 @@
             letter-spacing: 0.5px;
             text-transform: uppercase;
             display: inline-block;
+            transition: all 0.4s ease;
         }
+        .status-badge.status-paid{animation:certPop 0.6s cubic-bezier(0.175,0.885,0.32,1.275) both;}
+        .summary-card{animation:slideUp 0.5s ease both;}
+        .summary-card:nth-child(2){animation-delay:0.1s;}
+        .summary-card:nth-child(3){animation-delay:0.2s;}
         .status-paid { background: rgba(16,185,129,0.2); color: #34d399; }
         .status-pending { background: rgba(245,158,11,0.2); color: #fbbf24; }
         .status-refunded { background: rgba(239,68,68,0.2); color: #f87171; }
@@ -215,6 +220,7 @@
             td:nth-child(6) { display: none; }
         }
     </style>
+<link rel="stylesheet" href="/static/css/style.css?v=1796973106">
 <link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
 <link rel="manifest" href="/static/manifest.json">
 </head>

@@ -11,15 +11,21 @@
         p { color: #6c757d; }
         a { color: #007bff; text-decoration: none; }
         a:hover { text-decoration: underline; }
+        /* Trust recovery animations */
+        .error-card{animation:shake 0.6s cubic-bezier(.36,.07,.19,.97) both;}
+        .retry-btn{display:inline-block;margin-top:16px;padding:10px 24px;background:#dc3545;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;transition:all 0.2s;}
+        .retry-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(220,53,69,0.4);}
+        .retry-btn:active{transform:translateY(0);}
     </style>
+<link rel="stylesheet" href="/static/css/style.css?v=1796973106">
 <link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
 <link rel="manifest" href="/static/manifest.json">
 </head>
 <body>
-    <div class="container">
+    <div class="container error-card">
         <h1>Oops! Something went wrong</h1>
         <p>{{ error }}</p>
-        <p><a href="/">Return to Home</a></p>
+        <p><a href="/" class="retry-btn">🔄 Return to Home</a></p>
     </div>
 <script src="/static/js/sw-register.js"></script>
 <script src="/static/js/push-notifications.js"></script>

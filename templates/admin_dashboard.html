@@ -191,11 +191,12 @@
             .stats-grid { grid-template-columns: 1fr 1fr; }
         }
     </style>
+<link rel="stylesheet" href="/static/css/style.css?v=1796973106">
 <link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
 <link rel="manifest" href="/static/manifest.json">
 </head>
 <body>
-    <div class="admin-header">
+    <div class="admin-header slide-up">
         <div class="logo">🎓 <span>IELTS</span> Master · Admin</div>
         <div class="user-info">
             <span>Welcome, {{ admin.username }}</span>
@@ -205,27 +206,27 @@
 
     <div class="admin-container">
         <div class="stats-grid">
-            <div class="stat-card users">
+            <div class="stat-card users slide-up" style="animation-delay:0.08s;">
                 <div class="number">{{ total_users|default(0) }}</div>
                 <div class="label">Total Users</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card slide-up" style="animation-delay:0.12s;">
                 <div class="number">{{ users_today|default(0) }}</div>
                 <div class="label">Logged in Today</div>
             </div>
-            <div class="stat-card ielts">
+            <div class="stat-card ielts slide-up" style="animation-delay:0.16s;">
                 <div class="number">{{ active_ielts|default(0) }}</div>
                 <div class="label">Active IELTS Subs</div>
             </div>
-            <div class="stat-card pte">
+            <div class="stat-card pte slide-up" style="animation-delay:0.20s;">
                 <div class="number">{{ active_pte|default(0) }}</div>
                 <div class="label">Active PTE Subs</div>
             </div>
-            <div class="stat-card ukvi">
+            <div class="stat-card ukvi slide-up" style="animation-delay:0.24s;">
                 <div class="number">{{ active_ukvi|default(0) }}</div>
                 <div class="label">Active UKVI Subs</div>
             </div>
-            <div class="stat-card pending">
+            <div class="stat-card pending slide-up" style="animation-delay:0.28s;">
                 <div class="number">{{ pending_payments|default(0) }}</div>
                 <div class="label">Pending Payments</div>
             </div>

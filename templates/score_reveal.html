@@ -59,7 +59,23 @@
         .bar-track { width: 100%; max-width: 360px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.1); margin: 0 auto 10px; overflow: hidden; }
         .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #34d399); transition: width 0.1s linear; }
         .timer-txt { font-size: 12px; color: #94a3b8; font-weight: 700; }
+        /* Skill breakdown */
+        .skill-breakdown{margin-top:20px;text-align:left;max-width:340px;margin:24px auto 0;opacity:0;}
+        .skill-breakdown.visible{animation:slideUp 0.6s ease forwards;}
+        .skill-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(255,255,255,0.04);border-radius:10px;margin-bottom:8px;border:1px solid rgba(255,255,255,0.06);opacity:0;transform:translateX(-10px);}
+        .skill-row.visible{transition:all 0.5s ease;opacity:1;transform:translateX(0);}
+        .skill-name{font-size:14px;color:#cbd5e1;font-weight:600;}
+        .skill-band{font-size:18px;font-weight:800;color:#34d399;}
+        .skill-cert{font-size:12px;color:#28a745;opacity:0;}
+        .skill-cert.visible{opacity:1;animation:certCheck 0.5s ease forwards;}
+        /* Certified stamp */
+        .certified-stamp{display:inline-flex;align-items:center;gap:8px;margin-top:16px;opacity:0;}
+        .certified-stamp.visible{opacity:1;animation:certPop 0.7s cubic-bezier(0.175,0.885,0.32,1.275) both,certGlow 2.5s ease-in-out infinite;}
+        .certified-stamp .seal{width:32px;height:32px;border:2px solid #28a745;border-radius:50%;background:#fff;color:#28a745;font-size:16px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;position:relative;}
+        .certified-stamp .seal::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;opacity:0;animation:certCheck 0.5s ease 0.3s both;}
+        .certified-stamp .stamp-label{font-size:14px;font-weight:800;color:#28a745;animation:certSlide 0.6s ease 0.2s both;}
     </style>
+    <link rel="stylesheet" href="/static/css/style.css?v=1796973106">
 </head>
 <body>
     <div class="scan-beam"></div>
@@ -87,6 +103,37 @@
 
         <div class="big-score" id="bigScore">0.0</div>
         <div class="sub-note" id="subNote">Verified by SELTAI Neural Examiner</div>
+
+        <!-- Skill breakdown (revealed one-by-one after score) -->
+        <div class="skill-breakdown" id="skillBreakdown">
+            <div class="skill-row" id="rowListening">
+                <span class="skill-name">Listening</span>
+                <span class="skill-band" id="bandListening">--</span>
+                <span class="skill-cert" id="certListening">✓ Certified</span>
+            </div>
+            <div class="skill-row" id="rowReading">
+                <span class="skill-name">Reading</span>
+                <span class="skill-band" id="bandReading">--</span>
+                <span class="skill-cert" id="certReading">✓ Certified</span>
+            </div>
+            <div class="skill-row" id="rowWriting">
+                <span class="skill-name">Writing</span>
+                <span class="skill-band" id="bandWriting">--</span>
+                <span class="skill-cert" id="certWriting">✓ Certified</span>
+            </div>
+            <div class="skill-row" id="rowSpeaking">
+                <span class="skill-name">Speaking</span>
+                <span class="skill-band" id="bandSpeaking">--</span>
+                <span class="skill-cert" id="certSpeaking">✓ Certified</span>
+            </div>
+        </div>
+
+        <!-- Certified stamp -->
+        <div class="certified-stamp" id="certifiedStamp">
+            <div class="seal">A+</div>
+            <div class="stamp-label">SELTAI Certified</div>
+        </div>
+
         <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
         <div class="timer-txt" id="timerTxt">Opening full detailed report in 5s...</div>
     </div>
@@ -127,7 +174,30 @@
                     const cur = rawScore * ease;
                     bigScore.textContent = isPte ? Math.round(cur) : cur.toFixed(1);
                     if (p < 1) requestAnimationFrame(countUp);
-                    else bigScore.textContent = isPte ? Math.round(rawScore) : rawScore.toFixed(1);
+                    else {
+                        bigScore.textContent = isPte ? Math.round(rawScore) : rawScore.toFixed(1);
+                        // Reveal skill breakdown one-by-one after score count-up
+                        setTimeout(() => {
+                            const breakdown = document.getElementById('skillBreakdown');
+                            if (breakdown) breakdown.classList.add('visible');
+                            const rows = ['rowListening','rowReading','rowWriting','rowSpeaking'];
+                            rows.forEach((id, i) => {
+                                const row = document.getElementById(id);
+                                if (row) {
+                                    setTimeout(() => {
+                                        row.classList.add('visible');
+                                        const cert = document.getElementById(id.replace('row','cert'));
+                                        if (cert) cert.classList.add('visible');
+                                    }, i * 400);
+                                }
+                            });
+                            // Show certified stamp after all rows
+                            setTimeout(() => {
+                                const stamp = document.getElementById('certifiedStamp');
+                                if (stamp) stamp.classList.add('visible');
+                            }, rows.length * 400 + 200);
+                        }, 200);
+                    }
                 })(t0);
             }
         }, 350);

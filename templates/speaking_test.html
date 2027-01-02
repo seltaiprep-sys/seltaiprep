@@ -886,6 +886,14 @@ window.addEventListener('DOMContentLoaded',function(){
 });
 </script>
 <style id="sp-mobile-polish">@media(max-width:640px){ #ui-overlay .header{gap:6px!important}#ui-overlay .header .logo h1{font-size:16px!important}#ui-overlay .header .logo p{display:none!important}#ui-overlay .nav-links{width:100%;justify-content:space-between;gap:5px!important}#sp-examiner-voice{max-width:135px;text-overflow:ellipsis}.controls-bar,.controls{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}}</style>
+<style id="seltai-speaking-trust-ui">
+    .waveform-wrap{display:flex;align-items:center;gap:4px;height:24px;margin:8px 0;opacity:0;}
+    .waveform-wrap.visible{opacity:1;animation:fadeIn 0.4s ease both;}
+    .waveform-bar{width:4px;background:var(--success);border-radius:2px;transition:height .1s ease;}
+    .waveform-bar.active{animation:waveformBounce 0.6s ease-in-out infinite;}
+    @keyframes waveformBounce{0%,100%{transform:scaleY(1);}50%{transform:scaleY(1.6);}}
+</style>
+<link rel="stylesheet" href="/static/css/style.css?v=1796973106">
 
 <style id="ielts-speaking-split-layout">
 @media (min-width: 901px) {
@@ -1113,6 +1121,9 @@ window.addEventListener('DOMContentLoaded',function(){
 
         <div class="controls">
             <button class="btn btn-mic" id="record-btn" title="Record">🎙️</button>
+            <div class="waveform-wrap" id="speaking-waveform" style="display:none;">
+                <div class="waveform-bar"></div><div class="waveform-bar"></div><div class="waveform-bar"></div><div class="waveform-bar"></div><div class="waveform-bar"></div><div class="waveform-bar"></div><div class="waveform-bar"></div>
+            </div>
             <button class="btn btn-success" id="manual-submit">✅ Send</button>
             <button class="btn btn-skip-rec" id="skip-rec-btn" style="display:none;" onclick="skipRecording()">
                 ⏭️ Skip & Next
@@ -4623,6 +4634,9 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 <script src="/static/js/ai_submit_loader.js?v=2"></script>
+<div class="saved-toast" id="speaking-saved-toast" style="display:none;">
+    <div class="toast saved-check" style="background:rgba(15,23,42,0.92);color:#fff;border:none;padding:10px 16px;">✓ Answer saved</div>
+</div>
 </body>
 
 

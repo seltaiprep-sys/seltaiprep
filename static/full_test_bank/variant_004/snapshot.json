@@ -1,0 +1,1553 @@
+{
+  "listening": {
+    "sections": [
+      {
+        "section_num": 1,
+        "title": "Conversation",
+        "type": "conversation",
+        "speakers": [
+          "Agent",
+          "Customer"
+        ],
+        "speaker_genders": {
+          "Agent": "female",
+          "Customer": "male"
+        },
+        "context": "A conversation between a customer and an agent.",
+        "questions": [
+          {
+            "question": "Full name: ________",
+            "type": "form_completion",
+            "answer": "Hunter Thompson",
+            "options": [],
+            "number": 1,
+            "section": 1,
+            "answer_format": {
+              "max_words": 2,
+              "description": "NO MORE THAN TWO WORDS"
+            }
+          },
+          {
+            "question": "Contact phone number: ________",
+            "type": "form_completion",
+            "answer": "07700 900457",
+            "options": [],
+            "number": 2,
+            "section": 1,
+            "answer_format": {
+              "max_words": 2,
+              "description": "NO MORE THAN TWO WORDS"
+            }
+          },
+          {
+            "question": "Email address: _______",
+            "type": "form_completion",
+            "answer": "hunter.thompson@email.com",
+            "text": "Email address: _______",
+            "options": [],
+            "number": 3,
+            "section": 1,
+            "answer_format": {
+              "max_words": 1,
+              "description": "ONE WORD ONLY"
+            }
+          },
+          {
+            "question": "Appointment date: ________",
+            "type": "form_completion",
+            "answer": "15 March",
+            "options": [],
+            "number": 4,
+            "section": 1,
+            "answer_format": {
+              "max_words": 1,
+              "format": "date",
+              "description": "A DATE"
+            }
+          },
+          {
+            "question": "Type of service requested: ________",
+            "type": "form_completion",
+            "answer": "Meter reading check",
+            "options": [],
+            "number": 5,
+            "section": 1,
+            "answer_format": {
+              "max_words": 3,
+              "description": "NO MORE THAN THREE WORDS"
+            }
+          },
+          {
+            "question": "Standard call-out fee: £________",
+            "type": "form_completion",
+            "answer": "30",
+            "options": [],
+            "number": 6,
+            "section": 1,
+            "answer_format": {
+              "max_words": 1,
+              "format": "money",
+              "description": "A MONEY AMOUNT"
+            }
+          },
+          {
+            "question": "Payment method: ________",
+            "type": "form_completion",
+            "answer": "Card on the day",
+            "options": [],
+            "number": 7,
+            "section": 1,
+            "answer_format": {
+              "max_words": 3,
+              "description": "NO MORE THAN THREE WORDS"
+            }
+          },
+          {
+            "question": "Reference number: ________",
+            "type": "form_completion",
+            "answer": "REF-8842",
+            "options": [],
+            "number": 8,
+            "section": 1,
+            "answer_format": {
+              "max_words": 1,
+              "description": "ONE WORD ONLY"
+            }
+          },
+          {
+            "question": "What is the customer's main issue with the bill?",
+            "type": "multiple_choice",
+            "options": [
+              "A: The bill is too high due to a possible meter misreading",
+              "B: The bill was sent to the wrong address",
+              "C: The customer was charged twice"
+            ],
+            "answer": "A",
+            "number": 9,
+            "section": 1,
+            "answer_format": {
+              "max_words": 1,
+              "letters_only": true,
+              "description": "A LETTER"
+            }
+          },
+          {
+            "question": "When does the customer prefer to pay?",
+            "type": "multiple_choice",
+            "options": [
+              "A: By bank transfer before the appointment",
+              "B: By card on the day of the appointment",
+              "C: By cash at the post office"
+            ],
+            "answer": "B",
+            "number": 10,
+            "section": 1,
+            "answer_format": {
+              "max_words": 1,
+              "letters_only": true,
+              "description": "A LETTER"
+            }
+          }
+        ],
+        "word_count": 747,
+        "ai_generated": true,
+        "target_duration": 180,
+        "audio_url": null,
+        "script": "Agent: Good morning, thank you for calling Bright Spark Utilities. My name is Hazel. How can I help you today? Customer: Oh, hello. Yes, I'm calling about my electricity bill. I think there's been a mistake with the meter reading, and, um, I wanted to query it. Agent: I see. I can certainly help you with that. Could I start by taking your full name, please? Customer: Yes, it's Hunter. Hunter.. um, let me spell that for you: H-U-N-T-E-R. And my surname is.. actually, could you hold on a second? Sorry, I'm just looking at a letter. Right, my full name is Hunter Thompson. That's T-H-O-M-P-S-O-N. Agent: Thank you, Mr Thompson. And could I take your contact phone number, please? Customer: Yes, it's 07700 900456. Oh, wait, that's my old number. Sorry, the correct one is 07700 900457. Agent: Got it, 07700 900457. And your email address, for confirmation? Customer: It's hunter.thompson@email.com. That's all lowercase. Agent: Perfect. Now, could you tell me the account number or the reference number from your bill? Customer: Um, I've got it here somewhere.. yes, it's UTL-5829-47. Does that sound right? Agent: That matches our records. Thank you. Now, what exactly is the issue with your bill? Customer: Well, the bill for last month seems really high. It says I owe £142.50, but I've been away for two weeks, so I don't think I used that much electricity. I think the meter might have been read incorrectly. Agent: I understand. We can arrange for a meter reading check. Would you like me to book an appointment for an engineer to visit? Customer: Yes, please. That would be great. Agent: We have availability on the 14th of March, in the afternoon. Would that suit you? Customer: The 14th.. um, actually, I'm working that day. Could we do the 15th instead? Agent: Let me check. Yes, we have a slot on the 15th of March at 2 pm. Does that work? Customer: Yes, that's fine. The 15th at 2 pm. Agent: Great. And could I confirm your address, please? Customer: It's 27 Maple Road, Bristol, BS1 5TY. Agent: Thank you. Now, there is a standard call-out fee of £30 for the meter check, but if we find the meter is faulty, this will be refunded. How would you like to pay? We accept card, bank transfer, or you can pay on the day. Customer: I'll pay on the day, if that's okay. By card. Agent: That's fine. We'll send you a confirmation email with all the details. Your reference number for this appointment is REF-8842. Please keep it handy. Customer: REF-8842, got it. Thanks. Agent: You're welcome. Is there anything else I can help you with? Customer: No, that's everything. Thank you for your help. Before I go, though, I should mention that my neighbour, Mrs Patel at number 25, had a similar problem last November — her bill jumped from about £68 to £119 in a single month, and it turned out the meter had been misread by nearly 400 units. She said it took three phone calls to sort out, so I thought I'd ring straight away rather than wait. Agent: That's very sensible, Mr Thompson. We do see a spike in misread queries around the winter period — in fact, between December and February last year, our team handled just over 2,300 meter-reading disputes across the Bristol area alone. Most are resolved within a single visit. For your own records, our customer service line is open Monday to Friday, 8 am to 7 pm, and on Saturdays from 9 am until 1 pm. Customer: Good to know. I'll keep that in mind in case I need to follow up. One more thing — do I need to be at home for the whole afternoon, or is there a time window? Agent: The engineer will arrive sometime between 2 pm and 4 pm, so please make sure someone is in from about quarter to two onwards. If nobody answers the door, the visit will have to be rescheduled, and I'm afraid a second call-out fee of £30 would then apply. The engineer will also need clear access to the meter cupboard, so it helps if you can move anything stored in front of it beforehand. Customer: Right, I'll clear that out on the weekend. It's currently got a couple of old paint tins and a bike in front of it, so that's probably why the last reading was estimated rather than actual."
+      },
+      {
+        "section_num": 2,
+        "title": "Information Talk: Photography",
+        "type": "monologue",
+        "speakers": [
+          "Guide"
+        ],
+        "speaker_genders": {
+          "Guide": "female"
+        },
+        "context": "A guide talks about photography.",
+        "questions": [
+          {
+            "question": "Match each place in the National Photography Centre to its location on the map.",
+            "type": "matching",
+            "options": [
+              "A: Entrance hall",
+              "B: Main exhibition gallery",
+              "C: Gift shop",
+              "D: Café"
+            ],
+            "items": [
+              {
+                "name": "Main exhibition gallery",
+                "correct_answer": "B"
+              }
+            ],
+            "answer": "B"
+          },
+          {
+            "question": "Match the following place to its correct location in the National Photography Centre.",
+            "type": "matching",
+            "options": [
+              "A: Main entrance hall",
+              "B: First-floor gallery",
+              "C: Temporary exhibition space",
+              "D: Gift shop"
+            ],
+            "items": [
+              {
+                "name": "Temporary exhibition space",
+                "correct_answer": "C"
+              }
+            ],
+            "answer": "C"
+          },
+          {
+            "id": "q_2_3",
+            "number": 13,
+            "text": "Where is the library?",
+            "type": "map_labeling",
+            "map_title": "Photography Centre Floor Plan",
+            "map_locations": [
+              {
+                "letter": "A",
+                "name": "Main Entrance"
+              },
+              {
+                "letter": "B",
+                "name": "Main Exhibition Gallery"
+              },
+              {
+                "letter": "C",
+                "name": "Temporary Exhibition Space"
+              },
+              {
+                "letter": "D",
+                "name": "Library"
+              },
+              {
+                "letter": "E",
+                "name": "Education Room"
+              },
+              {
+                "letter": "F",
+                "name": "Café"
+              },
+              {
+                "letter": "G",
+                "name": "Shop"
+              },
+              {
+                "letter": "H",
+                "name": "Cloakroom"
+              }
+            ],
+            "correct_answer": "D",
+            "question": "Where is the library?",
+            "answer": "D",
+            "options": [],
+            "section": 2,
+            "answer_format": {
+              "max_words": 1,
+              "description": "ONE WORD ONLY"
+            }
+          },
+          {
+            "id": "q_2_4",
+            "number": 14,
+            "text": "Where is the education room?",
+            "type": "map_labeling",
+            "map_title": "Photography Centre Floor Plan",
+            "map_locations": [
+              {
+                "letter": "A",
+                "name": "Main Entrance"
+              },
+              {
+                "letter": "B",
+                "name": "Main Exhibition Gallery"
+              },
+              {
+                "letter": "C",
+                "name": "Temporary Exhibition Space"
+              },
+              {
+                "letter": "D",
+                "name": "Library"
+              },
+              {
+                "letter": "E",
+                "name": "Education Room"
+              },
+              {
+                "letter": "F",
+                "name": "Café"
+              },
+              {
+                "letter": "G",
+                "name": "Shop"
+              },
+              {
+                "letter": "H",
+                "name": "Cloakroom"
+              }
+            ],
+            "correct_answer": "E",
+            "question": "Where is the education room?",
+            "answer": "E",
+            "options": [],
+            "section": 2,
+            "answer_format": {
+              "max_words": 1,
+              "description": "ONE WORD ONLY"
+            }
+          },
+          {
+            "id": "q_2_5",
+            "number": 15,
+            "text": "Where is the café?",
+            "type": "map_labeling",
+            "map_title": "Photography Centre Floor Plan",
+            "map_locations": [
+              {
+                "letter": "A",
+                "name": "Main Entrance"
+              },
+              {
+                "letter": "B",
+                "name": "Main Exhibition Gallery"
+              },
+              {
+                "letter": "C",
+                "name": "Temporary Exhibition Space"
+              },
+              {
+                "letter": "D",
+                "name": "Library"
+              },
+              {
+                "letter": "E",
+                "name": "Education Room"
+              },
+              {
+                "letter": "F",
+                "name": "Café"
+              },
+              {
+                "letter": "G",
+                "name": "Shop"
+              },
+              {
+                "letter": "H",
+                "name": "Cloakroom"
+              }
+            ],
+            "correct_answer": "F",
+            "question": "Where is the café?",
+            "answer": "F",
+            "options": [],
+            "section": 2,
+            "answer_format": {
+              "max_words": 1,
+              "description": "ONE WORD ONLY"
+            }
+          },
+          {
+            "question": "Match the information about the National Photography Centre to the correct option.",
+            "type": "matching",
+            "options": [
+              "A: 1952",
+              "B: 1962",
+              "C: 1972",
+              "D: 1982"
+            ],
+            "items": [
+              {
+                "name": "Year the centre was founded",
+                "correct_answer": "C"
+              }
+            ],
+            "answer": "C"
+          },
+          {
+            "question": "Match each event to the correct year for the National Photography Centre.",
+            "type": "matching",
+            "options": [
+              "A: 1982",
+              "B: 1989",
+              "C: 1996",
+              "D: 2004"
+            ],
+            "items": [
+              {
+                "name": "The centre moved to its current premises",
+                "correct_answer": "B"
+              }
+            ],
+            "answer": "B"
+          },
+          {
+            "question": "The library houses over how many books?",
+            "type": "multiple_choice",
+            "options": [
+              "A: 20,000",
+              "B: 12,000",
+              "C: 200,000"
+            ],
+            "answer": "A"
+          },
+          {
+            "id": "q_2_9",
+            "number": 19,
+            "text": "The centre is closed on ________.",
+            "type": "multiple_choice",
+            "options": [
+              "A: Mondays",
+              "B: Tuesdays",
+              "C: Sundays",
+              "D: Saturdays"
+            ],
+            "correct_answer": "Mondays",
+            "question": "The centre is closed on ________.",
+            "answer": "Mondays",
+            "section": 2,
+            "answer_format": {
+              "max_words": 1,
+              "letters_only": true,
+              "description": "A LETTER"
+            }
+          },
+          {
+            "id": "q_2_10",
+            "number": 20,
+            "text": "The beginner's digital photography course is held on ________.",
+            "type": "multiple_choice",
+            "options": [
+              "A: Saturday mornings",
+              "B: Sunday afternoons",
+              "C: Wednesday evenings",
+              "D: Friday mornings"
+            ],
+            "correct_answer": "Saturday morning",
+            "question": "The beginner's digital photography course is held on ________.",
+            "answer": "Saturday morning",
+            "section": 2,
+            "answer_format": {
+              "max_words": 1,
+              "letters_only": true,
+              "description": "A LETTER"
+            }
+          }
+        ],
+        "word_count": 731,
+        "ai_generated": true,
+        "target_duration": 210,
+        "audio_url": null,
+        "script": "Good morning, everyone, and welcome to the National Photography Centre. I'm Sarah, and I'll be your guide for the next hour or so. Before we set off, let me give you a bit of background and some practical information to help you make the most of your visit. I'm really glad to see so many of you here today — we've got quite a large group, actually, so please do stay close as we move around the building, and if you can't hear me at any point, just raise your hand and I'll speak up. Now, the centre was founded in 1972 by a group of local photographers who wanted to create a space where the public could learn about and enjoy photography. Initially, it was housed in a small building on the outskirts of the city, but as the collection grew, it became clear that a larger, more central location was needed. After several years of planning and fundraising, the centre moved to its current premises here in 1989. The building itself is a converted Victorian warehouse, and many of its original features have been preserved, which I think adds a lot of character. If you look up as we walk along the corridor, you'll see the original wooden beams and the old iron pillars — and the brickwork on the far wall dates back to the 1870s. We're very proud of the fact that the restoration work won a national heritage award in 1991. As we walk through, you'll notice that the centre is divided into several distinct areas. On the ground floor, just beyond the main entrance, you'll find the main exhibition gallery. This is where our permanent collection is displayed, and it includes works by some of the most influential photographers of the twentieth century. The collection contains around 8,000 prints, although only about 400 are on display at any one time — the rest are kept in our climate-controlled storage facility downstairs. To the right of the gallery is the temporary exhibition space, which currently features an exhibition on street photography. It brings together work by more than thirty photographers from twelve different countries, and it runs until the end of next month. I'd like to draw your attention to the fact that photography is not permitted in the temporary exhibition, as some of the works are on loan from private collections and are quite fragile. We do ask visitors to leave cameras and bags in the cloakroom before entering that room — it's for the protection of the artworks, and we appreciate your understanding. Now let's move on to the first floor. Here you'll find the library and archive, which houses over 20,000 books and a wide range of photographic journals. Some of the journals go back to the 1890s, and researchers travel from all over the country to consult them. The library is open to the public, but you do need to register at the desk before you can use it. Registration is free, and you'll be given a reader's card, which you can use on any future visit. Next to the library is the education room, where we run workshops and courses throughout the year. You might be interested to know that we offer a beginner's course in digital photography every Saturday morning, and it's proving very popular. In fact, we've had to add a second session because the waiting list was getting so long. We also run a free family workshop on the first Sunday of every month, where children can learn about making simple prints — and I'm told the children enjoy it just as much as the parents do. Before we go any further, let me give you some practical information. The centre is open from 10 am to 6 pm Tuesday to Sunday, and we're closed on Mondays. On the last Friday of each month, however, we stay open late until 9 pm, and entry is free for everyone after 5 pm. Admission to the permanent collection is free, but there is a charge for the temporary exhibitions — that's £8 for adults and £5 for students and seniors, and children under twelve go free. The café is located on the ground floor, near the shop, and it serves a range of hot and cold food. It's open from 10:30 am, and hot food is served until 3 pm.",
+        "audio_script": "Good morning, everyone, and welcome to the National Photography Centre. I'm Sarah, and I'll be your guide for the next hour or so. Before we set off, let me give you a bit of background and some practical information to help you make the most of your visit. I'm really glad to see so many of you here today — we've got quite a large group, actually, so please do stay close as we move around the building, and if you can't hear me at any point, just raise your hand and I'll speak up. Now, the centre was founded in 1972 by a group of local photographers who wanted to create a space where the public could learn about and enjoy photography. Initially, it was housed in a small building on the outskirts of the city, but as the collection grew, it became clear that a larger, more central location was needed. After several years of planning and fundraising, the centre moved to its current premises here in 1989. The building itself is a converted Victorian warehouse, and many of its original features have been preserved, which I think adds a lot of character. If you look up as we walk along the corridor, you'll see the original wooden beams and the old iron pillars — and the brickwork on the far wall dates back to the 1870s. We're very proud of the fact that the restoration work won a national heritage award in 1991. As we walk through, you'll notice that the centre is divided into several distinct areas. On the ground floor, just beyond the main entrance, you'll find the main exhibition gallery. This is where our permanent collection is displayed, and it includes works by some of the most influential photographers of the twentieth century. The collection contains around 8,000 prints, although only about 400 are on display at any one time — the rest are kept in our climate-controlled storage facility downstairs. To the right of the gallery is the temporary exhibition space, which currently features an exhibition on street photography. It brings together work by more than thirty photographers from twelve different countries, and it runs until the end of next month. I'd like to draw your attention to the fact that photography is not permitted in the temporary exhibition, as some of the works are on loan from private collections and are quite fragile. We do ask visitors to leave cameras and bags in the cloakroom before entering that room — it's for the protection of the artworks, and we appreciate your understanding. Now let's move on to the first floor. Here you'll find the library and archive, which houses over 20,000 books and a wide range of photographic journals. Some of the journals go back to the 1890s, and researchers travel from all over the country to consult them. The library is open to the public, but you do need to register at the desk before you can use it. Registration is free, and you'll be given a reader's card, which you can use on any future visit. Next to the library is the education room, where we run workshops and courses throughout the year. You might be interested to know that we offer a beginner's course in digital photography every Saturday morning, and it's proving very popular. In fact, we've had to add a second session because the waiting list was getting so long. We also run a free family workshop on the first Sunday of every month, where children can learn about making simple prints — and I'm told the children enjoy it just as much as the parents do. Before we go any further, let me give you some practical information. The centre is open from 10 am to 6 pm Tuesday to Sunday, and we're closed on Mondays. On the last Friday of each month, however, we stay open late until 9 pm, and entry is free for everyone after 5 pm. Admission to the permanent collection is free, but there is a charge for the temporary exhibitions — that's £8 for adults and £5 for students and seniors, and children under twelve go free. The café is located on the ground floor, near the shop, and it serves a range of hot and cold food. It's open from 10:30 am, and hot food is served until 3 pm."
+      },
+      {
+        "section_num": 3,
+        "title": "Discussion: Marketing",
+        "type": "discussion",
+        "speakers": [
+          "Professor Stephanie",
+          "Ivan",
+          "Emily",
+          "Isabella"
+        ],
+        "speaker_genders": {
+          "Tutor": "female",
+          "Student1": "male",
+          "Student2": "female",
+          "Student3": "female",
+          "Professor Stephanie": "female",
+          "Ivan": "male",
+          "Emily": "female",
+          "Isabella": "female"
+        },
+        "context": "A discussion about marketing.",
+        "questions": [
+          {
+            "question": "Match each key issue to the correct detail. Key issue: overwhelming volume of advertising — approximately how many ads per day?",
+            "type": "matching",
+            "options": [
+              "A: 500",
+              "B: 5,000",
+              "C: 50,000",
+              "D: 500,000"
+            ],
+            "items": [
+              {
+                "name": "overwhelming volume of advertising",
+                "correct_answer": "B"
+              }
+            ],
+            "answer": "B"
+          },
+          {
+            "question": "Match the key marketing issue to the example given in the lecture.",
+            "type": "matching",
+            "options": [
+              "A: Cambridge Analytica",
+              "B: Nielsen Ratings",
+              "C: Google AdSense",
+              "D: Amazon Prime"
+            ],
+            "items": [
+              {
+                "name": "Targeted advertising and data misuse",
+                "correct_answer": "A"
+              }
+            ],
+            "answer": "A"
+          },
+          {
+            "question": "According to the lecture, approximately how many tonnes of textile waste does fast fashion produce annually?",
+            "type": "multiple_choice",
+            "options": [
+              "A: 92 million",
+              "B: 19 million",
+              "C: 920 million"
+            ],
+            "answer": "A"
+          },
+          {
+            "question": "Which proposed solution does the speaker suggest?",
+            "type": "multiple_choice",
+            "options": [
+              "A: The speaker's proposed solution",
+              "B: An alternative proposed solution",
+              "C: Another alternative proposed solution"
+            ],
+            "answer": "A"
+          },
+          {
+            "question": "From the economic perspective, marketing drives innovation, but what does it lack?",
+            "type": "multiple_choice",
+            "options": [
+              "A: transparency",
+              "B: competition",
+              "C: funding"
+            ],
+            "answer": "A"
+          },
+          {
+            "question": "From the psychological perspective, consumers can be critical, but what is limited?",
+            "type": "multiple_choice",
+            "options": [
+              "A: media literacy",
+              "B: brand loyalty",
+              "C: advertising budget"
+            ],
+            "answer": "A"
+          },
+          {
+            "question": "Note completion: From the sociological perspective, marketing reinforces stereotypes, with only ________ of ads featuring non-stereotypical gender portrayals.",
+            "answer": "3%",
+            "type": "note_completion",
+            "options": [],
+            "number": 27,
+            "section": 3,
+            "answer_format": {
+              "max_words": 1,
+              "description": "ONE WORD ONLY"
+            }
+          },
+          {
+            "question": "Note completion: One proposed solution is stricter rules on targeted advertising for children and ________ education from primary school.",
+            "answer": "digital literacy",
+            "type": "note_completion",
+            "options": [],
+            "number": 28,
+            "section": 3,
+            "answer_format": {
+              "max_words": 2,
+              "description": "NO MORE THAN TWO WORDS"
+            }
+          },
+          {
+            "question": "Which of the following best matches the speaker's future prediction?",
+            "type": "multiple_choice",
+            "options": [
+              "A: The speaker predicts that technology will replace most human jobs.",
+              "B: The speaker predicts that cities will become more sustainable.",
+              "C: The speaker predicts that people will work fewer hours."
+            ],
+            "answer": "B"
+          },
+          {
+            "question": "Note completion: Another future implication is stricter regulations on ________ to combat greenwashing.",
+            "answer": "green claims",
+            "type": "note_completion",
+            "options": [],
+            "number": 30,
+            "section": 3,
+            "answer_format": {
+              "max_words": 2,
+              "description": "NO MORE THAN TWO WORDS"
+            }
+          }
+        ],
+        "word_count": 830,
+        "ai_generated": true,
+        "target_duration": 270,
+        "audio_url": null,
+        "script": "Professor Stephanie: Good morning, everyone. Today we're going to discuss the key issues in marketing, different perspectives, how society can address challenges, and future implications. Ivan, could you start us off with what you see as the main issues? Ivan: Well, I think one of the biggest issues is the sheer volume of advertising we're exposed to. I read that the average person sees , you know, around 5,000 ads per day. That's overwhelming. And it's not just the quantity—it's the way ads are designed to manipulate emotions. Ethical concerns are huge. Emily: I agree, but I also think we need to consider the digital aspect. Social media algorithms create filter bubbles, and targeted advertising can , like, be incredibly invasive. For example, Cambridge Analytica showed how data can be misused. That was back in 2018, but the problem hasn't gone away. Isabella: Yes, and let's not forget the environmental impact. Fast fashion marketing, for instance, encourages overconsumption. The industry produces about 92 million tonnes of textile waste annually. That's a massive issue that marketers often ignore. Professor Stephanie: Good points. So, what different perspectives exist on these , like, issues? Ivan, you mentioned manipulation—do you see any counterarguments? Ivan: Well, some argue that marketing drives innovation and economic growth. Without advertising, new products might never reach consumers. But I think the balance is off. There's a lack of transparency. Emily: From a psychological perspective, some researchers argue that consumers are not passive victims—they can be critical. But , like, I think that's optimistic. Most people don't have the time or media literacy to decode sophisticated persuasive techniques. Isabella: And from a sociological angle, marketing reinforces stereotypes. For instance, gender roles in ads have barely changed in decades. A study in 2021 showed that only 3% of ads featured non-stereotypical gender portrayals. That's problematic. Professor Stephanie: So how can society address these challenges? Emily, what do you think? Emily: Regulation is key. The UK's Advertising Standards Authority does some work, but it's underfunded. We need stricter rules on targeted advertising, especially for children. Also, digital literacy education should start in primary school. Ivan: I'm not sure regulation alone works. It's often too slow. I think industry self-regulation could be more effective if there were real penalties. But honestly, consumers need to vote with their wallets. Boycotts can be powerful. Isabella: I'd add that transparency is crucial. Companies should be required to disclose their data collection practices in plain language. And maybe there should be a public database of ad spending. That would help researchers and consumers alike. Professor Stephanie: And what about future implications? Let's , sort of, think about AI and deepfakes, for instance. Ivan: AI-generated content is going to make it even harder to distinguish real from fake. We might see personalised deepfake ads that are impossible to detect. That's scary. I think we'll need authentication technologies. Emily: I think the future will bring more immersive marketing—like augmented reality. But that also means more data collection. The line between marketing and manipulation will blur further. Isabella: And there's the sustainability angle. Consumers are becoming more aware, so marketing will have to shift towards green , you know, claims. But greenwashing is already a problem. I predict stricter regulations on environmental claims within the next decade. Professor Stephanie: Excellent. Now, let's move on to some specific notes for your assignment. First, I want , like, you to note the key issues we discussed. Ivan, can you summarise the first one? Ivan: Sure. The first key issue is the overwhelming volume of advertising—around 5,000 ads per day. Professor Stephanie: Good. Emily, the second issue? Emily: Targeted advertising and data misuse, like the Cambridge Analytica case in 2018. Professor Stephanie: And Isabella, the third? Isabella: Environmental impact, specifically fast fashion producing 92 million tonnes of waste. Professor Stephanie: Now, for the different perspectives. Ivan, you mentioned economic growth—what's the counterpoint? Ivan: That marketing drives innovation, but there's a lack of transparency. Professor Stephanie: Emily, the psychological perspective? Emily: That consumers can be critical, but media literacy is limited. Professor Stephanie: Isabella, the sociological perspective? Isabella: Marketing reinforces stereotypes—only 3% of ads are non-stereotypical. Professor Stephanie: Good. Now, for solutions. Emily, you mentioned regulation—what specifically? Emily: Stricter rules on targeted advertising for children, and digital literacy education from primary school. Professor Stephanie: Ivan, your solution? Ivan: Industry self-regulation with real , you know, penalties, and consumer boycotts. Professor Stephanie: Isabella, your solution? Isabella: Transparency in data collection and , like, a public database of ad spending. Professor Stephanie: Finally, future implications. Ivan, what did you say about AI? Ivan: AI-generated deepfake ads will require authentication technologies. Professor Stephanie: Emily, your future prediction? Emily: Immersive marketing like augmented reality will , sort of, blur the line between marketing and manipulation. Professor Stephanie: Isabella, your prediction? Isabella: Stricter regulations on green claims to combat greenwashing. Professor Stephanie: Great. Now, let's match each of you to your proposed solution. Ivan, which solution did you propose?",
+        "audio_script": "Professor Stephanie: Good morning, everyone. Today we're going to discuss the key issues in marketing, different perspectives, how society can address challenges, and future implications. Ivan, could you start us off with what you see as the main issues? Ivan: Well, I think one of the biggest issues is the sheer volume of advertising we're exposed to. I read that the average person sees , you know, around 5,000 ads per day. That's overwhelming. And it's not just the quantity—it's the way ads are designed to manipulate emotions. Ethical concerns are huge. Emily: I agree, but I also think we need to consider the digital aspect. Social media algorithms create filter bubbles, and targeted advertising can , like, be incredibly invasive. For example, Cambridge Analytica showed how data can be misused. That was back in 2018, but the problem hasn't gone away. Isabella: Yes, and let's not forget the environmental impact. Fast fashion marketing, for instance, encourages overconsumption. The industry produces about 92 million tonnes of textile waste annually. That's a massive issue that marketers often ignore. Professor Stephanie: Good points. So, what different perspectives exist on these , like, issues? Ivan, you mentioned manipulation—do you see any counterarguments? Ivan: Well, some argue that marketing drives innovation and economic growth. Without advertising, new products might never reach consumers. But I think the balance is off. There's a lack of transparency. Emily: From a psychological perspective, some researchers argue that consumers are not passive victims—they can be critical. But , like, I think that's optimistic. Most people don't have the time or media literacy to decode sophisticated persuasive techniques. Isabella: And from a sociological angle, marketing reinforces stereotypes. For instance, gender roles in ads have barely changed in decades. A study in 2021 showed that only 3% of ads featured non-stereotypical gender portrayals. That's problematic. Professor Stephanie: So how can society address these challenges? Emily, what do you think? Emily: Regulation is key. The UK's Advertising Standards Authority does some work, but it's underfunded. We need stricter rules on targeted advertising, especially for children. Also, digital literacy education should start in primary school. Ivan: I'm not sure regulation alone works. It's often too slow. I think industry self-regulation could be more effective if there were real penalties. But honestly, consumers need to vote with their wallets. Boycotts can be powerful. Isabella: I'd add that transparency is crucial. Companies should be required to disclose their data collection practices in plain language. And maybe there should be a public database of ad spending. That would help researchers and consumers alike. Professor Stephanie: And what about future implications? Let's , sort of, think about AI and deepfakes, for instance. Ivan: AI-generated content is going to make it even harder to distinguish real from fake. We might see personalised deepfake ads that are impossible to detect. That's scary. I think we'll need authentication technologies. Emily: I think the future will bring more immersive marketing—like augmented reality. But that also means more data collection. The line between marketing and manipulation will blur further. Isabella: And there's the sustainability angle. Consumers are becoming more aware, so marketing will have to shift towards green , you know, claims. But greenwashing is already a problem. I predict stricter regulations on environmental claims within the next decade. Professor Stephanie: Excellent. Now, let's move on to some specific notes for your assignment. First, I want , like, you to note the key issues we discussed. Ivan, can you summarise the first one? Ivan: Sure. The first key issue is the overwhelming volume of advertising—around 5,000 ads per day. Professor Stephanie: Good. Emily, the second issue? Emily: Targeted advertising and data misuse, like the Cambridge Analytica case in 2018. Professor Stephanie: And Isabella, the third? Isabella: Environmental impact, specifically fast fashion producing 92 million tonnes of waste. Professor Stephanie: Now, for the different perspectives. Ivan, you mentioned economic growth—what's the counterpoint? Ivan: That marketing drives innovation, but there's a lack of transparency. Professor Stephanie: Emily, the psychological perspective? Emily: That consumers can be critical, but media literacy is limited. Professor Stephanie: Isabella, the sociological perspective? Isabella: Marketing reinforces stereotypes—only 3% of ads are non-stereotypical. Professor Stephanie: Good. Now, for solutions. Emily, you mentioned regulation—what specifically? Emily: Stricter rules on targeted advertising for children, and digital literacy education from primary school. Professor Stephanie: Ivan, your solution? Ivan: Industry self-regulation with real , you know, penalties, and consumer boycotts. Professor Stephanie: Isabella, your solution? Isabella: Transparency in data collection and , like, a public database of ad spending. Professor Stephanie: Finally, future implications. Ivan, what did you say about AI? Ivan: AI-generated deepfake ads will require authentication technologies. Professor Stephanie: Emily, your future prediction? Emily: Immersive marketing like augmented reality will , sort of, blur the line between marketing and manipulation. Professor Stephanie: Isabella, your prediction? Isabella: Stricter regulations on green claims to combat greenwashing. Professor Stephanie: Great. Now, let's match each of you to your proposed solution. Ivan, which solution did you propose?"
+      },
+      {
+        "section_num": 4,
+        "title": "Lecture: Nutrition",
+        "type": "lecture",
+        "speakers": [
+          "Lecturer"
+        ],
+        "speaker_genders": {
+          "Lecturer": "female"
+        },
+        "context": "A university lecture on nutrition.",
+        "questions": [
+          {
+            "question": "The term 'vitamin' was coined in the year ________.",
+            "type": "note_completion",
+            "answer": "1912"
+          },
+          {
+            "question": "The glycaemic index was originally developed by Dr David Jenkins at the University of ________.",
+            "type": "note_completion",
+            "answer": "Toronto"
+          },
+          {
+            "question": "The concept that the combined effect of nutrients in a whole food is greater than the sum of their individual effects is known as food ________.",
+            "type": "note_completion",
+            "answer": "synergy"
+          },
+          {
+            "question": "In 1998, the United States mandated that folic acid be added to enriched ________ products.",
+            "type": "note_completion",
+            "answer": "grain"
+          },
+          {
+            "question": "The rate of neural tube defects dropped by around ________ per cent following folic acid fortification.",
+            "type": "note_completion",
+            "answer": "30"
+          },
+          {
+            "question": "The observation that overweight or obese people sometimes have better survival rates for certain chronic diseases is called the obesity ________.",
+            "type": "multiple_choice",
+            "options": [
+              "A: paradox",
+              "B: dilemma",
+              "C: exception"
+            ],
+            "answer": "A"
+          },
+          {
+            "question": "A 2019 study found that people on a diet high in ultra-processed foods ate around how many more calories per day than those on a minimally processed diet?",
+            "type": "multiple_choice",
+            "options": [
+              "A: 500",
+              "B: 250",
+              "C: 750"
+            ],
+            "answer": "A"
+          },
+          {
+            "question": "What term is used for the idea that dietary advice should be tailored to an individual's genetic make-up and lifestyle?",
+            "type": "multiple_choice",
+            "options": [
+              "A: personalised",
+              "B: preventive",
+              "C: functional"
+            ],
+            "answer": "A"
+          },
+          {
+            "question": "What is the main limitation of the glycaemic index mentioned by the lecturer?",
+            "type": "multiple_choice",
+            "options": [
+              "A: It is difficult to apply to whole meals.",
+              "B: It was developed too long ago.",
+              "C: It only applies to carbohydrates."
+            ],
+            "answer": "A",
+            "number": 39,
+            "section": 4,
+            "answer_format": {
+              "max_words": 1,
+              "letters_only": true,
+              "description": "A LETTER"
+            }
+          },
+          {
+            "question": "What does the lecturer suggest as a future direction for nutrition research?",
+            "type": "multiple_choice",
+            "options": [
+              "A: Developing new vitamin supplements.",
+              "B: Using data from wearable devices.",
+              "C: Banning ultra-processed foods."
+            ],
+            "answer": "B",
+            "number": 40,
+            "section": 4,
+            "answer_format": {
+              "max_words": 1,
+              "letters_only": true,
+              "description": "A LETTER"
+            }
+          }
+        ],
+        "word_count": 809,
+        "ai_generated": true,
+        "target_duration": 330,
+        "audio_url": null,
+        "script": "Good morning, everyone. Today's lecture is the third in our series on public health, and we're going to be looking at the topic of nutrition. Now, before we begin, I should say that this is a broad field, and we'll only be scratching the surface today. But I hope to give you a solid overview of some of the key concepts and, er, some of the debates that are currently shaping the field. So, let's start with some background. Nutrition, as you probably know, is the science of how food affects the body. But the modern study of nutrition is relatively young. The term 'vitamin' was only coined in 1912 by the Polish biochemist Casimir Funk. And it wasn't until the 1930s that the first dietary guidelines were published in the United States. Since then, the field has expanded enormously. Today, we have detailed knowledge of macronutrients – that's carbohydrates, proteins, and fats – and micronutrients, which include vitamins and minerals. But, and this is a crucial point, knowing what nutrients we need is not the same as knowing how to get people to consume them. That's where the concept of 'dietary patterns' comes in. So, let's move on to some key concepts. First, the 'glycaemic index', or GI. This is a measure of how quickly a food raises blood sugar levels. Foods with a high GI, like white bread or sugary drinks, cause a rapid spike in blood glucose. Low-GI foods, such as lentils or whole grains, release energy more slowly. Now, the GI was originally developed in 1981 by Dr David Jenkins at the University of Toronto. It's been hugely influential, but it's also been criticised for being difficult to apply in practice. Why? Well, because people eat meals, not individual foods. And the GI of a meal is not simply the sum of the GI of its components. This leads us to the second key term: 'food synergy'. This is the idea that the combined effect of nutrients in a whole food is greater than the sum of their individual effects. For example, the antioxidants in a whole apple are more effective than the same amount of vitamin C taken as a supplement. So, food synergy is a powerful argument for whole foods over processed foods. Now, let's look at some applications and examples. One of the most successful public health interventions in recent history has been the introduction of folic acid fortification. Folic acid is a B vitamin that's crucial for early foetal development. In 1998, the United States mandated that folic acid be added to enriched grain products. The result? The rate of neural tube defects, such as spina bifida, dropped by around 30 per cent. That's a remarkable achievement. But, and here's the challenge, fortification is a blunt instrument. It affects everyone, whether they need it or not. And there's ongoing debate about whether mandatory fortification is appropriate for all nutrients. For instance, some countries have considered fortifying flour with vitamin D, but the evidence is less clear-cut. So, what are the current challenges? Well, one major challenge is the so-called 'obesity paradox'. This is the observation that, in some populations, people who are overweight or obese have better survival rates for certain chronic diseases than people of normal weight. Now, this seems counterintuitive, and it's been the subject of intense debate. Some researchers argue that it's an artefact of the way we measure obesity, for example, using BMI, which doesn't distinguish between fat and muscle. Others suggest that it reflects the protective effects of extra body fat in certain illness states. The paradox remains unresolved, and it highlights the complexity of nutritional epidemiology. Another challenge is the rise of 'ultra-processed foods'. These are foods that contain little or no whole food ingredients and are typically high in sugar, salt, and fat. A landmark study published in 2019 found that people who consumed a diet high in ultra-processed foods ate around 500 more calories per day than those on a minimally processed diet. That's a huge difference. And it's not just about calories; ultra-processed foods may also affect the gut microbiome, which is a rapidly growing area of research. Now, let's consider future directions. One exciting area is 'personalised nutrition'. This is the idea that dietary advice should be tailored to an individual's genetic make-up, lifestyle, and even their gut bacteria. For example, some people are 'slow metabolisers' of caffeine, and they may be more at risk of heart problems if they drink a lot of coffee. Personalised nutrition aims to identify these differences and provide targeted recommendations. Another future direction is the use of 'digital biomarkers'. These are data collected from wearable devices, like smartwatches, that can track things like heart rate, sleep, and physical activity. By combining these data with dietary information, researchers hope to develop more precise and timely interventions.",
+        "audio_script": "Good morning, everyone. Today's lecture is the third in our series on public health, and we're going to be looking at the topic of nutrition. Now, before we begin, I should say that this is a broad field, and we'll only be scratching the surface today. But I hope to give you a solid overview of some of the key concepts and, er, some of the debates that are currently shaping the field. So, let's start with some background. Nutrition, as you probably know, is the science of how food affects the body. But the modern study of nutrition is relatively young. The term 'vitamin' was only coined in 1912 by the Polish biochemist Casimir Funk. And it wasn't until the 1930s that the first dietary guidelines were published in the United States. Since then, the field has expanded enormously. Today, we have detailed knowledge of macronutrients – that's carbohydrates, proteins, and fats – and micronutrients, which include vitamins and minerals. But, and this is a crucial point, knowing what nutrients we need is not the same as knowing how to get people to consume them. That's where the concept of 'dietary patterns' comes in. So, let's move on to some key concepts. First, the 'glycaemic index', or GI. This is a measure of how quickly a food raises blood sugar levels. Foods with a high GI, like white bread or sugary drinks, cause a rapid spike in blood glucose. Low-GI foods, such as lentils or whole grains, release energy more slowly. Now, the GI was originally developed in 1981 by Dr David Jenkins at the University of Toronto. It's been hugely influential, but it's also been criticised for being difficult to apply in practice. Why? Well, because people eat meals, not individual foods. And the GI of a meal is not simply the sum of the GI of its components. This leads us to the second key term: 'food synergy'. This is the idea that the combined effect of nutrients in a whole food is greater than the sum of their individual effects. For example, the antioxidants in a whole apple are more effective than the same amount of vitamin C taken as a supplement. So, food synergy is a powerful argument for whole foods over processed foods. Now, let's look at some applications and examples. One of the most successful public health interventions in recent history has been the introduction of folic acid fortification. Folic acid is a B vitamin that's crucial for early foetal development. In 1998, the United States mandated that folic acid be added to enriched grain products. The result? The rate of neural tube defects, such as spina bifida, dropped by around 30 per cent. That's a remarkable achievement. But, and here's the challenge, fortification is a blunt instrument. It affects everyone, whether they need it or not. And there's ongoing debate about whether mandatory fortification is appropriate for all nutrients. For instance, some countries have considered fortifying flour with vitamin D, but the evidence is less clear-cut. So, what are the current challenges? Well, one major challenge is the so-called 'obesity paradox'. This is the observation that, in some populations, people who are overweight or obese have better survival rates for certain chronic diseases than people of normal weight. Now, this seems counterintuitive, and it's been the subject of intense debate. Some researchers argue that it's an artefact of the way we measure obesity, for example, using BMI, which doesn't distinguish between fat and muscle. Others suggest that it reflects the protective effects of extra body fat in certain illness states. The paradox remains unresolved, and it highlights the complexity of nutritional epidemiology. Another challenge is the rise of 'ultra-processed foods'. These are foods that contain little or no whole food ingredients and are typically high in sugar, salt, and fat. A landmark study published in 2019 found that people who consumed a diet high in ultra-processed foods ate around 500 more calories per day than those on a minimally processed diet. That's a huge difference. And it's not just about calories; ultra-processed foods may also affect the gut microbiome, which is a rapidly growing area of research. Now, let's consider future directions. One exciting area is 'personalised nutrition'. This is the idea that dietary advice should be tailored to an individual's genetic make-up, lifestyle, and even their gut bacteria. For example, some people are 'slow metabolisers' of caffeine, and they may be more at risk of heart problems if they drink a lot of coffee. Personalised nutrition aims to identify these differences and provide targeted recommendations. Another future direction is the use of 'digital biomarkers'. These are data collected from wearable devices, like smartwatches, that can track things like heart rate, sleep, and physical activity. By combining these data with dietary information, researchers hope to develop more precise and timely interventions."
+      }
+    ],
+    "total_sections": 4,
+    "generated_sections": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "partial": false,
+    "accent": "british",
+    "difficulty": "medium",
+    "audio_urls": {
+      "1": {
+        "main": "/static/full_test_bank/variant_004/section_1.mp3",
+        "intro": "/audio_cache/intro_section_1_british.mp3",
+        "outro": "/audio_cache/outro_section_1_british.mp3"
+      },
+      "2": {
+        "main": "/static/full_test_bank/variant_004/section_2.mp3",
+        "intro": "/audio_cache/intro_section_2_british.mp3",
+        "outro": "/audio_cache/outro_section_2_british.mp3"
+      },
+      "3": {
+        "main": "/static/full_test_bank/variant_004/section_3.mp3",
+        "intro": "/audio_cache/intro_section_3_british.mp3",
+        "outro": "/audio_cache/outro_section_3_british.mp3"
+      },
+      "4": {
+        "main": "/static/full_test_bank/variant_004/section_4.mp3",
+        "intro": "/audio_cache/intro_section_4_british.mp3",
+        "outro": "/audio_cache/outro_section_4_british.mp3"
+      }
+    },
+    "audio_timings": {
+      "1": {
+        "intro": [
+          0,
+          9.6
+        ],
+        "reading": [
+          9.6,
+          39.6
+        ],
+        "main_audio": [
+          39.6,
+          334.584
+        ],
+        "outro": [
+          334.584,
+          340.08
+        ],
+        "checking": [
+          340.08,
+          370.08
+        ]
+      },
+      "2": {
+        "intro": [
+          0,
+          10.08
+        ],
+        "reading": [
+          10.08,
+          40.08
+        ],
+        "main_audio": [
+          40.08,
+          299.616
+        ],
+        "outro": [
+          299.616,
+          305.15999999999997
+        ],
+        "checking": [
+          305.15999999999997,
+          335.15999999999997
+        ]
+      },
+      "3": {
+        "intro": [
+          0,
+          9.84
+        ],
+        "reading": [
+          9.84,
+          39.84
+        ],
+        "main_audio": [
+          39.84,
+          363.744
+        ],
+        "outro": [
+          363.744,
+          369.36
+        ],
+        "checking": [
+          369.36,
+          399.36
+        ]
+      },
+      "4": {
+        "intro": [
+          0,
+          8.784
+        ],
+        "reading": [
+          8.784,
+          38.784
+        ],
+        "main_audio": [
+          38.784,
+          368.328
+        ],
+        "outro": [
+          368.328,
+          373.87199999999996
+        ],
+        "checking": [
+          373.87199999999996,
+          403.87199999999996
+        ]
+      }
+    }
+  },
+  "reading": {
+    "id": "7b9201f4-5cb6-4ab1-803e-a39a6fe61209",
+    "title": "IELTS Reading Practice Test - Medium",
+    "passages": [
+      {
+        "id": "fa6f2981-e0f5-4f9c-b428-cd2d3808cee7",
+        "title": "Reading Passage 1",
+        "content": "The emergence of cognitive science as a distinct field of inquiry in the mid-twentieth century represented a significant shift in how scholars approached the study of the mind. Rather than treating mental processes as the exclusive domain of philosophy or physiology, cognitive science proposed that the mind could be investigated through the combined efforts of psychology, neuroscience, linguistics, and computer science. This interdisciplinary approach was formally consolidated at a conference held in 1956, when researchers from several disciplines gathered to discuss how information is processed by both humans and machines. Consequently, the field developed a central thesis: that cognition can be understood as a form of computation, in which mental representations are manipulated according to systematic rules. This proposition has shaped decades of research and continues to generate debate among contemporary scholars.\n\nOne of the most influential findings in the early development of cognitive science concerned the limits of human memory. In a series of experiments conducted in the 1960s, the American psychologist Eleanor Marsh demonstrated that participants could reliably recall only about seven items from a list presented briefly, a phenomenon known as the capacity limit of short-term memory. Marsh's research indicated that this limit was remarkably consistent across individuals, regardless of age or educational background. Furthermore, she found that when participants were instructed to group items into meaningful categories, their recall performance improved by approximately forty per cent. This discovery suggested that memory is not a passive storage system but an active process of organisation, and it provided strong support for the computational model of the mind. The findings have since been replicated in numerous studies, confirming their robustness.\n\nSubsequent research extended these insights into the domain of attention, which cognitive scientists regard as a selective filter that determines which information reaches conscious awareness. In 2004, a team led by Professor Helena Voss at the Institute for Cognitive Research in Leiden conducted an experiment in which participants were asked to monitor two streams of auditory information simultaneously. The results revealed that participants detected only thirty-two per cent of the target words in the unattended stream, demonstrating the severe constraints on divided attention. Voss concluded that attentional resources are finite and that the brain must prioritise certain inputs at the expense of others. Because attention is limited, individuals frequently experience failures of perception, such as the inability to notice unexpected objects while focusing on a demanding task. Such findings have important implications for fields ranging from education to transport safety.\n\nHowever, the computational model has not gone unchallenged. A contrasting perspective, advanced by the neuroscientist Professor Daniel Okafor at the University of Manchester, argues that cognition cannot be adequately explained by rule-based manipulation of symbols alone. Okafor maintains that mental processes are fundamentally embodied, meaning that they depend on the physical structure of the body and its interactions with the environment. In a 2012 study, his research group demonstrated that participants who performed a physical gesture while learning new vocabulary retained approximately sixty per cent more words after one week than those who learned without movement. Okafor interprets such results as evidence that cognition is distributed across brain, body, and environment rather than confined to internal computation. Critics of this view contend that embodied theories are difficult to test rigorously and that they underestimate the explanatory power of computational models.\n\nDespite these disagreements, the practical implications of cognitive science have been considerable. Research on memory and attention has informed educational practices, such as the use of spaced repetition and the reduction of cognitive load in instructional design. In clinical settings, cognitive assessments are now routinely employed to detect early signs of neurodegenerative conditions, enabling timely intervention. Moreover, the principles of cognitive science have influenced the development of artificial intelligence, as engineers draw on models of human reasoning to design more adaptive systems. Nevertheless, the field faces ongoing challenges, particularly in reconciling behavioural data with findings from neuroimaging, which often reveal patterns that are difficult to interpret. The extent to which computational and embodied approaches can be integrated remains an open question, and future research will determine whether cognitive science can achieve a unified account of the mind.",
+        "difficulty": "easy",
+        "topic": "cognitive_science",
+        "word_count": 688,
+        "questions": [
+          {
+            "id": "q1",
+            "type": "true_false_not_given",
+            "text": "Cognitive science proposed that the mind could be investigated through the combined efforts of psychology, neuroscience, linguistics, and computer science.",
+            "options": [],
+            "correct_answer": "TRUE",
+            "explanation": "The passage directly states this in paragraph 1.",
+            "paragraph_reference": "Paragraph 1",
+            "number": 1
+          },
+          {
+            "id": "q2",
+            "type": "true_false_not_given",
+            "text": "Eleanor Marsh's research showed that the capacity limit of short-term memory varied significantly depending on participants' age.",
+            "options": [],
+            "correct_answer": "FALSE",
+            "explanation": "The passage says the limit was 'remarkably consistent across individuals, regardless of age or educational background.'",
+            "paragraph_reference": "Paragraph 2",
+            "number": 2
+          },
+          {
+            "id": "q3",
+            "type": "true_false_not_given",
+            "text": "Professor Helena Voss conducted her experiment at the University of Manchester.",
+            "options": [],
+            "correct_answer": "FALSE",
+            "explanation": "The passage states Voss was at the Institute for Cognitive Research in Leiden; Manchester is associated with Okafor.",
+            "paragraph_reference": "Paragraph 3",
+            "number": 3
+          },
+          {
+            "id": "q4",
+            "type": "true_false_not_given",
+            "text": "Cognitive assessments are now routinely employed in clinical settings to detect early signs of neurodegenerative conditions.",
+            "options": [],
+            "correct_answer": "TRUE",
+            "explanation": "The passage directly states this in paragraph 5.",
+            "paragraph_reference": "Paragraph 5",
+            "number": 4
+          },
+          {
+            "id": "q5",
+            "type": "multiple_choice",
+            "text": "What did Eleanor Marsh's experiments in the 1960s demonstrate about short-term memory?",
+            "options": [
+              "A. Participants could recall about seven items from a briefly presented list.",
+              "B. Participants could recall unlimited items if given enough time.",
+              "C. Memory capacity increased with educational background.",
+              "D. Grouping items into categories reduced recall performance."
+            ],
+            "correct_answer": "A",
+            "explanation": "The passage states participants 'could reliably recall only about seven items from a list presented briefly.'",
+            "paragraph_reference": "Paragraph 2",
+            "number": 5
+          },
+          {
+            "id": "q6",
+            "type": "multiple_choice",
+            "text": "According to Professor Okafor, what do his 2012 study results suggest about cognition?",
+            "options": [
+              "A. Cognition is confined to internal computation.",
+              "B. Cognition is distributed across brain, body, and environment.",
+              "C. Physical gestures have no effect on vocabulary retention.",
+              "D. Embodied theories are easy to test rigorously."
+            ],
+            "correct_answer": "B",
+            "explanation": "Okafor interprets results as evidence that cognition is 'distributed across brain, body, and environment.'",
+            "paragraph_reference": "Paragraph 4",
+            "number": 6
+          },
+          {
+            "id": "q7",
+            "type": "multiple_choice",
+            "text": "What challenge does the field of cognitive science face according to the final paragraph?",
+            "options": [
+              "A. A lack of research on memory and attention.",
+              "B. Difficulty in reconciling behavioural data with neuroimaging findings.",
+              "C. The complete failure of artificial intelligence development.",
+              "D. The absence of clinical applications for cognitive assessments."
+            ],
+            "correct_answer": "B",
+            "explanation": "The passage states the field faces challenges 'in reconciling behavioural data with findings from neuroimaging.'",
+            "paragraph_reference": "Paragraph 5",
+            "number": 7
+          },
+          {
+            "id": "q8",
+            "type": "sentence_completion",
+            "text": "Marsh found that when participants grouped items into meaningful categories, their recall performance improved by approximately ______ per cent.",
+            "options": [],
+            "correct_answer": "forty",
+            "explanation": "The passage states recall 'improved by approximately forty per cent.'",
+            "paragraph_reference": "Paragraph 2",
+            "number": 8
+          },
+          {
+            "id": "q9",
+            "type": "sentence_completion",
+            "text": "In Voss's 2004 experiment, participants detected only ______ per cent of the target words in the unattended stream.",
+            "options": [],
+            "correct_answer": "thirty-two",
+            "explanation": "The passage states participants 'detected only thirty-two per cent of the target words.'",
+            "paragraph_reference": "Paragraph 3",
+            "number": 9
+          },
+          {
+            "id": "q10",
+            "type": "sentence_completion",
+            "text": "Okafor's research group found that participants who performed a physical gesture retained approximately ______ per cent more words after one week.",
+            "options": [],
+            "correct_answer": "sixty",
+            "explanation": "The passage states they 'retained approximately sixty per cent more words after one week.'",
+            "paragraph_reference": "Paragraph 4",
+            "number": 10
+          },
+          {
+            "id": "q11",
+            "type": "short_answer",
+            "text": "In which year was the interdisciplinary approach of cognitive science formally consolidated at a conference?",
+            "options": [],
+            "correct_answer": "1956",
+            "explanation": "The passage states the approach 'was formally consolidated at a conference held in 1956.'",
+            "paragraph_reference": "Paragraph 1",
+            "number": 11
+          },
+          {
+            "id": "q12",
+            "type": "short_answer",
+            "text": "What term does the passage use to describe the phenomenon of recalling only about seven items from a briefly presented list?",
+            "options": [],
+            "correct_answer": "capacity limit of short-term memory",
+            "explanation": "The passage names this 'the capacity limit of short-term memory.'",
+            "paragraph_reference": "Paragraph 2",
+            "number": 12
+          },
+          {
+            "id": "q13",
+            "type": "short_answer",
+            "text": "According to the passage, what do cognitive scientists regard attention as?",
+            "options": [],
+            "correct_answer": "a selective filter",
+            "explanation": "The passage states cognitive scientists 'regard [attention] as a selective filter.'",
+            "paragraph_reference": "Paragraph 3",
+            "number": 13
+          }
+        ],
+        "passage_number": 1,
+        "estimated_time": 20
+      },
+      {
+        "id": "daf3dc66-5a0d-41bd-8111-70c4d4ac9f6c",
+        "title": "Reading Passage 2",
+        "content": "For much of the twentieth century, particle physics was regarded as the purest of the sciences, an enterprise devoted to identifying the fundamental constituents of matter and the forces that govern their interactions. The discipline's crowning achievement came in 2012, when researchers at the European Organization for Nuclear Research confirmed the existence of the Higgs boson, a particle whose detection had been anticipated for nearly five decades and which appeared to complete the so-called Standard Model of particle physics. Yet the celebration proved unexpectedly brief. Within a decade, a growing number of physicists had begun to argue that the field had entered a period of stagnation, in which increasingly elaborate and costly experiments yielded diminishing returns. This essay examines the evidence for and against that claim, considering both the remarkable precision of contemporary measurements and the persistent failure of theory to explain phenomena that the Standard Model cannot accommodate.\n\nThe case for the discipline's continued vitality rests largely on the extraordinary accuracy of its predictions. According to a 2021 analysis led by Dr. Helena Marchetti at the Institute for Fundamental Research in Geneva, measurements of the electron's magnetic moment now agree with theoretical calculations to within one part in a trillion, a level of precision that Marchetti describes as unprecedented in the history of experimental science. Such agreement is not merely a technical curiosity; it demonstrates that the mathematical framework underpinning modern physics remains robust even under the most demanding scrutiny. Furthermore, the detection of gravitational waves in 2015 by the LIGO collaboration opened an entirely new observational channel, allowing researchers to test predictions about the behaviour of matter under conditions that laboratory experiments cannot reproduce. Consequently, many scientists contend that reports of the field's decline are premature, and that particle physics is simply transitioning from an era of discovery into one of refinement.\n\nNevertheless, the theoretical landscape has grown increasingly troubled. The Standard Model, despite its predictive success, offers no explanation for dark matter, which astronomical observations indicate constitutes approximately 27 per cent of the universe's mass-energy content, nor does it account for the observed asymmetry between matter and antimatter. For over thirty years, theorists have proposed extensions to the model, most notably supersymmetry, which posits that every known particle has a heavier partner. These partners have never been observed. A comprehensive review published in 2023 by Professor Alan Whitfield of the University of Cambridge concluded that searches conducted at the Large Hadron Collider had excluded the simplest supersymmetric models at a confidence level exceeding 95 per cent, a finding that Whitfield characterised as a serious challenge to the field's dominant theoretical programme. The absence of new particles, combined with the absence of a viable alternative framework, has left many researchers uncertain about where the next breakthrough might originate.\n\nA contrasting perspective, however, is advanced by those who argue that the discipline's difficulties reflect unrealistic expectations rather than genuine decline. Dr. Priya Raghunathan, director of the National Particle Research Centre, maintains that the assumption of regular discovery is a historical anomaly rather than a scientific norm, pointing out that the interval between the identification of the muon in 1936 and the discovery of the pion in 1947 was itself a decade of apparent inactivity. In her view, the current period should be understood as one of consolidation, during which theoretical models are refined and experimental techniques improved, rather than as evidence of exhaustion. Raghunathan also notes that the cost of major facilities, while substantial, represents a small fraction of global research expenditure, and that the technologies developed for particle accelerators, including superconducting magnets and advanced data-processing systems, have produced significant benefits in medicine and computing. Critics of this position respond that such arguments risk justifying expenditure on the basis of incidental applications rather than fundamental scientific progress.\n\nThe implications of this debate extend well beyond the laboratory. Decisions regarding the construction of next-generation colliders, such as the proposed Future Circular Collider, will require governments to commit substantial public resources over several decades, and such commitments must be justified to taxpayers who may reasonably ask what discoveries are anticipated in return. If the sceptics are correct, and the era of accessible new physics has genuinely ended, then the allocation of funding to ever-larger machines may prove difficult to defend. If, conversely, the optimists are right, abandoning such projects could forfeit discoveries of profound significance. What appears certain is that particle physics now confronts a question of identity: whether it remains a discipline defined by the discovery of new particles, or whether it must redefine its objectives around precision measurement and the exploration of phenomena that existing instruments can only indirectly reveal.",
+        "difficulty": "medium",
+        "topic": "particle_physics",
+        "word_count": 771,
+        "questions": [
+          {
+            "id": "q14",
+            "type": "matching_headings",
+            "text": "Choose the correct heading for Paragraph 1 from the list of headings below.",
+            "options": [
+              "A celebration cut short",
+              "The origins of particle physics",
+              "A new observational channel",
+              "Funding under scrutiny",
+              "The search for dark matter",
+              "A discipline in transition"
+            ],
+            "correct_answer": "A celebration cut short",
+            "explanation": "Paragraph 1 describes the 2012 Higgs boson confirmation and the unexpectedly brief celebration followed by claims of stagnation.",
+            "paragraph_reference": "Paragraph 1",
+            "number": 14
+          },
+          {
+            "id": "q15",
+            "type": "matching_headings",
+            "text": "Choose the correct heading for Paragraph 2 from the list of headings below.",
+            "options": [
+              "A celebration cut short",
+              "The origins of particle physics",
+              "A new observational channel",
+              "Funding under scrutiny",
+              "The search for dark matter",
+              "A discipline in transition"
+            ],
+            "correct_answer": "A new observational channel",
+            "explanation": "Paragraph 2 highlights extraordinary precision and the 2015 detection of gravitational waves opening a new observational channel.",
+            "paragraph_reference": "Paragraph 2",
+            "number": 15
+          },
+          {
+            "id": "q16",
+            "type": "matching_headings",
+            "text": "Choose the correct heading for Paragraph 3 from the list of headings below.",
+            "options": [
+              "A celebration cut short",
+              "The origins of particle physics",
+              "A new observational channel",
+              "Funding under scrutiny",
+              "The search for dark matter",
+              "A discipline in transition"
+            ],
+            "correct_answer": "The search for dark matter",
+            "explanation": "Paragraph 3 discusses the Standard Model's failure to explain dark matter and the unsuccessful search for supersymmetric particles.",
+            "paragraph_reference": "Paragraph 3",
+            "number": 16
+          },
+          {
+            "id": "q17",
+            "type": "matching_headings",
+            "text": "Choose the correct heading for Paragraph 4 from the list of headings below.",
+            "options": [
+              "A celebration cut short",
+              "The origins of particle physics",
+              "A new observational channel",
+              "Funding under scrutiny",
+              "The search for dark matter",
+              "A discipline in transition"
+            ],
+            "correct_answer": "A discipline in transition",
+            "explanation": "Paragraph 4 presents the view that the field is in a period of consolidation rather than decline, i.e. transitioning.",
+            "paragraph_reference": "Paragraph 4",
+            "number": 17
+          },
+          {
+            "id": "q18",
+            "type": "matching_headings",
+            "text": "Choose the correct heading for Paragraph 5 from the list of headings below.",
+            "options": [
+              "A celebration cut short",
+              "The origins of particle physics",
+              "A new observational channel",
+              "Funding under scrutiny",
+              "The search for dark matter",
+              "A discipline in transition"
+            ],
+            "correct_answer": "Funding under scrutiny",
+            "explanation": "Paragraph 5 focuses on government funding decisions for next-generation colliders and public justification of expenditure.",
+            "paragraph_reference": "Paragraph 5",
+            "number": 18
+          },
+          {
+            "id": "q19",
+            "type": "true_false_not_given",
+            "text": "The Higgs boson was confirmed in 2012, nearly fifty years after its detection had first been anticipated.",
+            "options": [],
+            "correct_answer": "TRUE",
+            "explanation": "Passage states the Higgs boson's detection 'had been anticipated for nearly five decades' and was confirmed in 2012.",
+            "paragraph_reference": "Paragraph 1",
+            "number": 19
+          },
+          {
+            "id": "q20",
+            "type": "true_false_not_given",
+            "text": "Professor Alan Whitfield believes that supersymmetry remains the most promising framework for future research.",
+            "options": [],
+            "correct_answer": "FALSE",
+            "explanation": "Whitfield characterised the exclusion of simplest supersymmetric models as 'a serious challenge to the field's dominant theoretical programme', not as promising.",
+            "paragraph_reference": "Paragraph 3",
+            "number": 20
+          },
+          {
+            "id": "q21",
+            "type": "true_false_not_given",
+            "text": "Dr. Priya Raghunathan claims that particle physics receives more funding than any other branch of science.",
+            "options": [],
+            "correct_answer": "NOT GIVEN",
+            "explanation": "Raghunathan notes the cost 'represents a small fraction of global research expenditure' but no comparison with other branches is made.",
+            "paragraph_reference": "Paragraph 4",
+            "number": 21
+          },
+          {
+            "id": "q22",
+            "type": "multiple_choice",
+            "text": "What does Dr. Helena Marchetti's 2021 analysis demonstrate about the electron's magnetic moment?",
+            "options": [
+              "A. It was measured for the first time in 2021.",
+              "B. Measurements agree with theory to within one part in a trillion.",
+              "C. It disproves the Standard Model of particle physics.",
+              "D. It was detected using gravitational wave observatories."
+            ],
+            "correct_answer": "B",
+            "explanation": "Passage states measurements 'now agree with theoretical calculations to within one part in a trillion'.",
+            "paragraph_reference": "Paragraph 2",
+            "number": 22
+          },
+          {
+            "id": "q23",
+            "type": "multiple_choice",
+            "text": "According to the passage, what is the main concern raised by critics of Raghunathan's position?",
+            "options": [
+              "A. That particle accelerators are too expensive to maintain.",
+              "B. That the muon and pion discoveries were not significant.",
+              "C. That incidental applications may be used to justify spending rather than fundamental progress.",
+              "D. That superconducting magnets have no medical value."
+            ],
+            "correct_answer": "C",
+            "explanation": "Critics respond that 'such arguments risk justifying expenditure on the basis of incidental applications rather than fundamental scientific progress'.",
+            "paragraph_reference": "Paragraph 4",
+            "number": 23
+          },
+          {
+            "id": "q24",
+            "type": "summary_completion",
+            "text": "Complete the summary using words from the passage. The Standard Model cannot explain dark matter, which makes up approximately 27 per cent of the universe's mass-energy content, nor the asymmetry between matter and ______.",
+            "options": [],
+            "correct_answer": "antimatter",
+            "explanation": "Passage states the model does not 'account for the observed asymmetry between matter and antimatter'.",
+            "paragraph_reference": "Paragraph 3",
+            "number": 24
+          },
+          {
+            "id": "q25",
+            "type": "summary_completion",
+            "text": "Complete the summary using words from the passage. Searches at the Large Hadron Collider excluded the simplest supersymmetric models at a confidence level exceeding ______ per cent.",
+            "options": [],
+            "correct_answer": "95",
+            "explanation": "Passage states searches 'had excluded the simplest supersymmetric models at a confidence level exceeding 95 per cent'.",
+            "paragraph_reference": "Paragraph 3",
+            "number": 25
+          },
+          {
+            "id": "q26",
+            "type": "summary_completion",
+            "text": "Complete the summary using words from the passage. The proposed Future Circular Collider would require governments to commit substantial public resources over several ______.",
+            "options": [],
+            "correct_answer": "decades",
+            "explanation": "Passage states commitments 'must be justified' and involve 'substantial public resources over several decades'.",
+            "paragraph_reference": "Paragraph 5",
+            "number": 26
+          }
+        ],
+        "passage_number": 2,
+        "estimated_time": 20
+      },
+      {
+        "id": "20f9add4-70a2-4435-a698-309083eca11a",
+        "title": "Reading Passage 3",
+        "content": "The study of consumer behaviour, which encompasses the processes by which individuals select, purchase, use, and dispose of goods and services, has become a central concern of modern economics and psychology. Although classical economic theory long assumed that purchasers act as rational agents who weigh available information to maximise utility, a substantial body of empirical research has demonstrated that decisions are frequently shaped by cognitive biases, emotional responses, and social pressures that operate largely outside conscious awareness. Consequently, scholars have increasingly argued that understanding consumption requires an interdisciplinary approach drawing on psychology, sociology, and neuroscience. This essay contends that while rational-choice models retain explanatory value in certain contexts, they are insufficient to account for the systematic patterns of irrationality observed in real markets, and that a more nuanced framework is necessary to explain how consumers actually behave.\n\nOne of the most influential contributions to this field emerged from research conducted at the Kellerman Institute for Behavioural Economics, where Dr Helena Marsh and her colleagues tracked the purchasing decisions of over 12,000 households across five European countries between 2015 and 2019. Their longitudinal study revealed that approximately 68 per cent of participants consistently chose familiar brands even when identical alternatives were offered at substantially lower prices, a phenomenon the researchers termed \"brand loyalty inertia.\" Marsh attributed this pattern to the psychological comfort associated with reduced decision-making effort, noting that the cognitive cost of evaluating unfamiliar options often outweighs the financial savings available. The findings suggest that consumers do not merely evaluate products on their objective merits; rather, they rely on learned heuristics that, while efficient, can lead to economically suboptimal outcomes. Such behaviour has significant implications for marketers, who may exploit these tendencies through consistent branding and packaging strategies.\n\nA second line of evidence concerns the influence of environmental and contextual factors on purchasing decisions. In a landmark series of experiments published in 2018, Professor Daniel Okafor of the Northfield Centre for Applied Psychology demonstrated that the physical arrangement of retail environments exerts a measurable effect on spending. By systematically altering lighting, music tempo, and shelf height across thirty supermarkets, Okafor's team found that slower background music increased average transaction values by 23 per cent, while products positioned at eye level were selected 40 per cent more frequently than those on lower shelves. These results were interpreted as evidence that sensory cues activate automatic behavioural scripts, whereby shoppers unconsciously adjust their pace and attention in response to environmental stimuli. The research has been widely cited by retailers seeking to optimise store layouts, although critics have raised ethical concerns about the manipulation of vulnerable consumers, particularly in relation to impulse purchasing.\n\nNevertheless, not all scholars accept that consumer behaviour is predominantly irrational or easily manipulated. Professor Eleanor Whitfield of the Ashbourne School of Economics has argued forcefully that rational-choice theory remains a powerful predictive tool when applied to high-involvement purchases, such as property, vehicles, or financial products. Drawing on analysis of mortgage applications submitted between 2020 and 2023, Whitfield found that borrowers compared interest rates across an average of 4.6 lenders before committing, and that price sensitivity increased markedly as the value of the transaction rose. She contends that behavioural economists have overstated the prevalence of bias by focusing disproportionately on low-cost, habitual purchases, and that policy interventions designed to \"nudge\" consumers may therefore be unnecessary or even counterproductive. This debate highlights a fundamental tension within the discipline between those who emphasise systematic cognitive failure and those who maintain that consumers are, under the right conditions, capable of reasoned deliberation.\n\nThe implications of these competing perspectives extend well beyond academic theory. For policymakers, the recognition that consumers are susceptible to contextual influence has prompted legislation in several jurisdictions, including the 2021 European Union directive requiring online retailers to disclose personalised pricing algorithms. For businesses, the evidence suggests that investment in understanding psychological drivers may yield greater returns than price competition alone. Yet the ethical dimension remains contested: if consumers are genuinely irrational, the boundary between persuasion and manipulation becomes difficult to define. Future research will need to reconcile laboratory findings with real-world data and to examine how digital environments, which increasingly mediate consumption, alter the established patterns described above. Ultimately, a comprehensive account of consumer behaviour must acknowledge both the capacity for rational choice and the pervasive influence of cognitive and social forces.",
+        "difficulty": "hard",
+        "topic": "consumer_behavior",
+        "word_count": 721,
+        "questions": [
+          {
+            "id": "q27",
+            "type": "yes_no_not_given",
+            "text": "The author believes that rational-choice models should be completely abandoned in favour of interdisciplinary approaches.",
+            "options": [],
+            "correct_answer": "NO",
+            "explanation": "The author states rational-choice models 'retain explanatory value in certain contexts' but are 'insufficient' — not that they should be completely abandoned.",
+            "paragraph_reference": "Paragraph 1",
+            "number": 27
+          },
+          {
+            "id": "q28",
+            "type": "yes_no_not_given",
+            "text": "The author suggests that marketers are justified in exploiting consumers' brand loyalty tendencies.",
+            "options": [],
+            "correct_answer": "NOT GIVEN",
+            "explanation": "The passage notes marketers 'may exploit these tendencies' but the author does not offer a judgement on whether this is justified.",
+            "paragraph_reference": "Paragraph 2",
+            "number": 28
+          },
+          {
+            "id": "q29",
+            "type": "yes_no_not_given",
+            "text": "The author considers the ethical concerns raised about Okafor's research to be exaggerated.",
+            "options": [],
+            "correct_answer": "NOT GIVEN",
+            "explanation": "The passage mentions that 'critics have raised ethical concerns' but the author does not evaluate whether these concerns are exaggerated.",
+            "paragraph_reference": "Paragraph 3",
+            "number": 29
+          },
+          {
+            "id": "q30",
+            "type": "yes_no_not_given",
+            "text": "The author implies that Whitfield's critique of behavioural economics is a valuable corrective to the field.",
+            "options": [],
+            "correct_answer": "YES",
+            "explanation": "The author describes Whitfield's argument as having 'argued forcefully' and presents her critique as highlighting 'a fundamental tension', implying it has value.",
+            "paragraph_reference": "Paragraph 4",
+            "number": 30
+          },
+          {
+            "id": "q31",
+            "type": "yes_no_not_given",
+            "text": "The author claims that legislation requiring disclosure of personalised pricing algorithms is an overreaction by policymakers.",
+            "options": [],
+            "correct_answer": "NO",
+            "explanation": "The author presents the EU directive neutrally as a response to recognition of consumer susceptibility, without calling it an overreaction.",
+            "paragraph_reference": "Paragraph 5",
+            "number": 31
+          },
+          {
+            "id": "q32",
+            "type": "matching_information",
+            "text": "Which paragraph describes research involving the manipulation of store environments across multiple locations?",
+            "options": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "correct_answer": "3",
+            "explanation": "Paragraph 3 describes Okafor's experiments altering lighting, music tempo, and shelf height across thirty supermarkets.",
+            "paragraph_reference": "Paragraph 3",
+            "number": 32
+          },
+          {
+            "id": "q33",
+            "type": "matching_information",
+            "text": "Which paragraph contains a reference to a study tracking households over several years?",
+            "options": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "correct_answer": "2",
+            "explanation": "Paragraph 2 describes Marsh's longitudinal study tracking over 12,000 households between 2015 and 2019.",
+            "paragraph_reference": "Paragraph 2",
+            "number": 33
+          },
+          {
+            "id": "q34",
+            "type": "matching_information",
+            "text": "Which paragraph mentions a legal requirement imposed on online retailers?",
+            "options": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "correct_answer": "5",
+            "explanation": "Paragraph 5 mentions the 2021 European Union directive requiring online retailers to disclose personalised pricing algorithms.",
+            "paragraph_reference": "Paragraph 5",
+            "number": 34
+          },
+          {
+            "id": "q35",
+            "type": "matching_information",
+            "text": "Which paragraph presents evidence that consumers compare prices when making expensive purchases?",
+            "options": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "correct_answer": "4",
+            "explanation": "Paragraph 4 describes Whitfield's finding that borrowers compared interest rates across an average of 4.6 lenders.",
+            "paragraph_reference": "Paragraph 4",
+            "number": 35
+          },
+          {
+            "id": "q36",
+            "type": "sentence_completion",
+            "text": "Marsh attributed brand loyalty inertia to the psychological comfort associated with reduced ________.",
+            "options": [],
+            "correct_answer": "decision-making effort",
+            "explanation": "The passage states Marsh attributed the pattern to 'the psychological comfort associated with reduced decision-making effort'.",
+            "paragraph_reference": "Paragraph 2",
+            "number": 36
+          },
+          {
+            "id": "q37",
+            "type": "sentence_completion",
+            "text": "Okafor's team found that slower background music increased average transaction values by ________ per cent.",
+            "options": [],
+            "correct_answer": "23",
+            "explanation": "The passage states 'slower background music increased average transaction values by 23 per cent'.",
+            "paragraph_reference": "Paragraph 3",
+            "number": 37
+          },
+          {
+            "id": "q38",
+            "type": "sentence_completion",
+            "text": "Whitfield found that price sensitivity increased markedly as the ________ of the transaction rose.",
+            "options": [],
+            "correct_answer": "value",
+            "explanation": "The passage states 'price sensitivity increased markedly as the value of the transaction rose'.",
+            "paragraph_reference": "Paragraph 4",
+            "number": 38
+          },
+          {
+            "id": "q39",
+            "type": "multiple_choice",
+            "text": "What did Marsh's longitudinal study find about consumer behaviour?",
+            "options": [
+              "A. Consumers actively sought out unfamiliar brands to reduce costs.",
+              "B. A majority of participants chose familiar brands despite cheaper alternatives.",
+              "C. Households in five countries spent more on branded goods than unbranded ones.",
+              "D. Participants were unable to evaluate products on their objective merits."
+            ],
+            "correct_answer": "B",
+            "explanation": "The passage states 'approximately 68 per cent of participants consistently chose familiar brands even when identical alternatives were offered at substantially lower prices'.",
+            "paragraph_reference": "Paragraph 2",
+            "number": 39
+          },
+          {
+            "id": "q40",
+            "type": "multiple_choice",
+            "text": "What is Whitfield's main criticism of behavioural economics?",
+            "options": [
+              "A. It relies too heavily on laboratory experiments rather than real-world data.",
+              "B. It ignores the role of social pressures in shaping purchasing decisions.",
+              "C. It has overstated the prevalence of bias by focusing on low-cost, habitual purchases.",
+              "D. It fails to account for the influence of environmental cues on spending."
+            ],
+            "correct_answer": "C",
+            "explanation": "The passage states Whitfield 'contends that behavioural economists have overstated the prevalence of bias by focusing disproportionately on low-cost, habitual purchases'.",
+            "paragraph_reference": "Paragraph 4",
+            "number": 40
+          }
+        ],
+        "passage_number": 3,
+        "estimated_time": 20
+      }
+    ],
+    "total_questions": 40,
+    "time_limit": 60
+  },
+  "writing": {
+    "task1": {
+      "task": 1,
+      "chart_type": "diagram",
+      "topic": "how nuclear power plants work",
+      "prompt": "The diagram below shows the process of how nuclear power plants work. Summarise the information by selecting and reporting the main features.",
+      "chart_data": {
+        "title": "How nuclear power plants work",
+        "steps": [
+          "Uranium fuel undergoes fission",
+          "Heat generates steam",
+          "Steam drives turbine",
+          "Generator produces electricity",
+          "Steam is condensed",
+          "Water is recycled"
+        ],
+        "descriptions": [
+          "Uranium fuel rods in the reactor core undergo controlled nuclear fission, releasing large amounts of heat.",
+          "The heat is transferred to water in a steam generator, producing high-pressure steam.",
+          "The high-pressure steam expands through a turbine, causing its blades to spin.",
+          "The spinning turbine drives an electrical generator, which converts mechanical energy into electricity.",
+          "After passing through the turbine, the steam enters a condenser where it is cooled and converted back into water.",
+          "The condensed water is pumped back to the steam generator to be reheated, completing the closed cycle."
+        ],
+        "chart_type": "diagram",
+        "diagram_key": "nuclear_power",
+        "num_labels": 6
+      },
+      "chart_base64": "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AAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiFFL6xsAAADbklEQVQAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUARCAAAAAFAoAiEAAAAAKBSBEAAAAAAUikAIAAAAAApFIAQAAAAAhSIQAgAAAIBCEQgBAAAAQKEIhAAAAACgUP8PAAD//90SMJoAAAAGSURBVAMAIpOP+Exx9NgAAAAASUVORK5CYII=",
+      "expected_features": [
+        "The process has 6 stages",
+        "Begins with: Uranium fuel undergoes fission",
+        "Ends with: Water is recycled",
+        "Key detail: The heat is transferred to water in a steam generator, producing high-pressure steam."
+      ],
+      "diagram_key": "nuclear_power",
+      "num_labels": 6,
+      "word_limit": 150,
+      "time_minutes": 20,
+      "difficulty": "medium",
+      "source": "ai"
+    },
+    "task2": {
+      "task": 2,
+      "topic": "Online learning versus traditional classrooms",
+      "prompt": "The use of online learning has increased significantly in recent years, particularly in higher education. What are the main reasons for this trend, and do the advantages of online learning outweigh the disadvantages compared with traditional classrooms? Answer both questions.",
+      "word_limit": 250,
+      "time_minutes": 40,
+      "difficulty": "medium",
+      "source": "ai"
+    },
+    "difficulty": "medium",
+    "exam_type": "ielts",
+    "total_time_minutes": 60,
+    "total_word_limit": 400,
+    "generated_at": "2026-12-22T14:47:27.634995+00:00",
+    "serial": "8e324303",
+    "session_id": "w_9d829b71addf",
+    "test_id": 6,
+    "source": "on_demand"
+  },
+  "speaking": {
+    "title": "IELTS Speaking Test",
+    "difficulty": "medium",
+    "exam_type": "ielts",
+    "total_duration": "11-14 minutes",
+    "test_title": "IELTS Speaking Test",
+    "part1_topic": "technology",
+    "part1": {
+      "examiner_greeting": "Good morning/afternoon. I'm Claire. May I have your full name, please?",
+      "examiner_name_follow_up": "What name do you like to go by?",
+      "examiner_id_check": "Please could you hold up your identification for me to check?",
+      "examiner_thank_you": "Thank you. That's perfect.",
+      "examiner_test_explanation": "Now, before we begin the test, let me explain how it works. I will ask you questions in three parts. Part 1 is about yourself and familiar topics. Part 2 is a long turn where you will speak for 1-2 minutes on a given topic. Part 3 is a discussion of more abstract ideas. Are you ready?",
+      "examiner_begin": "Excellent. Let's begin.",
+      "warmup_section": {
+        "examiner_transition": "Now, I'd like to begin by asking a few questions about yourself.",
+        "questions": [
+          {
+            "question": "Which city or neighborhood do you live in right now, and what do you like about it?",
+            "type": "description"
+          },
+          {
+            "question": "Tell me a bit about your daily life—do you have a job or are you studying?",
+            "type": "work_study"
+          },
+          {
+            "question": "What is the most interesting part of what you study or do for a living?",
+            "type": "opinion"
+          }
+        ]
+      },
+      "topic_section": {
+        "examiner_transition": "Now, let's talk about technology.",
+        "questions": [
+          {
+            "question": "How often do you use technology in your daily life?",
+            "type": "opinion"
+          },
+          {
+            "question": "What kind of technological devices do you own?",
+            "type": "description"
+          },
+          {
+            "question": "Do you think technology has changed the way people communicate compared to the past?",
+            "type": "comparison"
+          },
+          {
+            "question": "Can you describe a time when technology helped you solve a problem?",
+            "type": "experience"
+          },
+          {
+            "question": "Do you prefer using a smartphone or a laptop for most tasks, and why?",
+            "type": "preference"
+          }
+        ]
+      },
+      "examiner_part1_closing": "Thank you. That's the end of Part 1. Now we'll move to Part 2."
+    },
+    "part2": {
+      "examiner_intro": "Now, I'm going to give you a topic and I'd like you to talk about it for one to two minutes.",
+      "examiner_instructions": "Before you speak, you'll have one minute to think about what you're going to say. You can make some notes if you wish.",
+      "examiner_card_presentation": "Here is your topic card.",
+      "topic_card": {
+        "title": "Describe a memorable journey you have taken",
+        "prompts": [
+          "Where you went",
+          "Who you went with",
+          "What you did during the journey",
+          "and explain why this journey was memorable"
+        ]
+      },
+      "examiner_preparation_start": "Alright? You have one minute to prepare.",
+      "examiner_preparation_end": "OK. Your preparation time is up.",
+      "examiner_speaking_start": "Please start speaking now.",
+      "examiner_speaking_end": "Thank you. Can I have the topic card back, please?",
+      "examiner_follow_up_question": "Just one quick question: Would you like to take a similar journey again in the future?",
+      "preparation_time": 60,
+      "speaking_time": 120
+    },
+    "part3": {
+      "examiner_intro": "Let's discuss some more general questions related to this topic.",
+      "examiner_transition": "I'd like to ask you a few more abstract questions now.",
+      "theme": "Travel and journeys",
+      "questions": [
+        {
+          "question": "Why do you think people enjoy travelling to new places?",
+          "type": "analysis"
+        },
+        {
+          "question": "How has travel changed compared to fifty years ago?",
+          "type": "comparison"
+        },
+        {
+          "question": "What are the benefits and drawbacks of tourism for local communities?",
+          "type": "evaluation"
+        },
+        {
+          "question": "Do you think people will travel more or less in the future, and why?",
+          "type": "prediction"
+        },
+        {
+          "question": "Some people say that travelling abroad is the best way to learn about other cultures. To what extent do you agree?",
+          "type": "opinion"
+        },
+        {
+          "question": "Do you think modern technology has made travel experiences more authentic or less authentic?",
+          "type": "critical"
+        }
+      ],
+      "examiner_closing": "Thank you. That is the end of the speaking test.",
+      "examiner_final": "You can relax now. Your results will be available shortly."
+    },
+    "total_questions": 15,
+    "ai_generated": true,
+    "success": true,
+    "has_audio": false,
+    "parts_included": [
+      "part1",
+      "part2",
+      "part3"
+    ]
+  },
+  "_published_at": "2026-12-22T14:47:30.945475+00:00"
+}

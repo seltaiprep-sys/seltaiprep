@@ -52,4 +52,35 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+    // ═══ PAGE TRANSITION CROSS-FADE ═══
+    document.body.classList.add('fade-in');
+
+    // Intercept internal nav clicks for a smooth exit fade
+    document.addEventListener('click', function (e) {
+        const link = e.target.closest('a[href]');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto:')) return;
+        if (link.target === '_blank') return;
+        if (link.hasAttribute('download')) return;
+        if (link.onclick) return;
+        e.preventDefault();
+        document.body.classList.remove('fade-in');
+        document.body.classList.add('fade-out');
+        setTimeout(() => { window.location.href = href; }, 220);
+    });
+});
+
+// ═══ NAVIGATION UNDERLINE DRAW ═══
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('nav a, .nav-links a, .header a, .admin-header a').forEach(function (a) {
+        a.addEventListener('mouseenter', function () {
+            a.style.transition = 'all 0.2s ease';
+            a.style.transform = 'translateY(-1px)';
+        });
+        a.addEventListener('mouseleave', function () {
+            a.style.transform = 'translateY(0)';
+        });
+    });
 });

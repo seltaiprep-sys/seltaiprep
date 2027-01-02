@@ -68,6 +68,7 @@
             border-radius: 12px;
         }
     </style>
+<link rel="stylesheet" href="/static/css/style.css?v=1796973106">
 <link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
 <link rel="manifest" href="/static/manifest.json">
 </head>
@@ -93,12 +94,12 @@
             </thead>
             <tbody>
                 {% for r in results %}
-                <tr>
+                <tr class="slide-up" style="animation-delay:{{ loop.index * 0.05 }}s;">
                     <td>{{ r.id }}</td>
                     <td>{{ r.user.username }}</td>
                     <td><strong>{{ r.test_type|upper }}</strong></td>
                     <td>{{ "%.1f"|format(r.score) }}%</td>
-                    <td><span class="band-badge">Band {{ r.band_score }}</span></td>
+                    <td><span class="band-badge {% if r.band_score|float >= 7.5 %}pulse{% endif %}">Band {{ r.band_score }}</span></td>
                     <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
                 </tr>
                 {% endfor %}

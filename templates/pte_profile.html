@@ -206,6 +206,7 @@ body {
     .stats-grid { grid-template-columns: 1fr; }
 }
 </style>
+<link rel="stylesheet" href="/static/css/style.css?v=1796973106">
 </head>
 <body>
 <div class="container">
@@ -291,15 +292,15 @@ body {
             <span>PTE Account Stats</span>
         </div>
         <div class="stats-grid">
-            <div class="stat-box">
+            <div class="stat-box slide-up">
                 <div class="value" id="stat-total-tests">0</div>
                 <div class="label">Total PTE Tests</div>
             </div>
-            <div class="stat-box">
+            <div class="stat-box slide-up">
                 <div class="value" id="stat-pte-tests">0</div>
                 <div class="label">Completed</div>
             </div>
-            <div class="stat-box">
+            <div class="stat-box slide-up" id="box-best-pte">
                 <div class="value" id="stat-best-pte">—</div>
                 <div class="label">Best Score</div>
             </div>
@@ -370,7 +371,12 @@ body {
 
             const scores = pteTests.map(t => Number(t.score || t.band_score || t.overall_score)).filter(n => n > 0);
             if (scores.length > 0) {
-                document.getElementById('stat-best-pte').textContent = Math.round(Math.max(...scores));
+                const best = Math.round(Math.max(...scores));
+                document.getElementById('stat-best-pte').textContent = best;
+                if (best >= 75) {
+                    const box = document.getElementById('box-best-pte');
+                    if (box) box.classList.add('pulse');
+                }
             }
         } catch (e) {
             console.warn('[PTE Profile] Stats error:', e);

@@ -23,7 +23,10 @@
             .band{font-size:48px;}
             .card{padding:20px;}
         }
+        /* A+ Certified badge */
+        .a-plus-wrap{display:inline-flex;align-items:center;gap:10px;margin-top:14px;}
     </style>
+    <link rel="stylesheet" href="/static/css/style.css?v=1796973106">
     <link rel="stylesheet" href="/static/css/mobile.css?v=1796973106">
     <link rel="manifest" href="/static/manifest.json">
 </head>
@@ -36,7 +39,13 @@
             </div>
             
             <div class="band">Band {{ result.band_score }}</div>
-            
+
+            <!-- A+ Certified badge (shown via JS when score qualifies) -->
+            <div class="a-plus-wrap" id="aPlusCert" style="display:none;">
+                <div class="cert-seal">A+</div>
+                <div class="cert-label">A+ Certified</div>
+            </div>
+
             <div class="stats">
                 <div class="stat">
                     <div class="stat-value">{{ result.score|round(1) }}%</div>
@@ -63,5 +72,38 @@
     </div>
     <script src="/static/js/sw-register.js"></script>
 <script src="/static/js/ui-haptics.js?v=1796973106" defer></script>
+<div class="confetti" id="confetti"></div>
+<script>
+(function(){
+    const bandEl = document.querySelector('.band');
+    let bandVal = 0, pctVal = 0;
+    if (bandEl) {
+        const m = bandEl.textContent.match(/(\d+(?:\.\d+)?)/);
+        if (m) bandVal = parseFloat(m[1]);
+    }
+    const pteText = document.querySelector('.stat-value')?.textContent || '';
+    const pm = pteText.match(/(\d+(?:\.\d+)?)/);
+    if (pm) pctVal = parseFloat(pm[1]);
+
+    const qualified = bandVal >= 7.5 || pctVal >= 75;
+    if (!qualified) return;
+
+    const wrap = document.getElementById('aPlusCert');
+    if (wrap) wrap.style.display = 'inline-flex';
+
+    const conf = document.getElementById('confetti');
+    const colors = ['#28a745','#34d399','#10b981','#fbbf24','#38bdf8','#818cf8'];
+    for (let i = 0; i < 40; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = (35 + Math.random() * 30) + 'vw';
+        p.style.setProperty('--c', colors[Math.floor(Math.random() * colors.length)]);
+        p.style.animationDuration = (2 + Math.random() * 2) + 's';
+        p.style.animationDelay = (Math.random() * 0.5) + 's';
+        conf.appendChild(p);
+    }
+    setTimeout(() => conf.remove(), 4500);
+})();
+</script>
 </body>
 </html>
