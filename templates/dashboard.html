@@ -2142,7 +2142,7 @@ function mountHumanoid3D(containerId) {
     scene.add(rim);
 
     let model = null;
-    new GLTFLoader().load('/static/models/visa_officer.glb', (gltf) => {
+    new GLTFLoader().load('/static/models/examiner_avatar.glb', (gltf) => {
         model = gltf.scene;
         model.traverse((c) => {
             if (c.isMesh && c.material && c.geometry && c.geometry.attributes && c.geometry.attributes.color) {
